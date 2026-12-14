@@ -1485,6 +1485,10 @@ def extract_markdown_text_edits(old_md: str, new_md: str) -> tuple[list[dict[str
                             "new_mds": [nl.strip()],
                         }
                     )
+                elif op and not np:
+                    _emit_deletions([ol], i1 + offset)
+                elif not op and np:
+                    _emit_insertions([nl], i1 + offset, i1 + offset + 1)
                 elif op != np:
                     skipped.append(
                         {
