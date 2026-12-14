@@ -568,23 +568,72 @@ def _clean_gdocs_error(stderr_text: str, stdout_text: str) -> str:
     return useful[-1] if useful else lines[-1]
 
 
+def _log_gdocs_sync(
+    context: str,
+    course_code: str,
+    md_path: Path,
+    gdocs_info: dict[str, Any],
+    result: dict[str, Any],
+) -> None:
+    """Emit a structured diagnostic line to stderr (server.log) for Google Docs sync ops."""
+    ts = dt.datetime.now(tz=dt.timezone.utc).strftime("%d/%b/%Y %H:%M:%S")
+    tab_id = str(gdocs_info.get("tab_id") or "")
+    status = str(result.get("status") or ("ok" if result.get("ok") else "error"))
+    mode = str(result.get("mode") or "")
+    written = result.get("written")
+    local_ops = result.get("local_ops")
+    rev_before = str(result.get("revision_id_before") or "")
+    rev_after = str(result.get("revision_id_after") or "")
+    err = str(result.get("raw_error") or result.get("error") or "").replace("\n", " ").strip()
+    if len(err) > 220:
+        err = err[:217] + "..."
+    parts = [
+        f"[{ts}] [gdocs:{context}]",
+        f"course={course_code}",
+        f"file={md_path.name}",
+        f"tab={tab_id}",
+        f"ok={bool(result.get('ok'))}",
+        f"status={status}",
+    ]
+    if mode:
+        parts.append(f"mode={mode}")
+    if written is not None:
+        parts.append(f"written={bool(written)}")
+    if local_ops is not None:
+        parts.append(f"local_ops={local_ops}")
+    if rev_before or rev_after:
+        parts.append(f"rev={rev_before[:12]}->{rev_after[:12]}")
+    if err:
+        parts.append(f"error={err!r}")
+    sys.stderr.write(" ".join(parts) + "\n")
+    sys.stderr.flush()
+
+
 def run_gdocs_sync(
     md_path: Path,
     gdocs_info: dict[str, Any],
     *,
     prefer: str = "",
 ) -> dict[str, Any]:
+    doc_meta = {
+        "doc_id": str(gdocs_info.get("doc_id") or ""),
+        "doc_url": str(gdocs_info.get("doc_url") or ""),
+        "tab_id": str(gdocs_info.get("tab_id") or ""),
+        "tab_label": str(gdocs_info.get("tab_label") or ""),
+    }
     if not gdocs_info.get("linked"):
         return {
             "ok": False,
             "status": "unlinked",
             "summary": "This Markdown file is not linked to a Google Docs tab.",
+            **doc_meta,
         }
     if not Path(GDOCS_BIN).is_file():
         return {
             "ok": False,
             "status": "unavailable",
             "summary": "Google Docs sync tool is not available on this machine.",
+            **doc_meta,
         }
 
     cmd = [
@@ -620,6 +669,7 @@ def run_gdocs_sync(
             "status": "error",
             "summary": f"Google Docs sync timed out after {GDOCS_SYNC_TIMEOUT_SECONDS} seconds.",
             "raw_error": "Timed out waiting for Google Docs (API rate limit or network delay).",
+            **doc_meta,
         }
     except OSError as exc:
         return {
@@ -627,10 +677,14 @@ def run_gdocs_sync(
             "status": "error",
             "summary": f"Could not run Google Docs sync ({exc}).",
             "raw_error": str(exc),
+            **doc_meta,
         }
 
     data = _extract_json_object(proc.stdout) or {}
     stderr_text = (proc.stderr or "").strip()
+    mode = str(data.get("mode") or "")
+    rev_before = str(data.get("revision_id_before") or "")
+    rev_after = str(data.get("revision_id_after") or "")
 
     conflicts_raw = data.get("conflicts")
     if not conflicts_raw:
@@ -657,9 +711,13 @@ def run_gdocs_sync(
                 f"Sync paused: {len(conflicts) or 1} conflicting change"
                 f"{'s' if len(conflicts) != 1 else ''} found between your local file and Google Docs."
             ),
+            "mode": mode,
+            "revision_id_before": rev_before,
+            "revision_id_after": rev_after,
             "conflicts": conflicts,
             "remote_changes": remote_changes,
             "raw_error": stderr_text,
+            **doc_meta,
         }
 
     if orphan_risk and proc.returncode != 0:
@@ -670,8 +728,12 @@ def run_gdocs_sync(
                 f"Sync paused: pushing these edits would detach {len(orphan_risk)} open "
                 f"Google Docs comment{'s' if len(orphan_risk) != 1 else ''}."
             ),
+            "mode": mode,
+            "revision_id_before": rev_before,
+            "revision_id_after": rev_after,
             "orphan_risk": orphan_risk,
             "raw_error": stderr_text,
+            **doc_meta,
         }
 
     if blocked_suggestions and proc.returncode != 0:
@@ -682,8 +744,12 @@ def run_gdocs_sync(
                 f"Sync paused: {len(blocked_suggestions)} block"
                 f"{'s have' if len(blocked_suggestions) != 1 else ' has'} pending suggestions in Google Docs."
             ),
+            "mode": mode,
+            "revision_id_before": rev_before,
+            "revision_id_after": rev_after,
             "pending_suggestions": blocked_suggestions,
             "raw_error": stderr_text,
+            **doc_meta,
         }
 
     if proc.returncode != 0:
@@ -692,7 +758,11 @@ def run_gdocs_sync(
             "ok": False,
             "status": "error",
             "summary": "Could not sync with Google Docs.",
+            "mode": mode,
+            "revision_id_before": rev_before,
+            "revision_id_after": rev_after,
             "raw_error": msg,
+            **doc_meta,
         }
 
     written = bool(data.get("written"))
@@ -716,12 +786,16 @@ def run_gdocs_sync(
         "ok": True,
         "status": status,
         "summary": summary,
+        "mode": mode,
+        "missing_baseline": mode == "overwrite",
         "written": written,
         "changed": bool(data.get("changed")),
         "local_ops": local_ops,
         "remote_changes_count": remote_count,
-        "revision_id_after": str(data.get("revision_id_after") or ""),
+        "revision_id_before": rev_before,
+        "revision_id_after": rev_after,
         "prefer": str(data.get("prefer") or prefer or ""),
+        **doc_meta,
     }
 
 
@@ -910,7 +984,10 @@ def run_gdocs_check(
     has_direct_edits = len(remote_changes) > 0 or len(conflicts) > 0
     has_pending_suggestions = len(pending_suggestions) > 0
     has_remote = has_direct_edits or has_pending_suggestions
-    revision_id = str(data.get("revision_id_before") or data.get("revision_id_after") or "")
+    mode = str(data.get("mode") or "")
+    rev_before = str(data.get("revision_id_before") or "")
+    rev_after = str(data.get("revision_id_after") or "")
+    revision_id = rev_before or rev_after
 
     last_modified_by = ""
     last_modified_time = ""
@@ -927,6 +1004,8 @@ def run_gdocs_check(
         "doc_url": gdocs_info.get("doc_url", ""),
         "tab_id": gdocs_info["tab_id"],
         "tab_label": gdocs_info.get("tab_label", ""),
+        "mode": mode,
+        "missing_baseline": mode == "overwrite",
         "has_remote_changes": has_remote,
         "has_direct_edits": has_direct_edits,
         "has_pending_suggestions": has_pending_suggestions,
@@ -937,6 +1016,8 @@ def run_gdocs_check(
         "conflicts": conflicts,
         "pending_suggestions": pending_suggestions,
         "revision_id": revision_id,
+        "revision_id_before": rev_before,
+        "revision_id_after": rev_after,
         "last_modified_by": last_modified_by,
         "last_modified_time": last_modified_time,
         "checked_at": dt.datetime.now(tz=dt.timezone.utc).isoformat(),
@@ -2334,9 +2415,10 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
             if err or md_dir is None or target_md is None:
                 self.send_json({"ok": True, "linked": False, "has_remote_changes": False})
                 return
-            gdocs_cfg = parse_gemini_gdocs_config(md_dir)
-            gdocs_info = build_gdocs_file_info(gdocs_cfg, target_md.name)
-            result = run_gdocs_check(target_md, gdocs_info, include_editor=True)
+            with get_file_lock(target_md):
+                gdocs_cfg = parse_gemini_gdocs_config(md_dir)
+                gdocs_info = build_gdocs_file_info(gdocs_cfg, target_md.name)
+                result = run_gdocs_check(target_md, gdocs_info, include_editor=True)
             if result.get("ok") and result.get("linked"):
                 github_publish.record_gdocs_conflict_state(
                     course_code,
@@ -2345,6 +2427,8 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                     tab_label=gdocs_info.get("tab_label") or target_md.name,
                     doc_url=gdocs_info.get("doc_url") or "",
                 )
+            if not result.get("ok") or result.get("missing_baseline"):
+                _log_gdocs_sync("check", course_code, target_md, gdocs_info, result)
             self.send_json(result)
             return
 
@@ -2654,6 +2738,17 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                 sync_result: dict[str, Any] | None = None
                 if sync_gdocs and gdocs_info.get("linked"):
                     sync_result = run_gdocs_sync(target_md, gdocs_info)
+                    _log_gdocs_sync("push", course_code, target_md, gdocs_info, sync_result)
+                    if sync_result.get("ok"):
+                        github_publish.clear_gdocs_conflict_state(course_code, target_md.name)
+                    elif sync_result.get("status") == "conflict":
+                        github_publish.record_gdocs_conflict_state(
+                            course_code,
+                            target_md.name,
+                            conflicts_count=max(1, len(sync_result.get("conflicts") or [])),
+                            tab_label=gdocs_info.get("tab_label") or target_md.name,
+                            doc_url=gdocs_info.get("doc_url") or "",
+                        )
 
                 try:
                     file_payload = self.build_markdown_payload(course_code, md_dir, target_md)
@@ -3953,6 +4048,7 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                 gdocs_cfg = parse_gemini_gdocs_config(md_dir)
                 gdocs_info = build_gdocs_file_info(gdocs_cfg, target_md.name)
                 sync_result = run_gdocs_sync(target_md, gdocs_info, prefer=prefer)
+                _log_gdocs_sync("resolve", course_code, target_md, gdocs_info, sync_result)
             if sync_result.get("ok"):
                 github_publish.clear_gdocs_conflict_state(course_code, target_md.name)
 
@@ -4006,9 +4102,10 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                 gdocs_cfg = parse_gemini_gdocs_config(md_dir)
                 gdocs_info = build_gdocs_file_info(gdocs_cfg, target_md.name)
                 sync_result = run_gdocs_sync(target_md, gdocs_info, prefer=prefer)
+                _log_gdocs_sync("sync", course_code, target_md, gdocs_info, sync_result)
                 if sync_result.get("ok"):
                     github_publish.clear_gdocs_conflict_state(course_code, target_md.name)
-                elif sync_result.get("conflict"):
+                elif sync_result.get("status") == "conflict":
                     github_publish.record_gdocs_conflict_state(
                         course_code,
                         target_md.name,

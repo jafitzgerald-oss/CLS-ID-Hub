@@ -149,10 +149,13 @@
     },
     diffContext: null,
     conflictContext: null,
+    viewerSyncError: null, // { courseCode, mdFile, htmlFile, message, reason, docUrl, tabLabel, sync }
     findState: {
       html: { query: "", matches: [], index: -1 },
     },
     toastTimer: null,
+    toastDuration: 2400,
+    toastHoverBound: false,
   };
 
   const els = {
@@ -243,6 +246,7 @@
     notifGdocsDot: document.getElementById("notif-gdocs-dot"),
     notifGdocsOpenLink: document.getElementById("notif-gdocs-open-link"),
     notifGdocsText: document.getElementById("notif-gdocs-text"),
+    notifGdocsBaselineNote: document.getElementById("notif-gdocs-baseline-note"),
     notifGdocsCheckBtn: document.getElementById("notif-gdocs-check-btn"),
     notifGdocsSyncBtn: document.getElementById("notif-gdocs-sync-btn"),
     notifBpCard: document.getElementById("notif-bp-card"),
@@ -351,6 +355,9 @@
     splitRightStatus: document.getElementById("split-right-status"),
     splitRightDiffBtn: document.getElementById("split-right-diff-btn"),
     splitRightOpenLink: document.getElementById("split-right-open-link"),
+    viewerSyncErrorBanner: document.getElementById("viewer-sync-error-banner"),
+    viewerSyncErrorText: document.getElementById("viewer-sync-error-text"),
+    viewerSyncErrorActions: document.getElementById("viewer-sync-error-actions"),
     quickEditBar: document.getElementById("quick-edit-bar"),
     quickEditBarText: document.getElementById("quick-edit-bar-text"),
     quickEditCountPill: document.getElementById("quick-edit-count-pill"),
@@ -655,13 +662,71 @@
     return `/course_content/${encodeURIComponent(code)}/${encodeURIComponent(fn)}`;
   }
 
-  function showToast(message) {
-    els.toast.textContent = message;
+  function hideToast() {
+    if (state.toastTimer) {
+      clearTimeout(state.toastTimer);
+      state.toastTimer = null;
+    }
+    els.toast.classList.add("hidden");
+    els.toast.classList.remove("is-actionable");
+  }
+
+  function showToast(message, options = {}) {
+    const opts = typeof options === "number" ? { duration: options } : (options || {});
+    const duration = Number.isFinite(opts.duration) ? opts.duration : 2400;
+    const actionLabel = opts.actionLabel || "";
+    const actionHref = opts.actionHref || "";
+    const dismissible = Boolean(opts.dismissible || actionLabel);
+
+    if (!state.toastHoverBound && els.toast) {
+      state.toastHoverBound = true;
+      els.toast.addEventListener("mouseenter", () => {
+        if (state.toastTimer) {
+          clearTimeout(state.toastTimer);
+          state.toastTimer = null;
+        }
+      });
+      els.toast.addEventListener("mouseleave", () => {
+        if (!els.toast.classList.contains("hidden") && state.toastDuration > 0) {
+          if (state.toastTimer) clearTimeout(state.toastTimer);
+          state.toastTimer = setTimeout(hideToast, Math.min(state.toastDuration, 2500));
+        }
+      });
+    }
+
+    els.toast.innerHTML = "";
+    const msgSpan = document.createElement("span");
+    msgSpan.className = "toast-msg";
+    msgSpan.textContent = message;
+    els.toast.appendChild(msgSpan);
+
+    if (actionLabel && actionHref) {
+      const link = document.createElement("a");
+      link.className = "toast-action-link";
+      link.href = actionHref;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = actionLabel;
+      els.toast.appendChild(link);
+    }
+
+    if (dismissible) {
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "toast-close-btn";
+      closeBtn.setAttribute("aria-label", "Dismiss notification");
+      closeBtn.textContent = "×";
+      closeBtn.addEventListener("click", hideToast);
+      els.toast.appendChild(closeBtn);
+    }
+
+    els.toast.classList.toggle("is-actionable", dismissible);
     els.toast.classList.remove("hidden");
+    state.toastDuration = duration;
     if (state.toastTimer) clearTimeout(state.toastTimer);
-    state.toastTimer = setTimeout(() => {
-      els.toast.classList.add("hidden");
-    }, 2400);
+    if (duration > 0) {
+      state.toastTimer = setTimeout(hideToast, duration);
+    }
   }
 
   function applySidebarState() {
@@ -970,6 +1035,224 @@
       els.mdSyncBannerActions.appendChild(retryBtn);
     } else {
       els.mdSyncBanner.classList.add("hidden");
+    }
+  }
+
+  function clearViewerSyncError() {
+    state.viewerSyncError = null;
+    renderViewerSyncErrorBanner();
+  }
+
+  function renderViewerSyncErrorBanner() {
+    if (!els.viewerSyncErrorBanner) return;
+    const err = state.viewerSyncError;
+    const matchesCurrent = Boolean(
+      err &&
+      err.courseCode === state.currentCourseCode &&
+      (!err.htmlFile || err.htmlFile === state.currentFilename)
+    );
+    if (!matchesCurrent) {
+      els.viewerSyncErrorBanner.classList.add("hidden");
+      scheduleSplitHeaderSync();
+      return;
+    }
+
+    els.viewerSyncErrorText.textContent = err.message || "Saved locally, but Google Docs sync failed.";
+    els.viewerSyncErrorActions.innerHTML = "";
+
+    const retryBtn = document.createElement("button");
+    retryBtn.type = "button";
+    retryBtn.className = "btn-inline btn-inline-danger";
+    retryBtn.disabled = Boolean(state.gdocsSyncing);
+    retryBtn.textContent = state.gdocsSyncing ? "Syncing…" : "Retry sync";
+    retryBtn.addEventListener("click", () => {
+      retryFailedGdocsPush(err);
+    });
+    els.viewerSyncErrorActions.appendChild(retryBtn);
+
+    if (err.docUrl) {
+      const openLink = document.createElement("a");
+      openLink.className = "btn-inline";
+      openLink.href = err.docUrl;
+      openLink.target = "_blank";
+      openLink.rel = "noopener";
+      openLink.textContent = "Open Doc ↗";
+      els.viewerSyncErrorActions.appendChild(openLink);
+    }
+
+    const dismissBtn = document.createElement("button");
+    dismissBtn.type = "button";
+    dismissBtn.className = "btn-inline";
+    dismissBtn.textContent = "Dismiss";
+    dismissBtn.addEventListener("click", () => {
+      clearViewerSyncError();
+    });
+    els.viewerSyncErrorActions.appendChild(dismissBtn);
+
+    els.viewerSyncErrorBanner.classList.remove("hidden");
+    scheduleSplitHeaderSync();
+  }
+
+  async function retryFailedGdocsPush(errInfo) {
+    if (!errInfo || !errInfo.courseCode || !errInfo.mdFile || state.gdocsSyncing) return null;
+    const { courseCode, mdFile, htmlFile } = errInfo;
+    const matchesMd = Boolean(
+      state.markdownData &&
+      state.markdownData.course_code === courseCode &&
+      state.markdownData.filename === mdFile
+    );
+
+    state.gdocsSyncing = true;
+    if (matchesMd) state.mdSyncing = true;
+    renderViewerSyncErrorBanner();
+    renderNotificationBell();
+    renderMdSyncUi();
+
+    try {
+      const res = await fetch(`/api/courses/${encodeURIComponent(courseCode)}/markdown/sync`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ file: mdFile, prefer: "" }),
+      });
+      const payload = await res.json();
+      const sync = payload.sync || { ok: false, status: "error", raw_error: payload.error || "Sync failed." };
+      const docUrl = sync.doc_url || errInfo.docUrl || "";
+      const tabLabel = sync.tab_label || errInfo.tabLabel || "";
+
+      if (payload.file && matchesMd) {
+        const course = getCourse(courseCode);
+        const currentPage = course ? course.pages.find((p) => p.filename === state.currentFilename) : null;
+        const isMatched = Boolean(currentPage && currentPage.markdown_file === mdFile);
+        applyMarkdownPayload(payload.file, { isMatched, scrollTop: false });
+      }
+
+      if (sync.ok) {
+        state.viewerSyncError = null;
+        state.mdSyncState = {
+          kind: "synced",
+          text: sync.written ? "Google Doc synced" : "Google Doc up to date",
+          sync,
+        };
+        state.gdocsCheck = {
+          courseCode,
+          mdFile,
+          htmlFile: htmlFile || state.currentFilename || "",
+          result: {
+            ok: true,
+            linked: true,
+            has_remote_changes: false,
+            has_direct_edits: false,
+            has_pending_suggestions: false,
+            remote_changes_count: 0,
+            conflicts_count: 0,
+            pending_suggestions_count: 0,
+            mode: sync.mode || "",
+            missing_baseline: false,
+            last_push_status: sync.status || "",
+            last_push_written: Boolean(sync.written),
+            last_push_mode: sync.mode || "",
+            tab_label: tabLabel,
+            doc_url: docUrl,
+            checked_at: new Date().toISOString(),
+          },
+        };
+        state.lastGdocsCheckAt = Date.now();
+        const modeSuffix = sync.mode === "overwrite" ? " · overwrite mode" : "";
+        if (sync.written) {
+          showToast(
+            `Synced to Google Doc — refresh any open Docs tab to view${modeSuffix}`,
+            { duration: 6000, actionLabel: docUrl ? "Open Doc ↗" : "", actionHref: docUrl, dismissible: true }
+          );
+        } else {
+          showToast(
+            "Google Doc already up to date",
+            { duration: 6000, actionLabel: docUrl ? "Open Doc ↗" : "", actionHref: docUrl, dismissible: true }
+          );
+        }
+      } else if (
+        sync.status === "conflict" ||
+        sync.status === "orphan_risk" ||
+        sync.status === "pending_suggestions"
+      ) {
+        state.viewerSyncError = null;
+        state.mdSyncState = { kind: "warning", text: "Sync conflict", sync };
+        openConflictModal({
+          kind: "gdocs",
+          fileKind: "markdown",
+          courseCode,
+          filename: mdFile,
+          sync,
+          savedLocally: true,
+        });
+      } else {
+        const reason = (sync.raw_error || sync.summary || payload.error || "").trim();
+        state.viewerSyncError = {
+          courseCode,
+          mdFile,
+          htmlFile: htmlFile || state.currentFilename || "",
+          message: reason
+            ? `Saved locally, but Google Docs sync failed: ${reason}`
+            : "Saved locally, but Google Docs sync failed.",
+          reason,
+          docUrl,
+          tabLabel,
+          sync,
+        };
+        state.mdSyncState = {
+          kind: "error",
+          text: "Sync failed",
+          bannerText: state.viewerSyncError.message,
+          sync,
+        };
+        state.gdocsCheck = {
+          courseCode,
+          mdFile,
+          htmlFile: htmlFile || state.currentFilename || "",
+          result: {
+            ok: false,
+            linked: true,
+            has_remote_changes: false,
+            push_failed: true,
+            error: reason || "Google Docs sync failed.",
+            tab_label: tabLabel,
+            doc_url: docUrl,
+            checked_at: new Date().toISOString(),
+          },
+        };
+        state.lastGdocsCheckAt = Date.now();
+        showToast("Google Docs sync failed — see banner for details", { duration: 5000, dismissible: true });
+      }
+      return payload;
+    } catch (err) {
+      const reason = (err && err.message) ? err.message : "Network error";
+      state.viewerSyncError = {
+        ...errInfo,
+        message: `Saved locally, but Google Docs sync failed: ${reason}`,
+        reason,
+      };
+      state.gdocsCheck = {
+        courseCode,
+        mdFile,
+        htmlFile: htmlFile || state.currentFilename || "",
+        result: {
+          ok: false,
+          linked: true,
+          has_remote_changes: false,
+          push_failed: true,
+          error: reason,
+          tab_label: errInfo.tabLabel || "",
+          doc_url: errInfo.docUrl || "",
+          checked_at: new Date().toISOString(),
+        },
+      };
+      showToast(`Google Docs sync failed (${reason})`, { duration: 5000, dismissible: true });
+      return null;
+    } finally {
+      state.gdocsSyncing = false;
+      if (matchesMd) state.mdSyncing = false;
+      renderViewerSyncErrorBanner();
+      renderNotificationBell();
+      renderMdSyncUi();
     }
   }
 
@@ -1868,7 +2151,9 @@
     const isMatched = Boolean(currentPage && currentPage.markdown_file === filename);
 
     state.mdSyncing = true;
+    state.gdocsSyncing = true;
     renderMdSyncUi();
+    renderNotificationBell();
 
     try {
       const res = await fetch(`/api/courses/${encodeURIComponent(courseCode)}/markdown/sync`, {
@@ -1884,18 +2169,61 @@
       }
 
       const sync = payload.sync || { ok: false, status: "error", summary: payload.error || "Sync failed." };
+      const docUrl = sync.doc_url || (md.gdocs && md.gdocs.doc_url) || "";
+      const tabLabel = sync.tab_label || (md.gdocs && md.gdocs.tab_label) || "";
       if (payload.file) {
         applyMarkdownPayload(payload.file, { isMatched, scrollTop: false });
       }
 
       if (sync.ok) {
-        state.mdSyncState = { kind: "synced", text: "Google Doc synced", sync };
+        state.viewerSyncError = null;
+        state.mdSyncState = {
+          kind: "synced",
+          text: sync.written ? "Google Doc synced" : "Google Doc up to date",
+          sync,
+        };
+        if (isMatched) {
+          state.gdocsCheck = {
+            courseCode,
+            mdFile: filename,
+            htmlFile: state.currentFilename || "",
+            result: {
+              ok: true,
+              linked: true,
+              has_remote_changes: false,
+              has_direct_edits: false,
+              has_pending_suggestions: false,
+              remote_changes_count: 0,
+              conflicts_count: 0,
+              pending_suggestions_count: 0,
+              mode: sync.mode || "",
+              missing_baseline: false,
+              last_push_status: sync.status || "",
+              last_push_written: Boolean(sync.written),
+              last_push_mode: sync.mode || "",
+              tab_label: tabLabel,
+              doc_url: docUrl,
+              checked_at: new Date().toISOString(),
+            },
+          };
+          state.lastGdocsCheckAt = Date.now();
+        }
         if (mode === "pull") {
           showToast(sync.status === "pulled" ? sync.summary : "Up to date with Google Doc");
+        } else if (sync.written) {
+          const modeSuffix = sync.mode === "overwrite" ? " · overwrite mode" : "";
+          showToast(
+            `Synced to Google Doc — refresh any open Docs tab to view${modeSuffix}`,
+            { duration: 6000, actionLabel: docUrl ? "Open Doc ↗" : "", actionHref: docUrl, dismissible: true }
+          );
         } else {
-          showToast(sync.summary || "Synced with Google Doc");
+          showToast(
+            sync.summary || "Up to date with Google Doc",
+            { duration: 6000, actionLabel: docUrl ? "Open Doc ↗" : "", actionHref: docUrl, dismissible: true }
+          );
         }
       } else if (sync.status === "conflict" || sync.status === "orphan_risk" || sync.status === "pending_suggestions") {
+        state.viewerSyncError = null;
         state.mdSyncState = { kind: "warning", text: "Sync conflict", sync };
         openConflictModal({
           kind: "gdocs",
@@ -1905,19 +2233,49 @@
           sync,
         });
       } else {
+        const reason = (sync.raw_error || sync.summary || "").trim();
+        const errMsg = reason
+          ? `Saved locally, but Google Docs sync failed: ${reason}`
+          : "Saved locally, but Google Docs sync failed.";
         state.mdSyncState = {
           kind: "error",
           text: "Sync error",
-          bannerText: sync.raw_error
-            ? `Google Docs sync failed (${sync.raw_error}).`
-            : "Could not reach Google Docs.",
+          bannerText: errMsg,
           sync,
         };
+        if (isMatched) {
+          state.viewerSyncError = {
+            courseCode,
+            mdFile: filename,
+            htmlFile: state.currentFilename || "",
+            message: errMsg,
+            reason,
+            docUrl,
+            tabLabel,
+            sync,
+          };
+          state.gdocsCheck = {
+            courseCode,
+            mdFile: filename,
+            htmlFile: state.currentFilename || "",
+            result: {
+              ok: false,
+              linked: true,
+              has_remote_changes: false,
+              push_failed: true,
+              error: reason || "Google Docs sync failed.",
+              tab_label: tabLabel,
+              doc_url: docUrl,
+              checked_at: new Date().toISOString(),
+            },
+          };
+          state.lastGdocsCheckAt = Date.now();
+        }
         if (mode !== "pull") {
-          showToast("Google Docs sync failed — see banner for details");
+          showToast("Google Docs sync failed — see banner for details", { duration: 5000, dismissible: true });
         }
       }
-    return payload;
+      return payload;
     } catch (err) {
       if (state.markdownData && state.markdownData.filename === filename) {
         state.mdSyncState = {
@@ -1929,7 +2287,10 @@
       return null;
     } finally {
       state.mdSyncing = false;
+      state.gdocsSyncing = false;
       renderMdSyncUi();
+      renderViewerSyncErrorBanner();
+      renderNotificationBell();
     }
   }
 
@@ -1968,6 +2329,8 @@
         ? state.gdocsCheck.result
         : null;
     const hasRemote = Boolean(chk && chk.ok && chk.has_remote_changes);
+    const pushFailed = Boolean(chk && !chk.ok && chk.push_failed);
+    const missingBaseline = Boolean(chk && chk.ok && (chk.missing_baseline || chk.mode === "overwrite"));
     const direct = Boolean(chk && chk.has_direct_edits);
     const suggCount = Number((chk && chk.pending_suggestions_count) || 0);
 
@@ -1979,30 +2342,34 @@
     const bpPending = bpProposals.filter((p) => p.status === "pending");
     const bpPendingHere = bpPending.filter((p) => p.page_filename === state.currentFilename);
 
-    const totalAlerts = (hasRemote ? 1 : 0) + bpPending.length;
+    const totalAlerts = (hasRemote || pushFailed ? 1 : 0) + bpPending.length;
     const gdocsBusy = Boolean(state.gdocsChecking || state.gdocsSyncing);
     els.notifBellBtn.classList.toggle("is-checking", Boolean(gdocsBusy || state.blueprint.scanning));
     els.notifBellBadge.classList.toggle("hidden", totalAlerts === 0);
-    els.notifBellBadge.classList.toggle("is-amber", hasRemote);
+    els.notifBellBadge.classList.toggle("is-amber", hasRemote && !pushFailed);
     els.notifBellBadge.textContent = totalAlerts > 99 ? "99+" : String(totalAlerts);
     els.notifBellBtn.title = totalAlerts > 0
       ? `Notifications (${totalAlerts} pending)`
       : "Notifications: Google Doc sync & Blueprint gap review";
 
     // Card 1: Google Doc sync
-    els.notifGdocsCard.classList.toggle("is-alert", hasRemote);
+    els.notifGdocsCard.classList.toggle("is-alert", hasRemote && !pushFailed);
+    els.notifGdocsCard.classList.toggle("is-error", pushFailed);
     els.notifGdocsDot.className = "notif-status-dot " + (
       !target
         ? "notif-status-dot--muted"
-        : hasRemote
-          ? "notif-status-dot--amber"
-          : chk && chk.ok
-            ? "notif-status-dot--ok"
-            : "notif-status-dot--muted"
+        : pushFailed
+          ? "notif-status-dot--error"
+          : (hasRemote || missingBaseline)
+            ? "notif-status-dot--amber"
+            : chk && chk.ok
+              ? "notif-status-dot--ok"
+              : "notif-status-dot--muted"
     );
 
     if (!target) {
       els.notifGdocsText.textContent = "This page is not linked to a Google Doc tab.";
+      if (els.notifGdocsBaselineNote) els.notifGdocsBaselineNote.classList.add("hidden");
       els.notifGdocsOpenLink.classList.add("hidden");
       els.notifGdocsCheckBtn.classList.add("hidden");
       els.notifGdocsSyncBtn.classList.add("hidden");
@@ -2012,7 +2379,9 @@
       els.notifGdocsCheckBtn.disabled = gdocsBusy;
       els.notifGdocsCheckBtn.textContent = state.gdocsChecking ? "Checking…" : "Check";
       els.notifGdocsSyncBtn.disabled = gdocsBusy;
-      els.notifGdocsSyncBtn.textContent = state.gdocsSyncing ? "Syncing…" : "Sync";
+      els.notifGdocsSyncBtn.textContent = state.gdocsSyncing
+        ? "Syncing…"
+        : (pushFailed ? "Retry sync" : "Sync");
       if (chk && chk.doc_url) {
         els.notifGdocsOpenLink.href = chk.doc_url;
         els.notifGdocsOpenLink.classList.remove("hidden");
@@ -2027,12 +2396,15 @@
         return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit", second: "2-digit" });
       })();
       const checkedSuffix = checkedTimeStr ? ` · Checked ${checkedTimeStr}` : "";
+      const pushedSuffix = checkedTimeStr ? ` · ${checkedTimeStr}` : "";
       const tabTitle = (chk && chk.tab_label) ? `“${chk.tab_label}”` : "the Google Doc";
 
       if (state.gdocsSyncing) {
         els.notifGdocsText.textContent = `Syncing ${tabTitle} with your local files…`;
       } else if (state.gdocsChecking) {
         els.notifGdocsText.textContent = `Checking ${tabTitle} for the latest edits…`;
+      } else if (pushFailed) {
+        els.notifGdocsText.textContent = `Last Google Docs push failed: ${chk.error || "Unknown error"}${pushedSuffix}`;
       } else if (hasRemote) {
         const byName = (chk.last_modified_by || "").trim();
         const bySuffix = byName ? ` (last edited by ${byName})` : "";
@@ -2047,12 +2419,24 @@
         } else {
           els.notifGdocsText.textContent = `${suggCount || "Pending"} suggestion${suggCount === 1 ? "" : "s"} in ${tabTitle}${bySuffix}${checkedSuffix}.`;
         }
+      } else if (chk && chk.ok && chk.last_push_written) {
+        els.notifGdocsText.textContent = `Synced to ${tabTitle}${pushedSuffix}.`;
       } else if (chk && chk.ok) {
         els.notifGdocsText.textContent = `Up to date with ${tabTitle}${checkedSuffix}.`;
       } else if (chk && chk.error) {
         els.notifGdocsText.textContent = `Could not check Google Doc: ${chk.error}`;
       } else {
         els.notifGdocsText.textContent = "Linked to Google Doc. Select Check to inspect for remote edits.";
+      }
+
+      if (els.notifGdocsBaselineNote) {
+        if (missingBaseline && !pushFailed && !gdocsBusy) {
+          els.notifGdocsBaselineNote.textContent =
+            "No 3-way sync baseline found for this path — next push will overwrite the Google Doc tab.";
+          els.notifGdocsBaselineNote.classList.remove("hidden");
+        } else {
+          els.notifGdocsBaselineNote.classList.add("hidden");
+        }
       }
     }
 
@@ -5470,6 +5854,11 @@
     if (!wantHtml && !wantMd) return;
 
     ctx.saving = true;
+    const willTouchGdocs = wantGdocs || (wantMd && ctx.direction === "gdocs_pull");
+    if (willTouchGdocs) {
+      state.gdocsSyncing = true;
+      renderNotificationBell();
+    }
     els.diffModalError.classList.add("hidden");
     els.diffCancelBtn.disabled = true;
     updateDiffFooterControls();
@@ -5478,6 +5867,8 @@
     let courseMapSyncNote = "";
     let gdocsConflictSync = null;
     let gdocsConflictMdFile = "";
+    let gdocsPushResult = null;
+    let gdocsPushFailed = false;
 
     try {
       // 1. Save HTML if selected
@@ -5617,29 +6008,103 @@
 
         const sync = payload.sync;
         if (sync) {
+          const docUrl = sync.doc_url || (ctx.markdown.gdocs && ctx.markdown.gdocs.doc_url) || "";
+          const tabLabel = sync.tab_label || (ctx.markdown.gdocs && ctx.markdown.gdocs.tab_label) || "";
+          const targetHtmlName = (ctx.html && ctx.html.filename) || state.currentFilename || "";
           if (sync.ok) {
-            state.mdSyncState = { kind: "synced", text: "Google Doc synced", sync };
+            state.viewerSyncError = null;
+            if (sync.written) {
+              state.mdSyncState = { kind: "synced", text: "Google Doc synced", sync };
+              savedParts.push("Google Doc");
+              gdocsPushResult = { kind: "written", mode: sync.mode || "", docUrl, tabLabel };
+            } else {
+              state.mdSyncState = { kind: "synced", text: "Google Doc up to date", sync };
+              gdocsPushResult = {
+                kind: sync.status === "pulled" ? "pulled" : "unchanged",
+                mode: sync.mode || "",
+                docUrl,
+                tabLabel,
+              };
+            }
+            state.gdocsCheck = {
+              courseCode: ctx.courseCode,
+              mdFile: ctx.markdown.filename,
+              htmlFile: targetHtmlName,
+              result: {
+                ok: true,
+                linked: true,
+                has_remote_changes: false,
+                has_direct_edits: false,
+                has_pending_suggestions: false,
+                remote_changes_count: 0,
+                conflicts_count: 0,
+                pending_suggestions_count: 0,
+                mode: sync.mode || "",
+                missing_baseline: false,
+                last_push_status: sync.status || "",
+                last_push_written: Boolean(sync.written),
+                last_push_mode: sync.mode || "",
+                tab_label: tabLabel,
+                doc_url: docUrl,
+                checked_at: new Date().toISOString(),
+              },
+            };
+            state.lastGdocsCheckAt = Date.now();
             renderMdSyncUi();
-            savedParts.push("Google Doc");
+            renderViewerSyncErrorBanner();
+            renderNotificationBell();
           } else if (
             sync.status === "conflict" ||
             sync.status === "orphan_risk" ||
             sync.status === "pending_suggestions"
           ) {
+            state.viewerSyncError = null;
             state.mdSyncState = { kind: "warning", text: "Sync conflict", sync };
             renderMdSyncUi();
+            renderViewerSyncErrorBanner();
             gdocsConflictSync = sync;
             gdocsConflictMdFile = ctx.markdown.filename;
           } else {
+            const reason = (sync.raw_error || sync.summary || "").trim();
+            const errMsg = reason
+              ? `Saved locally, but Google Docs sync failed: ${reason}`
+              : "Saved locally, but Google Docs sync failed.";
             state.mdSyncState = {
               kind: "error",
               text: "Sync failed",
-              bannerText: sync.raw_error
-                ? `Saved locally, but Google Docs sync failed (${sync.raw_error}).`
-                : "Saved locally, but Google Docs sync failed.",
+              bannerText: errMsg,
               sync,
             };
+            state.viewerSyncError = {
+              courseCode: ctx.courseCode,
+              mdFile: ctx.markdown.filename,
+              htmlFile: targetHtmlName,
+              message: errMsg,
+              reason,
+              docUrl,
+              tabLabel,
+              sync,
+            };
+            state.gdocsCheck = {
+              courseCode: ctx.courseCode,
+              mdFile: ctx.markdown.filename,
+              htmlFile: targetHtmlName,
+              result: {
+                ok: false,
+                linked: true,
+                has_remote_changes: false,
+                push_failed: true,
+                error: reason || "Google Docs sync failed.",
+                tab_label: tabLabel,
+                doc_url: docUrl,
+                checked_at: new Date().toISOString(),
+              },
+            };
+            state.lastGdocsCheckAt = Date.now();
+            gdocsPushFailed = true;
             renderMdSyncUi();
+            renderViewerSyncErrorBanner();
+            renderNotificationBell();
           }
         }
       }
@@ -5686,6 +6151,32 @@
           sync: gdocsConflictSync,
           savedLocally: true,
         });
+      } else if (gdocsPushFailed) {
+        showToast(
+          `Saved ${savedParts.join(" + ")} locally — Google Docs sync failed (see banner)`,
+          { duration: 5000, dismissible: true }
+        );
+      } else if (gdocsPushResult && gdocsPushResult.kind === "written") {
+        const modeSuffix = gdocsPushResult.mode === "overwrite" ? " · overwrite mode" : "";
+        showToast(
+          `Saved ${savedParts.join(" + ")}${courseMapSyncNote} — refresh any open Docs tab to view${modeSuffix}`,
+          {
+            duration: 6000,
+            actionLabel: gdocsPushResult.docUrl ? "Open Doc ↗" : "",
+            actionHref: gdocsPushResult.docUrl,
+            dismissible: true,
+          }
+        );
+      } else if (gdocsPushResult && gdocsPushResult.kind === "unchanged") {
+        showToast(
+          `Saved ${savedParts.join(" + ")}${courseMapSyncNote} · Google Doc already up to date`,
+          {
+            duration: 6000,
+            actionLabel: gdocsPushResult.docUrl ? "Open Doc ↗" : "",
+            actionHref: gdocsPushResult.docUrl,
+            dismissible: true,
+          }
+        );
       } else if (savedParts.length > 0) {
         showToast(`Saved ${savedParts.join(" + ")}${courseMapSyncNote}`);
       }
@@ -5695,6 +6186,12 @@
       els.diffModalError.classList.remove("hidden");
       els.diffCancelBtn.disabled = false;
       updateDiffFooterControls();
+    } finally {
+      if (willTouchGdocs) {
+        state.gdocsSyncing = false;
+        renderNotificationBell();
+        renderViewerSyncErrorBanner();
+      }
     }
   }
 
@@ -9449,6 +9946,8 @@
       }
       if (pageChanged) {
         exitGdocsVisualReview({ rerenderMarkdown: false });
+        state.viewerSyncError = null;
+        renderViewerSyncErrorBanner();
         state.htmlData = null;
         state.htmlDraft = "";
         state.reviewCaptured = null;
@@ -9536,6 +10035,8 @@
     state.gdocsCheck = null;
     state.gdocsChecking = false;
     state.gdocsSyncing = false;
+    state.viewerSyncError = null;
+    renderViewerSyncErrorBanner();
     exitGdocsVisualReview({ rerenderMarkdown: false });
     setNotifPopoverOpen(false);
     closeAllTopbarMenus();
@@ -9959,6 +10460,8 @@
     state.gdocsCheck = null;
     state.gdocsChecking = false;
     state.gdocsSyncing = false;
+    state.viewerSyncError = null;
+    renderViewerSyncErrorBanner();
     exitGdocsVisualReview({ rerenderMarkdown: false });
     setNotifPopoverOpen(false);
     closeAllTopbarMenus();
@@ -10906,7 +11409,25 @@
   });
   els.notifGdocsSyncBtn.addEventListener("click", (e) => {
     e.stopPropagation();
-    syncGdocsFromNotifications();
+    const target = getLinkedGdocsTarget();
+    const chk =
+      target &&
+      state.gdocsCheck &&
+      state.gdocsCheck.courseCode === target.course.code &&
+      state.gdocsCheck.mdFile === target.mdFile
+        ? state.gdocsCheck.result
+        : null;
+    if (target && chk && !chk.ok && chk.push_failed) {
+      retryFailedGdocsPush({
+        courseCode: target.course.code,
+        mdFile: target.mdFile,
+        htmlFile: target.htmlFile,
+        docUrl: chk.doc_url || "",
+        tabLabel: chk.tab_label || "",
+      });
+    } else {
+      syncGdocsFromNotifications();
+    }
   });
   if (els.mdGdocsPrevBtn) {
     els.mdGdocsPrevBtn.addEventListener("click", () => {
@@ -10961,7 +11482,14 @@
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
-      if (state.currentCourseCode && !state.diffContext && !state.conflictContext && !state.gdocsReview) {
+      if (
+        state.currentCourseCode &&
+        !state.diffContext &&
+        !state.conflictContext &&
+        !state.gdocsReview &&
+        !state.gdocsSyncing &&
+        !state.mdSyncing
+      ) {
         checkGdocsForCurrentPage({ manual: false, force: false });
       } else {
         refreshWorkTrackerOnFocus();
@@ -10969,7 +11497,14 @@
     }
   });
   window.addEventListener("focus", () => {
-    if (state.currentCourseCode && !state.diffContext && !state.conflictContext && !state.gdocsReview) {
+    if (
+      state.currentCourseCode &&
+      !state.diffContext &&
+      !state.conflictContext &&
+      !state.gdocsReview &&
+      !state.gdocsSyncing &&
+      !state.mdSyncing
+    ) {
       checkGdocsForCurrentPage({ manual: false, force: false });
     } else {
       refreshWorkTrackerOnFocus();
@@ -10987,6 +11522,8 @@
     state.gdocsCheck = null;
     state.gdocsChecking = false;
     state.gdocsSyncing = false;
+    state.viewerSyncError = null;
+    renderViewerSyncErrorBanner();
     exitGdocsVisualReview({ rerenderMarkdown: false });
     setNotifPopoverOpen(false);
     closeAllTopbarMenus();
