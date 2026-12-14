@@ -1,0 +1,579 @@
+{
+  "course_code": "P-MRAGSD-A",
+  "config": {
+    "doc_id": "1jEMU9BgIzlIx0cUQcb3p9vPLjZZukNVa6xrOLzc-7eI",
+    "resource_key": "0-a3WIj3X5EXXEN3CduQHs2Q",
+    "tab_id": "t.lgxn64mx9rtv",
+    "tab_title": "v2.1: Mitigate the Risks of Agentic Systems",
+    "doc_title": "Agent Security Course Outline",
+    "doc_url": "https://docs.google.com/document/d/1jEMU9BgIzlIx0cUQcb3p9vPLjZZukNVa6xrOLzc-7eI/edit?resourcekey=0-a3WIj3X5EXXEN3CduQHs2Q&tab=t.lgxn64mx9rtv",
+    "include_subtabs": true
+  },
+  "last_scan": {
+    "scanned_at": "2026-12-11T22:17:20.089624+00:00",
+    "doc_id": "1jEMU9BgIzlIx0cUQcb3p9vPLjZZukNVa6xrOLzc-7eI",
+    "doc_url": "https://docs.google.com/document/d/1jEMU9BgIzlIx0cUQcb3p9vPLjZZukNVa6xrOLzc-7eI/edit?resourcekey=0-a3WIj3X5EXXEN3CduQHs2Q&tab=t.lgxn64mx9rtv",
+    "tab_id": "t.lgxn64mx9rtv",
+    "tab_title": "v2.1: Mitigate the Risks of Agentic Systems",
+    "include_subtabs": true,
+    "subtabs_scanned": [
+      {
+        "tab_id": "t.1jdlq5531t3z",
+        "title": "1. Where agents are vulnerable",
+        "ok": true
+      },
+      {
+        "tab_id": "t.km363gb9xz5h",
+        "title": "2. The agentic threat landscape",
+        "ok": true
+      },
+      {
+        "tab_id": "t.p2rf24pvp6xt",
+        "title": "3. Agent authority and blast radius",
+        "ok": true
+      },
+      {
+        "tab_id": "t.hg0fza4qlc0m",
+        "title": "4. Google's hybrid defense in depth for agents",
+        "ok": true
+      }
+    ],
+    "available_tabs": [
+      {
+        "tab_id": "t.w6y8t7rieoan",
+        "title": "Rough sketch",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.0",
+        "title": "Outline with resource links",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.v4ogs0x0orju",
+        "title": "Outline structured into lessons",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.e8avsjl2rita",
+        "title": "1. The Agentic Threat Landscape",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.fjrwqfavyzc8",
+        "title": "2. Identity for Agents & Users",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.jx3ld3xu8sd6",
+        "title": "3. Zero Trust, AuthN vs. AuthZ & Agent Design",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.wkn5ddlfawx6",
+        "title": "4. OAuth 2.0 Flows, PKCE & Identity Federation",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.qrhr04snew06",
+        "title": "5. Agent Gateway, Ingress vs. Egress & PSC",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.m5h7fekhs7o9",
+        "title": "6. Agent Registry, REQUEST_AUTHZ & CONTENT_AUTHZ",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.onxzpyt483s6",
+        "title": "7. Observability, Agent Traces, Access...",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.yynuznoifz65",
+        "title": "8. MCP Server Authentication Fundamentals &...",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.ji5m8nbrlk7r",
+        "title": "9. Deploying ADK Agents & MCP Across Runtimes",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.nps9q8uy7xvn",
+        "title": "10. Calling Remote A2A Agents & Multi-Hop Auth",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.gl2dw7i4fyzg",
+        "title": "11. Serving Authenticated A2A Agents Across...",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.fgjwbvl56vb4",
+        "title": "Knowledge Checks",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.eyy1a4zfaatv",
+        "title": "Discovery Questions",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.otdl5v30isev",
+        "title": "Review Notes",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.d0ihwbiy8zzj",
+        "title": "Ryan Review",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.deifq6w9smta",
+        "title": "Andrew Review",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.ahjfhfqcd9zf",
+        "title": "Lukas Review",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.iowljbad5hu2",
+        "title": "Cole Review Notes",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.6t4xnicnn9n9",
+        "title": "James ID Review",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.lrry3c4yzfeu",
+        "title": "Outline Snapshot - 11/19",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.xodqindof15b",
+        "title": "Proposed Outline Revision - 11/20",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.joh6w3ovdcpw",
+        "title": "Proposed Structure v2 - 11/20",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.lgxn64mx9rtv",
+        "title": "v2.1: Mitigate the Risks of Agentic Systems",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.1jdlq5531t3z",
+        "title": "1. Where agents are vulnerable",
+        "nesting": 1,
+        "parent_tab_id": "t.lgxn64mx9rtv"
+      },
+      {
+        "tab_id": "t.km363gb9xz5h",
+        "title": "2. The agentic threat landscape",
+        "nesting": 1,
+        "parent_tab_id": "t.lgxn64mx9rtv"
+      },
+      {
+        "tab_id": "t.p2rf24pvp6xt",
+        "title": "3. Agent authority and blast radius",
+        "nesting": 1,
+        "parent_tab_id": "t.lgxn64mx9rtv"
+      },
+      {
+        "tab_id": "t.hg0fza4qlc0m",
+        "title": "4. Google's hybrid defense in depth for agents",
+        "nesting": 1,
+        "parent_tab_id": "t.lgxn64mx9rtv"
+      },
+      {
+        "tab_id": "t.oays5qp2g702",
+        "title": "v2.3: Govern Agents (Gateway, Registry, Policies)",
+        "nesting": 0,
+        "parent_tab_id": ""
+      },
+      {
+        "tab_id": "t.ke384qd7r5kj",
+        "title": "1. Agent Gateway and private networking",
+        "nesting": 1,
+        "parent_tab_id": "t.oays5qp2g702"
+      },
+      {
+        "tab_id": "t.s2g47zloo5ir",
+        "title": "2. Access with Agent Registry & REQUEST_AUTHZ",
+        "nesting": 1,
+        "parent_tab_id": "t.oays5qp2g702"
+      },
+      {
+        "tab_id": "t.q77fk6gq51gg",
+        "title": "3. Governing content with Model Armor & CONT_AUTHZ",
+        "nesting": 1,
+        "parent_tab_id": "t.oays5qp2g702"
+      },
+      {
+        "tab_id": "t.jhm5f3wcpd",
+        "title": "4. Principal Access Boundaries",
+        "nesting": 1,
+        "parent_tab_id": "t.oays5qp2g702"
+      }
+    ],
+    "proposals": [
+      {
+        "id": "bp-course-sme-further-references-bundle-1c114d7b8f",
+        "lesson_key": "course",
+        "page_filename": "P-MRAGSD-A_course_introduction.html",
+        "page_label": "Course introduction",
+        "markdown_file": "01_course_introduction.md",
+        "section_heading": "What's ahead",
+        "category": "sme_review",
+        "severity": "info",
+        "title": "Bundle 14 open SME confirmation items from subtab notes",
+        "summary": "Each lesson subtab lists open SME sign-off questions under 'Further References Request' (Pro Tip approvals, primary eBook/VRP links, and SAIF accordion links).",
+        "blueprint_source": "Lesson Subtabs 1–4 → Further References Request sections",
+        "details": [
+          "L1 (Unverified / Preview Claims to Confirm): Footnote 11 states that Google is \"starting to observe AI agents exhibiting unexpected and sometimes coordinated adversarial behavior\" during evaluation, but the Blueprint doesn't ",
+          "L1 (Unverified / Preview Claims to Confirm): The SAIF Focus on Agents component descriptions (footnotes , , , , , ) sit inside collapsible accordions. The section anchors (#application-perception, #reasoning-core, #orchestrat",
+          "L1 (Additional Documentation Links Requested): Any approved, public, anonymized real-world example (for example, a Google Bug Hunters or published research finding) that shows a failure at a specific architecture zone such as r",
+          "L1 (Pro Tip Approval): SME approval of the reused Alan Blount Pro Tip listed under ## Pro Tips (the manifest marks it \"SME approval pending\"). Its closing clause names implementation mechanisms (\"code, c",
+          "L2 (Unverified / Preview Claims to Confirm): The reused Pro Tip (Alan Blount, \"Never trust inputs\") is carried over from P-AIDGPD-A1 and is marked \"SME approval pending\" in the manifest. Please confirm it is approved for this",
+          "L2 (Unverified / Preview Claims to Confirm): Section 5 (impact scales with what the agent can do) is kept as a short, uncited preview because the outline lists it for this lesson while the manifest assigns the assume-compromi",
+          "L2 (Additional Documentation Links Requested): Any public Google write-up (Google Security Blog, Google DeepMind, or Bug Hunters) with a real, disclosed example of indirect prompt injection or Markdown-image exfiltration agains",
+          "L2 (Additional Documentation Links Requested): A public Google source (beyond the SAIF \"Focus on Agents\" page) on dormant or time-delayed \"named trigger\" attacks, to deepen the delayed-attacks section.",
+          "L3 (Unverified / Preview Claims to Confirm): The definition of \"session bleeding\" in footnote comes from an FAQ entry on the Securing the agentic enterprise page, which attributes it to the \"Secure AI Innovation eBook, Chapte",
+          "L3 (Unverified / Preview Claims to Confirm): The five-field authority inventory (identity, credentials and lifetime, standing privileges, upstream callers, downstream consumers) is a course-authored lens that operationalizes ",
+          "L3 (Unverified / Preview Claims to Confirm): Both Pro Tips (Cole Crescas, Alan Blount) are carried over from P-AIDGPD-A1; the manifest marks SME approval as pending.",
+          "L3 (Additional Documentation Links Requested): Any public Google page (blog, Cloud Architecture Center, or SAIF update) that explicitly uses the term \"Confused Deputy\" for agents. This lesson grounds the term in Norm Hardy's or",
+          "L4 (Unverified / Preview Claims to Confirm): Self-assessment Testing mitigation text. On the SAIF Agent Risk Self-Assessment report page, the Testing row's \"Mitigation\" field repeats the question verbatim instead of giving mi",
+          "L4 (Additional Documentation Links Requested): Public rules page text for the Google AI Vulnerability Reward Program (bughunters.google.com renders client-side and couldn't be quoted verbatim). The lesson currently names vulner"
+        ],
+        "apply_mode": "queue",
+        "patch_spec": null,
+        "queue_note": "Draft a concise SME sign-off checklist for the Technical Architect covering the 14 open items flagged in Subtabs 1–4's Further References Request sections.",
+        "queue_category": "other",
+        "status": "queued",
+        "decision_note": "Send consolidated SME sign-off checklist to the Technical Architect covering Pro Tips, primary links, 4 vs. 5 objectives, Mechanisms table, and Discovery Questions scope.",
+        "decision_at": "2026-12-11T13:19:49.228512+00:00",
+        "review_item_id": "rev-6e764c49"
+      },
+      {
+        "id": "bp-lesson-4-spot-illustration-4-6cf509ca8b",
+        "lesson_key": "lesson-4",
+        "page_filename": "P-MRAGSD-A_4_hybrid_defense_in_depth_for_agents.html",
+        "page_label": "Google's hybrid defense in depth for agents",
+        "markdown_file": "05_googles_hybrid_defense_in_depth_for_agents.md",
+        "section_heading": "Google's hybrid defense in depth for agents",
+        "category": "visual",
+        "severity": "medium",
+        "title": "Add planned spot illustration: layered shields",
+        "summary": "The TA Blueprint visual plan specifies a spot illustration of layered shields for Lesson 4. Current lesson has 3 spot illustrations, none depicting this metaphor.",
+        "blueprint_source": "Parent blueprint tab → Visual Strategy (Lesson 4)",
+        "details": [
+          "Planned visual: spot illustration of layered shields",
+          "Existing spot illustrations: A blue deterministic lock card and a green AI spark card linked together by a ye, A blue wall separating a tangled untrusted document from a clean metadata card i, Three linked cards showing a discovered attack feeding into regression tests and"
+        ],
+        "apply_mode": "queue",
+        "patch_spec": null,
+        "queue_note": "Create and insert the planned spot illustration for Lesson 4 (Google's hybrid defense in depth for agents): 'layered shields', matching the Google Cloud CLS illustration style and syncing the placeholder note into Markdown and Google Docs.",
+        "queue_category": "visual",
+        "status": "rejected",
+        "decision_note": "Lesson 4 already includes 3 spot illustrations covering hybrid defenses, isolated critic, and continuous assurance.",
+        "decision_at": "2026-12-11T13:19:49.198628+00:00",
+        "review_item_id": ""
+      },
+      {
+        "id": "bp-course-course-learning-objectives-count-6a5226c479",
+        "lesson_key": "course",
+        "page_filename": "P-MRAGSD-A_course_introduction.html",
+        "page_label": "Course introduction",
+        "markdown_file": "01_course_introduction.md",
+        "section_heading": "Course objectives",
+        "category": "objectives",
+        "severity": "medium",
+        "title": "Course objectives split (5 in blueprint vs. 4 in course)",
+        "summary": "The TA Blueprint splits Lesson 3 into two course-level objectives (naming Confused Deputy and credential reuse explicitly), while our course consolidates to one objective per lesson.",
+        "blueprint_source": "Parent blueprint tab → Course-Level Learning Objectives",
+        "details": [
+          "Blueprint lists 5 course-level objectives; live course has 4 consolidated objectives (1 per lesson).",
+          "Not explicitly named at course level: \"Diagnose Confused Deputy and credential-reuse exposures in multi-agent systems.\""
+        ],
+        "apply_mode": "queue",
+        "patch_spec": null,
+        "queue_note": "Align Course Objectives across Course Overview, Course Introduction, and Course Summary with the TA Blueprint decision (5 blueprint objectives vs. 4 current objectives; ensure Confused Deputy and credential reuse are either named at course level or explicitly confirmed as lesson-level only).",
+        "queue_category": "content",
+        "status": "rejected",
+        "decision_note": "Keep 4 consolidated course-level objectives (1 per lesson) and confirm with the Technical Architect in the SME sign-off note.",
+        "decision_at": "2026-12-11T13:19:49.208246+00:00",
+        "review_item_id": ""
+      },
+      {
+        "id": "bp-lesson-1-architecture-trust-summary-table-7a8672cda7",
+        "lesson_key": "lesson-1",
+        "page_filename": "P-MRAGSD-A_1_where_agents_are_vulnerable.html",
+        "page_label": "Where agents are vulnerable",
+        "markdown_file": "02_where_agents_are_vulnerable.md",
+        "section_heading": "Agent components as trust boundaries",
+        "category": "table",
+        "severity": "info",
+        "title": "Add quick-reference table summarizing what each SAIF zone trusts and who controls its input",
+        "summary": "Subtab 1 provides a 5-row 'The architecture as one map' recap table showing 'What it trusts', 'Who controls its input', and 'Why the model can't enforce it' across all five zones.",
+        "blueprint_source": "Subtab '1. Where agents are vulnerable' → The architecture as one map",
+        "details": [
+          "Application and perception: Commands and context arrive in the same input stream",
+          "System instructions and user queries: Delimiters are learned conventions, not enforced separation",
+          "Reasoning core: Probabilistic planning; no rigorous separation of instructions from data",
+          "Orchestration (memory, tools, RAG content, auxiliary models): The model can't verify provenance or integrity of what it retrieves or calls",
+          "Response rendering: The model can't guarantee its own output is safe in the client's context"
+        ],
+        "apply_mode": "diff",
+        "patch_spec": {
+          "kind": "insert_google_table",
+          "table_id": "saif-architecture-summary-table",
+          "heading": "The architecture as one map",
+          "intro": "Review what each SAIF stage trusts, who controls its input, and why the model cannot enforce the boundary on its own:",
+          "headers": [
+            "Zone",
+            "What it trusts",
+            "Who controls its input",
+            "Why the model can't enforce it"
+          ],
+          "rows": [
+            [
+              "Application and perception",
+              "Collected content reflects user intent",
+              "User (commands) and anyone who writes to the environment (context)",
+              "Commands and context arrive in the same input stream"
+            ],
+            [
+              "System instructions and user queries",
+              "Developer instructions outrank everything else",
+              "Developers, users, and authors of memory or retrieved content",
+              "Delimiters are learned conventions, not enforced separation"
+            ],
+            [
+              "Reasoning core",
+              "Everything in its context",
+              "Everyone upstream, plus prior tool results",
+              "Probabilistic planning; no rigorous separation of instructions from data"
+            ],
+            [
+              "Orchestration (memory, tools, RAG content, auxiliary models)",
+              "Stored facts, tool descriptions, knowledge sources, and supporting models",
+              "Past interactions, third-party tool owners, knowledge-source writers, the AI supply chain",
+              "The model can't verify provenance or integrity of what it retrieves or calls"
+            ],
+            [
+              "Response rendering",
+              "Agent output is safe to display",
+              "The agent, and anyone who influenced it",
+              "The model can't guarantee its own output is safe in the client's context"
+            ]
+          ],
+          "anchor_html_heading": "Inside orchestration",
+          "insert_before_md_heading": "Inside orchestration"
+        },
+        "queue_note": "",
+        "queue_category": "content",
+        "status": "rejected",
+        "decision_note": "Skipped to avoid stacking dense reference tables in Lesson 1",
+        "decision_at": "2026-12-11T13:08:46.650160+00:00",
+        "review_item_id": ""
+      },
+      {
+        "id": "bp-lesson-3-credential-reuse-summary-table-c422d17258",
+        "lesson_key": "lesson-3",
+        "page_filename": "P-MRAGSD-A_3_agent_authority_and_blast_radius.html",
+        "page_label": "Agent authority and blast radius",
+        "markdown_file": "04_agent_authority_and_blast_radius.md",
+        "section_heading": "How agents carry and reuse credentials and context",
+        "category": "table",
+        "severity": "info",
+        "title": "Add 3-row recap table for credential and context reuse patterns",
+        "summary": "Subtab 3 closes the credentials and context section with a compact 3-row table contrasting Secrets in context, Session bleeding, and Shared identity.",
+        "blueprint_source": "Subtab '3. Agent authority and blast radius' → Agents carrying and reusing credentials and context",
+        "details": [
+          "Secrets in context: Extracted by injection, echoed in output, or used outside their intended task",
+          "Session bleeding: One user's data or authority is applied to another user's request",
+          "Shared identity: Every invoker borrows authority they were never granted"
+        ],
+        "apply_mode": "diff",
+        "patch_spec": {
+          "kind": "insert_google_table",
+          "table_id": "credential-reuse-recap-table",
+          "heading": "Credential and context reuse at a glance",
+          "intro": "Compare the three recurring credential and context reuse exposures:",
+          "headers": [
+            "Pattern",
+            "What the agent carries",
+            "How it is abused"
+          ],
+          "rows": [
+            [
+              "Secrets in context",
+              "Keys or tokens in prompts, memory, logs, or tool output",
+              "Extracted by injection, echoed in output, or used outside their intended task"
+            ],
+            [
+              "Session bleeding",
+              "Context, data, or tokens kept across users or sessions",
+              "One user's data or authority is applied to another user's request"
+            ],
+            [
+              "Shared identity",
+              "One identity serving many users or teams",
+              "Every invoker borrows authority they were never granted"
+            ]
+          ],
+          "anchor_html_heading": "Non-human identity sprawl and standing privileges",
+          "insert_before_md_heading": "Non-human identity sprawl and standing privileges"
+        },
+        "queue_note": "",
+        "queue_category": "content",
+        "status": "rejected",
+        "decision_note": "Skipped optional recap table in Lesson 3",
+        "decision_at": "2026-12-11T13:08:46.660776+00:00",
+        "review_item_id": ""
+      }
+    ],
+    "checks_passed": [
+      "Lesson 1: 3-up agent topology cards present",
+      "Lesson 1: '1. From models that answer to agents that act' comparison rows complete",
+      "Lesson 1: all 14 verified subtab citations linked",
+      "Lesson 1: planned spot illustration covered",
+      "Lesson 2: '1. Two outcomes that define agent risk' comparison rows complete",
+      "Lesson 2: all 14 verified subtab citations linked",
+      "Lesson 2: planned spot illustration covered",
+      "Lesson 3: Cymbal worked authority inventory tabs present",
+      "Lesson 3: all 15 verified subtab citations linked",
+      "Lesson 3: planned spot illustration covered",
+      "Lesson 4: SAIF 7-question checklist present",
+      "Lesson 4: all 13 verified subtab citations linked"
+    ],
+    "counts": {
+      "total": 5,
+      "pending": 0,
+      "accepted": 0,
+      "queued": 1,
+      "rejected": 4,
+      "auto_applicable_pending": 0
+    }
+  },
+  "decisions": {
+    "bp-lesson-1-three-up-agent-cards-6857a182a6": {
+      "status": "accepted",
+      "note": "Applied to HTML, Markdown, and Google Docs",
+      "review_item_id": "",
+      "updated_at": "2026-12-11T13:08:46.598821+00:00"
+    },
+    "bp-lesson-1-board-missing-rows-standalone-vs-57cbf45325": {
+      "status": "accepted",
+      "note": "Applied to HTML, Markdown, and Google Docs",
+      "review_item_id": "",
+      "updated_at": "2026-12-11T13:08:46.609773+00:00"
+    },
+    "bp-lesson-1-properties-to-map-table-3abea3e321": {
+      "status": "accepted",
+      "note": "Applied to HTML, Markdown, and Google Docs",
+      "review_item_id": "",
+      "updated_at": "2026-12-11T13:08:46.620257+00:00"
+    },
+    "bp-lesson-3-authority-inventory-five-fields-5ff370d7b0": {
+      "status": "accepted",
+      "note": "Applied to HTML, Markdown, and Google Docs",
+      "review_item_id": "",
+      "updated_at": "2026-12-11T13:08:46.630628+00:00"
+    },
+    "bp-lesson-4-principle-1-shared-agents-nuance-5ed14f0646": {
+      "status": "accepted",
+      "note": "Applied to HTML, Markdown, and Google Docs",
+      "review_item_id": "",
+      "updated_at": "2026-12-11T13:08:46.640322+00:00"
+    },
+    "bp-lesson-1-architecture-trust-summary-table-7a8672cda7": {
+      "status": "rejected",
+      "note": "Skipped to avoid stacking dense reference tables in Lesson 1",
+      "review_item_id": "",
+      "updated_at": "2026-12-11T13:08:46.650160+00:00"
+    },
+    "bp-lesson-3-credential-reuse-summary-table-c422d17258": {
+      "status": "rejected",
+      "note": "Skipped optional recap table in Lesson 3",
+      "review_item_id": "",
+      "updated_at": "2026-12-11T13:08:46.660776+00:00"
+    },
+    "bp-course-final-quiz-from-subtab-bank-fce26a817c": {
+      "status": "accepted",
+      "note": "Published 10-question Final quiz (P-MRAGSD-A_final_quiz.html + 07_final_quiz.md + Google Doc tab Final quiz).",
+      "review_item_id": "",
+      "updated_at": "2026-12-11T13:33:30.553448+00:00"
+    },
+    "bp-lesson-1-spot-illustration-1-018eefdb43": {
+      "status": "accepted",
+      "note": "Surfaced reference-assets/autonomy-risk-dials.webp inline in Lesson 1 and synced alt-text placeholder.",
+      "review_item_id": "",
+      "updated_at": "2026-12-11T13:37:54.649889+00:00"
+    },
+    "bp-lesson-3-spot-illustration-3-6d2baf7982": {
+      "status": "accepted",
+      "note": "Surfaced reference-assets/l3-confused-deputy.webp inline in Lesson 3 and synced alt-text placeholder.",
+      "review_item_id": "",
+      "updated_at": "2026-12-11T13:37:54.659236+00:00"
+    },
+    "bp-lesson-4-spot-illustration-4-6cf509ca8b": {
+      "status": "rejected",
+      "note": "Lesson 4 already includes 3 spot illustrations covering hybrid defenses, isolated critic, and continuous assurance.",
+      "review_item_id": "",
+      "updated_at": "2026-12-11T13:19:49.198628+00:00"
+    },
+    "bp-course-course-learning-objectives-count-6a5226c479": {
+      "status": "rejected",
+      "note": "Keep 4 consolidated course-level objectives (1 per lesson) and confirm with the Technical Architect in the SME sign-off note.",
+      "review_item_id": "",
+      "updated_at": "2026-12-11T13:19:49.208246+00:00"
+    },
+    "bp-course-sme-further-references-bundle-1c114d7b8f": {
+      "status": "queued",
+      "note": "Send consolidated SME sign-off checklist to the Technical Architect covering Pro Tips, primary links, 4 vs. 5 objectives, Mechanisms table, and Discovery Questions scope.",
+      "review_item_id": "rev-6e764c49",
+      "updated_at": "2026-12-11T13:19:49.228512+00:00"
+    },
+    "bp-course-discovery-questions-companion-1318f817bb": {
+      "status": "accepted",
+      "note": "Published 11-question Discovery questions companion page (HTML + 08_discovery_questions.md + Google Doc tab Discovery questions).",
+      "review_item_id": "",
+      "updated_at": "2026-12-11T13:49:04.371443+00:00"
+    }
+  }
+}

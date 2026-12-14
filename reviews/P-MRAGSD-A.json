@@ -1,0 +1,66 @@
+{
+  "course_code": "P-MRAGSD-A",
+  "updated_at": "2026-12-11T20:52:27.664625+00:00",
+  "items": [
+    {
+      "id": "rev-0745fe16",
+      "page_filename": "P-MRAGSD-A_index.html",
+      "page_label": "Course overview",
+      "markdown_file": "00_course_outline.md",
+      "section_heading": "Lessons",
+      "quoted_text": "",
+      "target_summary": "Blueprint review: Decide on 11 workshop Discovery Questions from lesson subtabs",
+      "line_hint": "L16332",
+      "category": "content",
+      "note": "Build the 11-question Discovery Questions companion page (with instructor guidance) listed in course_manifest.yaml.",
+      "status": "resolved",
+      "created_at": "2026-12-11T13:19:49.241876+00:00",
+      "updated_at": "2026-12-11T13:49:04.353945+00:00"
+    },
+    {
+      "id": "rev-571eecba",
+      "page_filename": "P-MRAGSD-A_3_agent_authority_and_blast_radius.html",
+      "page_label": "Agent authority and blast radius",
+      "markdown_file": "04_agent_authority_and_blast_radius.md",
+      "section_heading": "Agent authority and blast radius",
+      "quoted_text": "",
+      "target_summary": "Blueprint review: Add planned spot illustration: a deputy holding someone else's keys",
+      "line_hint": "L16303",
+      "category": "visual",
+      "note": "Generate spot illustration of a deputy holding someone else's keys for Lesson 3 (The Confused Deputy problem).",
+      "status": "resolved",
+      "created_at": "2026-12-11T13:19:49.181205+00:00",
+      "updated_at": "2026-12-11T13:37:54.632663+00:00"
+    },
+    {
+      "id": "rev-e5c8fc06",
+      "page_filename": "P-MRAGSD-A_1_where_agents_are_vulnerable.html",
+      "page_label": "Where agents are vulnerable",
+      "markdown_file": "02_where_agents_are_vulnerable.md",
+      "section_heading": "Where agents are vulnerable",
+      "quoted_text": "",
+      "target_summary": "Blueprint review: Add planned spot illustration: the autonomy–risk trade-off",
+      "line_hint": "L16303",
+      "category": "visual",
+      "note": "Generate spot illustration of the autonomy-risk trade-off for Lesson 1 (The autonomy-risk tension).",
+      "status": "resolved",
+      "created_at": "2026-12-11T13:19:49.145787+00:00",
+      "updated_at": "2026-12-11T13:37:54.640084+00:00"
+    },
+    {
+      "id": "rev-bab0df46",
+      "page_filename": "P-MRAGSD-A_index.html",
+      "page_label": "Course overview",
+      "markdown_file": "00_course_outline.md",
+      "section_heading": "Lessons",
+      "quoted_text": "",
+      "target_summary": "Blueprint review: Build Final Graded Quiz using 12 untapped subtab Knowledge Check questions",
+      "line_hint": "L16332",
+      "category": "content",
+      "note": "Draft 10-question Final Graded Quiz from the 12 untapped subtab questions (fixing 00 to 80 if L4 Q2 is used).",
+      "status": "resolved",
+      "created_at": "2026-12-11T13:19:49.104382+00:00",
+      "updated_at": "2026-12-11T13:33:30.544781+00:00"
+    }
+  ]
+}

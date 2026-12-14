@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLS ID Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:ital,wght@0,400;0,500;0,700;1,400&family=Roboto+Mono:wght@400;500&display=swap"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2097.75%2078.62%22%3E%3Cpath%20d%3D%22M64.34%2C32.34l3.13.06L76%2C23.89l.42-3.6a38.2%2C38.2%2C0%2C0%2C0-62.3%2C18.57C15%2C38.22%2C17%2C38.7%2C17%2C38.7l17-2.8s.88-1.44%2C1.31-1.35a21.19%2C21.19%2C0%2C0%2C1%2C29-2.21Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%23ea4335%22/%3E%3Cpath%20d%3D%22M87.92%2C38.88a38.32%2C38.32%2C0%2C0%2C0-11.54-18.6l-12%2C12a21.2%2C21.2%2C0%2C0%2C1%2C7.92%2C16.53V51a10.63%2C10.63%2C0%2C1%2C1%2C0%2C21.25H51l-2.12%2C2.14V87.12L51%2C89.24H72.25A27.61%2C27.61%2C0%2C0%2C0%2C87.92%2C38.88Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%234285f4%22/%3E%3Cpath%20d%3D%22M29.75%2C89.24H51v-17H29.75a10.54%2C10.54%2C0%2C0%2C1-4.38-1l-3.06.94L13.8%2C80.73l-.74%2C2.88A27.47%2C27.47%2C0%2C0%2C0%2C29.75%2C89.24Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%2334a853%22/%3E%3Cpath%20d%3D%22M29.75%2C34A27.61%2C27.61%2C0%2C0%2C0%2C13.07%2C83.61L25.39%2C71.29a10.62%2C10.62%2C0%2C1%2C1%2C14-14L51.75%2C44.93A27.6%2C27.6%2C0%2C0%2C0%2C29.75%2C34Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%23fbbc04%22/%3E%3C/svg%3E"
+  />
+  <script src="/preload.js"></script>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-root">
+    <!-- Homepage View (Google Cloud 2026 Style) -->
+    <div id="home-view" class="home-view">
+      <header class="gc-topbar">
+        <div class="gc-topbar-left">
+          <a class="brand" href="#/" aria-label="CLS ID Hub home">
+            <svg class="brand-glyph" viewBox="0 0 97.75 78.62" aria-hidden="true">
+              <path d="M64.34,32.34l3.13.06L76,23.89l.42-3.6a38.2,38.2,0,0,0-62.3,18.57C15,38.22,17,38.7,17,38.7l17-2.8s.88-1.44,1.31-1.35a21.19,21.19,0,0,1,29-2.21Z" transform="translate(-2.13 -10.61)" fill="#ea4335"/>
+              <path d="M87.92,38.88a38.32,38.32,0,0,0-11.54-18.6l-12,12a21.2,21.2,0,0,1,7.92,16.53V51a10.63,10.63,0,1,1,0,21.25H51l-2.12,2.14V87.12L51,89.24H72.25A27.61,27.61,0,0,0,87.92,38.88Z" transform="translate(-2.13 -10.61)" fill="#4285f4"/>
+              <path d="M29.75,89.24H51v-17H29.75a10.54,10.54,0,0,1-4.38-1l-3.06.94L13.8,80.73l-.74,2.88A27.47,27.47,0,0,0,29.75,89.24Z" transform="translate(-2.13 -10.61)" fill="#34a853"/>
+              <path d="M29.75,34A27.61,27.61,0,0,0,13.07,83.61L25.39,71.29a10.62,10.62,0,1,1,14-14L51.75,44.93A27.6,27.6,0,0,0,29.75,34Z" transform="translate(-2.13 -10.61)" fill="#fbbc04"/>
+            </svg>
+            <span class="brand-title">CLS ID Hub</span>
+          </a>
+        </div>
+
+        <div class="gc-topbar-center">
+          <div class="gc-search-bar">
+            <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 5 1.5-1.5-5-5Zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14Z"/>
+            </svg>
+            <input id="course-search" type="search" placeholder="Search jobs, tasks, and courses" aria-label="Search jobs, tasks, and courses" />
+          </div>
+        </div>
+
+        <div class="gc-topbar-right">
+          <button id="home-jetski-split-btn" class="btn btn-filled btn-compact hidden" type="button" title="Open live Jetski chat side by side in this window">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm0 14H5.17L4 17.17V4h16v12Z"/>
+            </svg>
+            <span>Open Jetski chat</span>
+          </button>
+          <a id="home-catalog-link" class="btn btn-outlined btn-compact" href="/component-catalog" target="_blank" rel="noopener" title="Open your local Component Catalog reference in a new browser tab">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/>
+            </svg>
+            <span>Component catalog</span>
+          </a>
+          <div id="autostart-wrap" class="autostart-wrap">
+            <button id="autostart-btn" class="btn btn-outlined btn-compact autostart-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="autostart-popover" title="Manage login auto-start and GitHub backup">
+              <span id="autostart-btn-dot" class="autostart-dot autostart-dot--muted" aria-hidden="true"></span>
+              <span id="autostart-btn-label" class="autostart-trigger-label">Status</span>
+            </button>
+            <div id="autostart-popover" class="autostart-popover hidden" role="dialog" aria-labelledby="autostart-popover-title">
+              <div class="autostart-popover-header">
+                <h2 id="autostart-popover-title" class="autostart-popover-title">System and backup</h2>
+                <button id="autostart-close-btn" class="icon-btn icon-btn-sm" type="button" aria-label="Close system and backup panel">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="autostart-popover-body">
+                <div class="autostart-toggle-row">
+                  <div class="autostart-toggle-copy">
+                    <span class="autostart-row-heading">Start server on login</span>
+                    <p class="autostart-row-desc">Keeps <code id="autostart-url-code" class="autostart-code">http://127.0.0.1:8780/</code> running in the background on boot and login without opening a browser tab.</p>
+                  </div>
+                  <button id="autostart-switch" class="autostart-switch" type="button" role="switch" aria-checked="false" aria-label="Toggle auto-start on login">
+                    <span class="autostart-switch-thumb" aria-hidden="true"></span>
+                  </button>
+                </div>
+
+                <div id="autostart-notice" class="autostart-notice hidden" role="status"></div>
+
+                <div class="autostart-server-row">
+                  <div class="autostart-server-meta">
+                    <span id="autostart-server-dot" class="autostart-dot autostart-dot--muted" aria-hidden="true"></span>
+                    <span id="autostart-server-text" class="autostart-server-text">Checking server status…</span>
+                  </div>
+                  <button id="autostart-verify-btn" class="btn btn-outlined btn-xs" type="button">Verify now</button>
+                </div>
+
+                <div class="autostart-layers-section">
+                  <div class="autostart-layers-head">
+                    <span class="autostart-layers-title">Startup layers</span>
+                    <span id="autostart-layers-count" class="autostart-layers-count">Checking…</span>
+                  </div>
+                  <ul id="autostart-layers-list" class="autostart-layers-list"></ul>
+                </div>
+
+                <div class="autostart-backup-section">
+                  <div class="autostart-layers-head">
+                    <span class="autostart-layers-title">GitHub backup</span>
+                    <a id="backup-repo-link" class="autostart-repo-link" href="https://github.com/jafitzgerald-oss/cls-id-hub" target="_blank" rel="noopener">jafitzgerald-oss/cls-id-hub</a>
+                  </div>
+
+                  <div class="autostart-backup-row">
+                    <div class="autostart-server-meta">
+                      <span id="backup-status-dot" class="autostart-dot autostart-dot--muted" aria-hidden="true"></span>
+                      <div class="autostart-layer-info">
+                        <span id="backup-status-text" class="autostart-layer-name">Checking backup status…</span>
+                        <span id="backup-meta-text" class="autostart-layer-detail"></span>
+                      </div>
+                    </div>
+                    <button id="backup-now-btn" class="btn btn-filled btn-xs" type="button">Back up now</button>
+                  </div>
+
+                  <div id="backup-notice" class="autostart-backup-notice hidden" role="status"></div>
+
+                  <div class="autostart-timer-row">
+                    <div class="autostart-toggle-copy">
+                      <span class="autostart-layer-name">Daily automatic backup</span>
+                      <span id="backup-timer-detail" class="autostart-layer-detail">Checking schedule…</span>
+                    </div>
+                    <button id="backup-timer-switch" class="autostart-switch" type="button" role="switch" aria-checked="false" aria-label="Toggle daily automatic GitHub backup">
+                      <span class="autostart-switch-thumb" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <a id="home-newtab-link" class="btn btn-outlined btn-compact" href="/" target="_blank" rel="noopener" title="Open CLS ID Hub in a new browser tab">
+            <span>Open in new tab</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7Zm5 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7Z"/>
+            </svg>
+          </a>
+          <button id="refresh-btn" class="icon-btn" type="button" title="Rescan local repository for edits and new courses" aria-label="Refresh courses">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.1a6 6 0 1 1-1.45-6.2L13 11h7V4l-2.35 2.35Z"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="home-main">
+        <!-- Top Active Course Summary Card -->
+        <section id="feature-banner" class="gc-hero-banner hidden" aria-label="Active course highlight">
+          <div class="gc-hero-copy">
+            <div class="gc-hero-title-row">
+              <h2 id="banner-title" class="gc-hero-title"></h2>
+              <span id="banner-code" class="gc-hero-code"></span>
+            </div>
+            <p id="banner-desc" class="gc-hero-desc"></p>
+          </div>
+          <div class="gc-hero-actions">
+            <button id="banner-cta-btn" class="btn btn-filled btn-compact" type="button">
+              <span>Review pages</span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="m12 4-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8-8-8Z"/>
+              </svg>
+            </button>
+            <button id="banner-push-btn" class="btn btn-outlined btn-compact" type="button" title="Commit and push this course to GitHub, or open a Pull Request once all issues are closed">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M6 3a3 3 0 1 0 2 5.24v7.52A3 3 0 1 0 10 18v-2.17A4.5 4.5 0 0 0 14.5 11.5h.5a3 3 0 1 0 0-2h-.5A2.5 2.5 0 0 1 12 7V5.83A3 3 0 0 0 6 3m2 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0m0 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0m10-7.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/>
+              </svg>
+              <span>Push to GitHub</span>
+            </button>
+            <a id="banner-newtab-link" class="btn btn-outlined btn-compact" href="#" target="_blank" rel="noopener">
+              <span>Open in new tab</span>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7Zm5 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7Z"/>
+              </svg>
+            </a>
+          </div>
+        </section>
+
+        <div id="home-error" class="alert-banner hidden" role="alert"></div>
+
+        <!-- My Jobs & Tasks Tracker (Personal Workstreams Dashboard) -->
+        <section id="work-tracker-section" class="gc-section wt-section" aria-label="Track active jobs and tasks">
+          <div class="wt-header">
+            <div class="wt-header-left">
+              <div class="gc-section-header wt-section-header">
+                <h1 class="gc-section-title">Track active jobs and tasks</h1>
+                <span class="gc-section-hint">Prioritize open steps in Focus queue, or switch to By job for full checklists</span>
+              </div>
+            </div>
+            <div class="wt-header-actions">
+              <div class="wt-view-switch" role="group" aria-label="Dashboard view">
+                <button id="wt-view-focus" class="wt-view-btn is-active" type="button" data-wt-view="focus">
+                  <span>Focus queue</span>
+                  <span id="wt-focus-count" class="wt-view-count">0</span>
+                </button>
+                <button id="wt-view-jobs" class="wt-view-btn" type="button" data-wt-view="jobs">
+                  <span>By job</span>
+                  <span id="wt-jobs-count" class="wt-view-count">0</span>
+                </button>
+              </div>
+              <button id="wt-new-job-btn" class="btn btn-filled btn-compact" type="button">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z"/>
+                </svg>
+                <span>New job</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="wt-kpi-strip" aria-label="Work tracker summary">
+            <div class="wt-kpi-card wt-kpi-card--blue">
+              <span class="wt-kpi-label">Active jobs</span>
+              <span id="wt-kpi-active" class="wt-kpi-value">0</span>
+            </div>
+            <div class="wt-kpi-card">
+              <span class="wt-kpi-label">Tasks remaining</span>
+              <span id="wt-kpi-open-tasks" class="wt-kpi-value">0</span>
+            </div>
+            <div class="wt-kpi-card wt-kpi-card--amber">
+              <span class="wt-kpi-label">Paused / waiting</span>
+              <span id="wt-kpi-paused" class="wt-kpi-value">0</span>
+            </div>
+            <div class="wt-kpi-card wt-kpi-card--green">
+              <span class="wt-kpi-label">Closed jobs</span>
+              <span id="wt-kpi-closed" class="wt-kpi-value">0</span>
+            </div>
+          </div>
+
+          <div id="wt-jobs-filters-wrap" class="wt-controls-row hidden">
+            <div class="chip-group" role="group" aria-label="Filter jobs by status">
+              <button id="wt-filter-active" class="gc-chip is-selected" type="button" data-wt-filter="active">
+                <svg class="chip-check" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z"/>
+                </svg>
+                <span>Active</span>
+                <span id="wt-count-active" class="chip-count">0</span>
+              </button>
+              <button id="wt-filter-paused" class="gc-chip" type="button" data-wt-filter="paused">
+                <svg class="chip-check" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z"/>
+                </svg>
+                <span>Paused</span>
+                <span id="wt-count-paused" class="chip-count">0</span>
+              </button>
+              <button id="wt-filter-closed" class="gc-chip" type="button" data-wt-filter="closed">
+                <svg class="chip-check" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z"/>
+                </svg>
+                <span>Closed</span>
+                <span id="wt-count-closed" class="chip-count">0</span>
+              </button>
+              <button id="wt-filter-all" class="gc-chip" type="button" data-wt-filter="all">
+                <svg class="chip-check" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z"/>
+                </svg>
+                <span>All</span>
+                <span id="wt-count-all" class="chip-count">0</span>
+              </button>
+            </div>
+            <span id="wt-live-queue-pill" class="wt-live-queue-pill hidden"></span>
+          </div>
+
+          <div id="wt-focus-container" class="wt-focus-container"></div>
+
+          <div id="wt-jobs-grid" class="wt-jobs-grid hidden"></div>
+
+          <div id="wt-empty" class="empty-state hidden">
+            <p id="wt-empty-title" class="empty-title">No jobs in this view</p>
+            <p id="wt-empty-text" class="empty-text">Add a new job or switch status filters to see paused or closed workstreams.</p>
+            <button id="wt-empty-add-btn" class="btn btn-filled btn-compact" type="button">+ New job</button>
+          </div>
+        </section>
+
+        <!-- Filter & Branch Controls Bar -->
+        <div class="controls-bar">
+          <div class="chip-group" role="group" aria-label="Course filter">
+            <button id="filter-active-btn" class="gc-chip is-selected" type="button">
+              <svg class="chip-check" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z"/>
+              </svg>
+              <span>Working on</span>
+              <span id="active-count" class="chip-count">0</span>
+            </button>
+            <button id="filter-all-btn" class="gc-chip" type="button">
+              <svg class="chip-check" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z"/>
+              </svg>
+              <span>All courses</span>
+              <span id="all-count" class="chip-count">0</span>
+            </button>
+          </div>
+
+          <div id="branch-pill" class="branch-chip hidden" title="Active Git branch in local repository">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M6 3a3 3 0 1 0 2 5.24v7.52A3 3 0 1 0 10 18v-2.17A4.5 4.5 0 0 0 14.5 11.5h.5a3 3 0 1 0 0-2h-.5A2.5 2.5 0 0 1 12 7V5.83A3 3 0 0 0 6 3m2 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0m0 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0m10-7.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/>
+            </svg>
+            <span id="branch-name"></span>
+          </div>
+        </div>
+
+        <!-- Section 1: Actively working on -->
+        <section id="active-section" class="gc-section">
+          <div class="gc-section-header">
+            <svg class="section-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27Z"/>
+            </svg>
+            <h2 class="gc-section-title">Actively working on</h2>
+            <span class="gc-section-hint">Courses with local edits or pinned with a star</span>
+          </div>
+
+          <div id="active-grid" class="gc-card-grid gc-card-grid--featured"></div>
+
+          <div id="active-empty" class="empty-state hidden">
+            <p class="empty-title">No courses currently marked as active</p>
+            <p class="empty-text">Courses with uncommitted edits appear here automatically, or you can star any course from the full repository list.</p>
+            <button id="show-all-from-empty" class="btn btn-filled" type="button">Browse all courses</button>
+          </div>
+        </section>
+
+        <!-- Section 2: Learning paths (always visible on homepage) -->
+        <section id="paths-section" class="gc-section hidden">
+          <div class="gc-section-header">
+            <svg class="section-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 14.5 9 2.5 2.5 0 0 1 12 11.5Z"/>
+            </svg>
+            <h2 class="gc-section-title">Learning paths</h2>
+            <span class="gc-section-hint">Landing pages for multi-course learning paths</span>
+          </div>
+
+          <div id="paths-grid" class="gc-card-grid"></div>
+        </section>
+
+        <!-- Section 3: All / Other courses in repository -->
+        <section id="other-section" class="gc-section hidden">
+          <div class="gc-section-header">
+            <svg class="section-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6Zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2Zm-1 9h-4v4h-2v-4H9V9h4V5h2v4h4v2Z"/>
+            </svg>
+            <h2 id="other-section-heading" class="gc-section-title">Other courses in repository</h2>
+            <span class="gc-section-hint">Star any course to pin it to Actively working on</span>
+          </div>
+
+          <div id="other-grid" class="gc-card-grid"></div>
+        </section>
+
+        <div id="all-courses-cta" class="all-courses-cta hidden">
+          <button id="expand-all-btn" class="btn btn-tonal" type="button">
+            Show all <span id="expand-all-count">0</span> courses in repository
+          </button>
+        </div>
+      </main>
+    </div>
+
+    <!-- Course Review Viewer -->
+    <div id="viewer-view" class="viewer-view hidden">
+      <header class="viewer-topbar">
+        <div class="viewer-left">
+          <button id="back-home-btn" class="icon-btn" type="button" title="Back to home" aria-label="Back to home">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M12 5.69 17 10.19V18h-2v-6H9v6H7v-7.81l5-4.5M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3Z"/>
+            </svg>
+          </button>
+
+          <button id="toggle-sidebar-btn" class="icon-btn" type="button" title="Toggle page list sidebar" aria-label="Toggle page list sidebar" aria-expanded="true">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M3 18h18v-2H3v2Zm0-5h18v-2H3v2Zm0-7v2h18V6H3Z"/>
+            </svg>
+          </button>
+
+          <div class="viewer-title-wrap">
+            <h1 id="viewer-course-title" class="viewer-course-title"></h1>
+            <span id="viewer-course-code" class="gc-badge gc-badge-code"></span>
+          </div>
+
+          <button id="viewer-star-btn" class="icon-btn star-btn" type="button" title="Pin course to Actively working on" aria-label="Toggle pin for this course">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27Z"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="viewer-right">
+          <!-- Edit Submenu (Quick edit, Swap component, Edit HTML) -->
+          <div id="menu-edit-wrap" class="topbar-menu-wrap">
+            <button id="menu-edit-btn" class="btn btn-outlined btn-compact topbar-menu-trigger" type="button" aria-haspopup="menu" aria-expanded="false" title="Edit page text, swap components, or edit HTML source">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25ZM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/>
+              </svg>
+              <span>Edit</span>
+              <span id="menu-edit-dirty-dot" class="btn-dirty-dot hidden" aria-hidden="true"></span>
+              <svg class="icon topbar-menu-caret" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="m7 10 5 5 5-5H7Z"/>
+              </svg>
+            </button>
+
+            <div id="menu-edit-popover" class="topbar-menu-popover hidden" role="menu" aria-label="Edit tools">
+              <button id="quick-edit-btn" class="topbar-menu-item quick-edit-btn" type="button" role="menuitem" aria-pressed="false">
+                <svg class="icon topbar-menu-item-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25ZM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/>
+                </svg>
+                <span class="topbar-menu-item-copy">
+                  <span class="topbar-menu-item-title">Quick edit</span>
+                  <span class="topbar-menu-item-desc">Click text on the page to edit in place</span>
+                </span>
+                <span class="topbar-menu-item-tail">
+                  <span id="quick-edit-dirty-dot" class="btn-dirty-dot hidden" aria-hidden="true"></span>
+                  <span class="topbar-menu-active-tag">On</span>
+                </span>
+              </button>
+
+              <button id="swap-comp-btn" class="topbar-menu-item swap-comp-btn" type="button" role="menuitem" aria-pressed="false">
+                <svg class="icon topbar-menu-item-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3ZM21 9l-3.99-4v3H10v2h7.01v3L21 9Z"/>
+                </svg>
+                <span class="topbar-menu-item-copy">
+                  <span class="topbar-menu-item-title">Swap component</span>
+                  <span class="topbar-menu-item-desc">Preview any block in another component</span>
+                </span>
+                <span class="topbar-menu-item-tail">
+                  <span id="swap-comp-dirty-dot" class="btn-dirty-dot hidden" aria-hidden="true"></span>
+                  <span class="topbar-menu-active-tag">On</span>
+                </span>
+              </button>
+
+              <button id="edit-html-btn" class="topbar-menu-item edit-html-btn" type="button" role="menuitem" aria-pressed="false">
+                <svg class="icon topbar-menu-item-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M9.4 16.6 4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4Zm5.2 0 4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4Z"/>
+                </svg>
+                <span class="topbar-menu-item-copy">
+                  <span class="topbar-menu-item-title">Edit HTML source</span>
+                  <span class="topbar-menu-item-desc">Edit raw lesson HTML directly</span>
+                </span>
+                <span class="topbar-menu-item-tail">
+                  <span id="edit-html-dirty-dot" class="btn-dirty-dot hidden" aria-hidden="true"></span>
+                  <span class="topbar-menu-active-tag">On</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Review Submenu (Review queue, Blueprint review, Reload) -->
+          <div id="menu-review-wrap" class="topbar-menu-wrap">
+            <button id="menu-review-btn" class="btn btn-outlined btn-compact topbar-menu-trigger" type="button" aria-haspopup="menu" aria-expanded="false" title="Open Review queue, Blueprint gap review, or reload from disk">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm0 14H5.17L4 17.17V4h16v12ZM7 9h10v2H7V9Zm0-3h10v2H7V6Zm0 6h7v2H7v-2Z"/>
+              </svg>
+              <span>Review</span>
+              <span id="menu-review-badge" class="queue-count-pill hidden">0</span>
+              <svg class="icon topbar-menu-caret" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="m7 10 5 5 5-5H7Z"/>
+              </svg>
+            </button>
+
+            <div id="menu-review-popover" class="topbar-menu-popover hidden" role="menu" aria-label="Review tools">
+              <button id="review-queue-btn" class="topbar-menu-item review-queue-btn" type="button" role="menuitem" aria-pressed="false">
+                <svg class="icon topbar-menu-item-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm0 14H5.17L4 17.17V4h16v12ZM7 9h10v2H7V9Zm0-3h10v2H7V6Zm0 6h7v2H7v-2Z"/>
+                </svg>
+                <span class="topbar-menu-item-copy">
+                  <span class="topbar-menu-item-title">Review queue</span>
+                  <span class="topbar-menu-item-desc">Track course-wide review items and requests</span>
+                </span>
+                <span class="topbar-menu-item-tail">
+                  <span id="review-queue-badge" class="queue-count-pill hidden">0</span>
+                  <span class="topbar-menu-active-tag">On</span>
+                </span>
+              </button>
+
+              <button id="menu-blueprint-btn" class="topbar-menu-item" type="button" role="menuitem">
+                <svg class="icon topbar-menu-item-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17Z"/>
+                </svg>
+                <span class="topbar-menu-item-copy">
+                  <span class="topbar-menu-item-title">Blueprint gap review</span>
+                  <span class="topbar-menu-item-desc">Compare course against the Blueprint Google Doc</span>
+                </span>
+              </button>
+
+              <div class="topbar-menu-sep" role="separator"></div>
+
+              <button id="reload-page-btn" class="topbar-menu-item" type="button" role="menuitem">
+                <svg class="icon topbar-menu-item-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.1a6 6 0 1 1-1.45-6.2L13 11h7V4l-2.35 2.35Z"/>
+                </svg>
+                <span class="topbar-menu-item-copy">
+                  <span class="topbar-menu-item-title">Reload from disk</span>
+                  <span class="topbar-menu-item-desc">Refresh current HTML and Markdown files</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Split Screen Icon Toggle (Markdown / Original GitHub + Local HTML) -->
+          <button id="split-toggle-btn" class="icon-btn split-toggle-btn" type="button" aria-pressed="false" aria-label="Toggle split screen" title="Toggle split screen: compare Markdown or Original GitHub side by side">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M3 5v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2Zm8 14H5V5h6v14Zm8 0h-6V5h6v14Z"/>
+            </svg>
+          </button>
+
+          <div class="page-stepper" aria-label="Page navigation">
+            <button id="prev-page-btn" class="icon-btn icon-btn-sm" type="button" title="Previous page" aria-label="Previous page">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12l4.58-4.59Z"/>
+              </svg>
+            </button>
+            <span id="page-position" class="page-position">1 / 1</span>
+            <button id="next-page-btn" class="icon-btn icon-btn-sm" type="button" title="Next page" aria-label="Next page">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6-6-6Z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="notif-bell-wrap">
+            <button id="notif-bell-btn" class="icon-btn notif-bell-btn" type="button" title="Notifications: Google Doc edits &amp; Blueprint gap review" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2Zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2Zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6Z"/>
+              </svg>
+              <span id="notif-bell-badge" class="notif-bell-badge hidden" aria-hidden="true">0</span>
+            </button>
+
+            <div id="notif-popover" class="notif-popover hidden" role="dialog" aria-label="Notifications">
+              <div class="notif-popover-header">
+                <span class="notif-popover-title">Notifications</span>
+                <button id="notif-popover-close" class="icon-btn icon-btn-sm" type="button" aria-label="Close notifications">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="notif-popover-body">
+                <section id="notif-gdocs-card" class="notif-card">
+                  <div class="notif-card-head">
+                    <div class="notif-card-title-wrap">
+                      <span id="notif-gdocs-dot" class="notif-status-dot notif-status-dot--muted" aria-hidden="true"></span>
+                      <span class="notif-card-title">Google Doc sync</span>
+                    </div>
+                    <a id="notif-gdocs-open-link" class="notif-card-link hidden" href="#" target="_blank" rel="noopener">Open Doc ↗</a>
+                  </div>
+                  <p id="notif-gdocs-text" class="notif-card-text">Checking Google Doc status…</p>
+                  <div class="notif-card-actions">
+                    <button id="notif-gdocs-check-btn" class="btn btn-outlined btn-xs" type="button">Check</button>
+                    <button id="notif-gdocs-sync-btn" class="btn btn-filled btn-xs" type="button">Sync</button>
+                  </div>
+                </section>
+
+                <section id="notif-bp-card" class="notif-card">
+                  <div class="notif-card-head">
+                    <div class="notif-card-title-wrap">
+                      <span id="notif-bp-dot" class="notif-status-dot notif-status-dot--muted" aria-hidden="true"></span>
+                      <span class="notif-card-title">Blueprint gap review</span>
+                    </div>
+                    <span id="notif-bp-pill" class="notif-count-pill hidden">0 pending</span>
+                  </div>
+                  <p id="notif-bp-text" class="notif-card-text">Compare this course against your Technical Architect Blueprint Google Doc.</p>
+                  <div id="notif-bp-preview" class="notif-bp-preview hidden"></div>
+                  <div class="notif-card-actions">
+                    <button id="notif-bp-scan-btn" class="btn btn-outlined btn-xs" type="button">Run scan</button>
+                    <button id="notif-bp-open-btn" class="btn btn-filled btn-xs" type="button">Open Blueprint review</button>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Publish Split Button (Push to GitHub + Publish submenu) -->
+          <div id="menu-publish-wrap" class="topbar-menu-wrap topbar-split-cta">
+            <button id="github-publish-btn" class="btn btn-filled btn-compact split-cta-main github-publish-btn" type="button" title="Commit and push this course to GitHub, and open a Pull Request once all open issues are closed">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M6 3a3 3 0 1 0 2 5.24v7.52A3 3 0 1 0 10 18v-2.17A4.5 4.5 0 0 0 14.5 11.5h.5a3 3 0 1 0 0-2h-.5A2.5 2.5 0 0 1 12 7V5.83A3 3 0 0 0 6 3m2 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0m0 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0m10-7.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/>
+              </svg>
+              <span>Push to GitHub</span>
+              <span id="github-publish-badge" class="split-cta-count hidden">0</span>
+            </button>
+            <button id="menu-publish-btn" class="btn btn-filled btn-compact split-cta-caret topbar-menu-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Publish and export options" title="More publish and page options">
+              <svg class="icon topbar-menu-caret" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="m7 10 5 5 5-5H7Z"/>
+              </svg>
+            </button>
+
+            <div id="menu-publish-popover" class="topbar-menu-popover topbar-menu-popover--right hidden" role="menu" aria-label="Publish and export tools">
+              <button id="menu-publish-push-btn" class="topbar-menu-item" type="button" role="menuitem">
+                <svg class="icon topbar-menu-item-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M6 3a3 3 0 1 0 2 5.24v7.52A3 3 0 1 0 10 18v-2.17A4.5 4.5 0 0 0 14.5 11.5h.5a3 3 0 1 0 0-2h-.5A2.5 2.5 0 0 1 12 7V5.83A3 3 0 0 0 6 3m2 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0m0 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0m10-7.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/>
+                </svg>
+                <span class="topbar-menu-item-copy">
+                  <span class="topbar-menu-item-title">Push to GitHub</span>
+                  <span class="topbar-menu-item-desc">Commit changes and check Pull Request gate</span>
+                </span>
+              </button>
+
+              <button id="course-map-btn" class="topbar-menu-item course-map-btn" type="button" role="menuitem">
+                <svg class="icon topbar-menu-item-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm0 4H5V5h14v2Zm-9 2v4H5V9h5Zm2 0h7v4h-7V9Zm-7 6h5v4H5v-4Zm7 4v-4h7v4h-7Z"/>
+                </svg>
+                <span class="topbar-menu-item-copy">
+                  <span class="topbar-menu-item-title">Course map</span>
+                  <span class="topbar-menu-item-desc">Build and sync columns A–D to Google Sheets</span>
+                </span>
+              </button>
+
+              <div class="topbar-menu-sep" role="separator"></div>
+
+              <a id="open-fullscreen-link" class="topbar-menu-item" href="#" target="_blank" rel="noopener" role="menuitem">
+                <svg class="icon topbar-menu-item-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7Zm5 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7Z"/>
+                </svg>
+                <span class="topbar-menu-item-copy">
+                  <span class="topbar-menu-item-title">Open page in new tab</span>
+                  <span class="topbar-menu-item-desc">View this lesson full screen in a browser tab</span>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="viewer-body">
+        <aside id="viewer-sidebar" class="viewer-sidebar" aria-label="Course pages">
+          <div id="sidebar-meta" class="sidebar-meta"></div>
+          <nav id="page-nav" class="page-nav"></nav>
+        </aside>
+
+        <main class="preview-stage">
+          <div id="split-workspace" class="split-workspace">
+            <section id="markdown-pane" class="markdown-pane hidden" aria-label="Comparison pane">
+              <div class="split-left-tabs">
+                <div class="split-mode-switch" role="tablist" aria-label="Left split pane source">
+                  <button id="split-mode-md" class="split-mode-btn is-active" type="button" role="tab" aria-selected="true" data-split-mode="markdown">
+                    <span>Markdown</span>
+                  </button>
+                  <button id="split-mode-git" class="split-mode-btn" type="button" role="tab" aria-selected="false" data-split-mode="github">
+                    <span>Original (GitHub)</span>
+                  </button>
+                </div>
+                <span id="split-left-label" class="split-left-label">Local Markdown</span>
+              </div>
+
+              <div id="md-controls-wrap" class="split-subpane">
+                <div class="markdown-pane-header">
+                  <div class="markdown-picker-wrap">
+                    <select id="markdown-file-select" class="markdown-file-select" aria-label="Select Markdown file"></select>
+                  </div>
+                </div>
+                <div id="markdown-meta-bar" class="markdown-meta-bar">
+                  <div class="markdown-meta-left">
+                    <span id="markdown-meta-text" class="markdown-meta-text"></span>
+                    <span id="md-sync-status" class="sync-status-pill hidden"></span>
+                  </div>
+                  <div class="markdown-meta-actions">
+                    <button id="markdown-match-btn" class="md-match-btn hidden" type="button">Match current page</button>
+                    <a id="md-gdoc-link" class="md-match-btn md-gdoc-link hidden" href="#" target="_blank" rel="noopener" title="Open linked Google Doc in a new tab">Open Doc ↗</a>
+                  </div>
+                </div>
+                <div id="md-sync-banner" class="pane-status-banner hidden" role="status">
+                  <span id="md-sync-banner-text" class="pane-status-text"></span>
+                  <div id="md-sync-banner-actions" class="pane-status-actions"></div>
+                </div>
+                <div id="md-gdocs-review-bar" class="md-gdocs-review-bar hidden" role="region" aria-label="Google Doc edit review">
+                  <div class="md-gdocs-review-top">
+                    <div class="md-gdocs-review-meta">
+                      <span id="md-gdocs-review-who" class="md-gdocs-review-who"></span>
+                      <span id="md-gdocs-review-when" class="md-gdocs-review-when"></span>
+                    </div>
+                    <div class="md-gdocs-review-nav">
+                      <div id="md-gdocs-stepper" class="md-gdocs-stepper" aria-label="Change navigation">
+                        <button id="md-gdocs-prev-btn" class="icon-btn icon-btn-sm" type="button" title="Previous change" aria-label="Previous change">
+                          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="currentColor" d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12l4.58-4.59Z"/>
+                          </svg>
+                        </button>
+                        <span id="md-gdocs-pos" class="md-gdocs-pos">1 / 1</span>
+                        <button id="md-gdocs-next-btn" class="icon-btn icon-btn-sm" type="button" title="Next change" aria-label="Next change">
+                          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="currentColor" d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6-6-6Z"/>
+                          </svg>
+                        </button>
+                      </div>
+                      <a id="md-gdocs-review-doc-link" class="md-match-btn hidden" href="#" target="_blank" rel="noopener" title="Open this Google Doc tab to inspect Version history or undo accidental edits">Open Google Doc ↗</a>
+                    </div>
+                  </div>
+                  <p id="md-gdocs-review-note" class="md-gdocs-review-note hidden"></p>
+                  <div class="md-gdocs-review-actions">
+                    <div class="md-gdocs-review-btns">
+                      <button id="md-gdocs-apply-btn" class="btn btn-filled btn-xs" type="button">Apply to lesson</button>
+                      <button id="md-gdocs-code-diff-btn" class="btn btn-outlined btn-xs" type="button">View code diff</button>
+                      <button id="md-gdocs-exit-btn" class="btn btn-text btn-xs" type="button">Exit review</button>
+                    </div>
+                    <span class="md-gdocs-legend">
+                      <span class="md-tc-del">Removed</span>
+                      <span class="md-tc-ins">Added</span>
+                    </span>
+                  </div>
+                </div>
+                <div id="markdown-body" class="markdown-body">
+                  <article id="markdown-rendered" class="md-rendered"></article>
+                  <div id="markdown-empty" class="md-empty hidden"></div>
+                </div>
+              </div>
+
+              <div id="git-original-wrap" class="split-subpane hidden">
+                <div class="git-pane-toolbar">
+                  <div class="git-ref-picker-wrap">
+                    <select id="git-ref-select" class="markdown-file-select git-ref-select" aria-label="Select GitHub baseline branch"></select>
+                  </div>
+                  <div class="git-pane-controls">
+                    <span id="git-compare-status" class="git-compare-pill">Loading…</span>
+                    <label class="git-sync-scroll-toggle" title="Scroll both lessons together with smart section alignment">
+                      <input id="git-sync-scroll-cb" type="checkbox" checked />
+                      <span>Sync scroll</span>
+                    </label>
+                    <a id="git-open-original-link" class="md-match-btn hidden" href="#" target="_blank" rel="noopener" title="Open original GitHub HTML in a new tab">Open ↗</a>
+                  </div>
+                </div>
+                <div id="git-original-shell" class="git-original-shell">
+                  <iframe id="git-original-frame" class="page-frame" title="Original lesson HTML from GitHub"></iframe>
+                  <div id="git-original-empty" class="git-original-empty hidden">
+                    <p id="git-original-empty-title" class="empty-title">New page — not on GitHub yet</p>
+                    <p id="git-original-empty-text" class="empty-text">This lesson does not exist in the selected GitHub branch yet.</p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div
+              id="split-divider"
+              class="split-divider hidden"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Resize Markdown and HTML panes"
+              aria-valuemin="22"
+              aria-valuemax="78"
+              aria-valuenow="50"
+              tabindex="0"
+              title="Drag to resize panes (double-click to reset 50/50)"
+            >
+              <div class="split-divider-grip" aria-hidden="true"></div>
+            </div>
+
+            <div id="html-pane" class="html-pane">
+              <div id="preview-frame-shell" class="preview-frame-shell">
+                <div id="split-right-header" class="split-right-header hidden" aria-label="Local preview header">
+                  <div id="split-right-tabs" class="split-left-tabs split-right-tabs">
+                    <div class="split-right-label-wrap">
+                      <span class="split-right-active-pill">Local preview</span>
+                    </div>
+                    <span id="split-right-branch" class="split-left-label split-right-branch" title="Active local Git branch"></span>
+                  </div>
+                  <div id="split-right-toolbar" class="git-pane-toolbar split-right-toolbar">
+                    <div class="split-right-meta">
+                      <code id="split-right-filename" class="split-right-filename"></code>
+                      <span id="split-right-status" class="git-compare-pill">Local</span>
+                    </div>
+                    <div class="git-pane-controls">
+                      <button id="split-right-diff-btn" class="md-match-btn" type="button" title="Preview Git diff for this page">Diff</button>
+                      <a id="split-right-open-link" class="md-match-btn" href="#" target="_blank" rel="noopener" title="Open local preview in a new tab">Open ↗</a>
+                    </div>
+                  </div>
+                </div>
+                <div id="quick-edit-bar" class="pane-draft-banner quick-edit-bar hidden" role="status">
+                  <div class="quick-edit-bar-left">
+                    <span id="quick-edit-bar-text" class="pane-draft-text">Quick edit on — click any text on the page to edit in place</span>
+                    <span id="quick-edit-count-pill" class="unsaved-pill hidden">0 edits</span>
+                  </div>
+                  <div class="pane-status-actions">
+                    <button id="quick-edit-revert-btn" class="btn-inline" type="button" disabled>Revert</button>
+                    <button id="quick-edit-save-btn" class="btn-inline btn-inline-primary" type="button" disabled>Review diff &amp; save</button>
+                    <button id="quick-edit-done-btn" class="btn-inline" type="button">Done</button>
+                  </div>
+                </div>
+                <div id="pick-review-bar" class="pane-draft-banner pick-review-bar hidden" role="status">
+                  <span class="pane-draft-text">Pick mode on — highlight text or click any section, card, or diagram to add a review request</span>
+                  <div class="pane-status-actions">
+                    <button id="pick-review-cancel-btn" class="btn-inline" type="button">Exit pick mode</button>
+                  </div>
+                </div>
+                <div id="swap-comp-bar" class="pane-draft-banner swap-comp-bar hidden" role="status">
+                  <span id="swap-comp-bar-text" class="pane-draft-text">Swap mode on — click any table, comparison card, list, callout, or section to preview another component</span>
+                  <div class="pane-status-actions">
+                    <button id="swap-comp-exit-btn" class="btn-inline" type="button">Exit swap mode</button>
+                  </div>
+                </div>
+                <div id="html-draft-banner" class="pane-draft-banner hidden" role="status">
+                  <span class="pane-draft-text">Preview shows saved HTML — you have unsaved edits in the HTML editor</span>
+                  <div class="pane-status-actions">
+                    <button id="html-draft-back-btn" class="btn-inline" type="button">Back to Edit</button>
+                    <button id="html-draft-revert-btn" class="btn-inline" type="button">Revert</button>
+                    <button id="html-draft-save-btn" class="btn-inline btn-inline-primary" type="button">Review diff &amp; save</button>
+                  </div>
+                </div>
+                <div id="frame-loading-bar" class="frame-loading-bar hidden" aria-hidden="true"></div>
+                <iframe id="page-frame" class="page-frame" title="Course page preview"></iframe>
+              </div>
+
+              <section id="html-editor-pane" class="html-editor-pane hidden" aria-label="HTML source editor">
+                <div class="markdown-pane-header">
+                  <div class="markdown-picker-wrap">
+                    <span id="html-editor-filename" class="html-editor-filename"></span>
+                  </div>
+                  <div class="markdown-pane-controls">
+                    <span id="html-unsaved-badge" class="unsaved-pill hidden">Unsaved</span>
+                    <button id="html-preview-btn" class="btn btn-outlined btn-xs" type="button">Preview</button>
+                  </div>
+                </div>
+                <div class="markdown-meta-bar">
+                  <span id="html-meta-text" class="markdown-meta-text"></span>
+                </div>
+                <div class="editor-wrap">
+                  <div class="editor-toolbar">
+                    <div class="editor-toolbar-left">
+                      <div class="editor-find-box editor-find-box--wide">
+                        <input id="html-find-input" class="editor-find-input" type="search" placeholder="Find in HTML (Ctrl+F)..." aria-label="Find in HTML" />
+                        <span id="html-find-count" class="editor-find-count"></span>
+                        <button id="html-find-prev" class="find-nav-btn" type="button" title="Previous match" aria-label="Previous match">↑</button>
+                        <button id="html-find-next" class="find-nav-btn" type="button" title="Next match" aria-label="Next match">↓</button>
+                      </div>
+                    </div>
+                    <div class="editor-toolbar-right">
+                      <button id="html-revert-btn" class="btn btn-outlined btn-xs" type="button" disabled>Revert</button>
+                      <button id="html-save-btn" class="btn btn-filled btn-xs" type="button" disabled>Review diff &amp; save</button>
+                    </div>
+                  </div>
+                  <textarea id="html-editor" class="code-editor code-editor--html" spellcheck="false" aria-label="HTML source editor"></textarea>
+                </div>
+              </section>
+            </div>
+          </div>
+        </main>
+
+        <!-- Persistent Course-Wide Review Queue Drawer -->
+        <aside id="review-drawer" class="review-drawer hidden" aria-label="Course review queue">
+          <div class="review-drawer-header">
+            <div class="review-drawer-title-wrap">
+              <h2 class="review-drawer-title">Review queue</h2>
+              <span id="review-drawer-open-pill" class="queue-count-pill">0 open</span>
+            </div>
+            <div class="review-drawer-header-actions">
+              <button id="review-pick-btn" class="btn btn-outlined btn-xs" type="button" aria-pressed="false" title="Highlight text or click a section on the page to pre-fill a request">Pick on page</button>
+              <button id="review-drawer-close" class="icon-btn icon-btn-sm" type="button" aria-label="Close review queue">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="review-drawer-filters">
+            <div class="md-mode-switcher" role="group" aria-label="Filter by status">
+              <button id="review-status-open" class="md-mode-btn is-active" type="button" data-review-status="open" aria-pressed="true">Open (0)</button>
+              <button id="review-status-resolved" class="md-mode-btn" type="button" data-review-status="resolved" aria-pressed="false">Resolved (0)</button>
+            </div>
+            <div class="md-mode-switcher" role="group" aria-label="Filter by scope">
+              <button id="review-scope-page" class="md-mode-btn" type="button" data-review-scope="page" aria-pressed="false">This page</button>
+              <button id="review-scope-course" class="md-mode-btn is-active" type="button" data-review-scope="course" aria-pressed="true">All pages</button>
+            </div>
+          </div>
+
+          <div class="review-composer">
+            <div class="review-composer-top">
+              <span id="review-composer-page" class="review-composer-page">Current page</span>
+              <select id="review-category-select" class="review-category-select" aria-label="Request category">
+                <option value="structural">Layout / component</option>
+                <option value="visual">Diagram / visual</option>
+                <option value="content">Content rewrite</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div id="review-captured-context" class="review-captured-context hidden">
+              <div class="review-captured-header">
+                <span id="review-captured-section" class="review-captured-section"></span>
+                <button id="review-clear-context-btn" class="review-clear-context-btn" type="button" title="Clear captured section/quote" aria-label="Clear captured context">×</button>
+              </div>
+              <p id="review-captured-quote" class="review-captured-quote hidden"></p>
+            </div>
+            <textarea id="review-note-input" class="review-note-input" rows="3" placeholder="Describe a layout, diagram, or structural change for Jetski (Ctrl+Enter to add)..."></textarea>
+            <div class="review-composer-actions">
+              <span class="review-composer-hint">Use Quick edit for simple wording fixes</span>
+              <button id="review-add-btn" class="btn btn-filled btn-xs" type="button">Add request</button>
+            </div>
+          </div>
+
+          <div id="review-list" class="review-list"></div>
+
+          <div class="review-drawer-footer">
+            <div id="review-storage-hint" class="review-storage-hint">Saved outside Git repo</div>
+            <button id="copy-jetski-prompt-btn" class="btn btn-tonal btn-xs" type="button">Copy Jetski prompt</button>
+          </div>
+        </aside>
+
+        <!-- Component Swap Preview Drawer -->
+        <aside id="swap-drawer" class="review-drawer swap-drawer hidden" aria-label="Component swap preview">
+          <div class="review-drawer-header">
+            <div class="review-drawer-title-wrap">
+              <h2 class="review-drawer-title">Swap component</h2>
+            </div>
+            <div class="review-drawer-header-actions">
+              <button id="swap-drawer-pick-btn" class="btn btn-outlined btn-xs" type="button" aria-pressed="false" title="Click another block on the page to preview it in a different component">Pick block</button>
+              <button id="swap-drawer-close" class="icon-btn icon-btn-sm" type="button" aria-label="Close component swap panel">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="swap-target-wrap">
+            <div id="swap-target-empty" class="swap-target-empty">
+              Click any table, comparison card, list, or callout on the page — or click <strong>Swap preview</strong> on any component note in Split Screen — to test alternative layouts in place.
+            </div>
+            <div id="swap-target-card" class="swap-target-card hidden">
+              <div class="swap-target-top">
+                <span id="swap-detected-badge" class="swap-code-pill">Current</span>
+                <button id="swap-restore-original-btn" class="btn-inline hidden" type="button">Original</button>
+              </div>
+              <div id="swap-target-title" class="swap-target-title"></div>
+              <p id="swap-target-snippet" class="swap-target-snippet"></p>
+            </div>
+          </div>
+
+          <div class="swap-tabs-bar">
+            <div class="md-mode-switcher swap-mode-switcher" role="tablist" aria-label="Component categories">
+              <button id="swap-tab-live" class="md-mode-btn is-active" type="button" role="tab" data-swap-tab="live" aria-selected="true">Live swap</button>
+              <button id="swap-tab-catalog" class="md-mode-btn" type="button" role="tab" data-swap-tab="catalog" aria-selected="false">Diagrams &amp; widgets</button>
+            </div>
+          </div>
+
+          <div id="swap-preview-note" class="swap-preview-note hidden" role="status"></div>
+
+          <div id="swap-options-list" class="swap-options-list"></div>
+
+          <div class="swap-drawer-footer">
+            <div class="swap-footer-left">
+              <button id="swap-reset-btn" class="btn btn-outlined btn-xs" type="button" disabled>Reset</button>
+              <button id="swap-queue-btn" class="btn btn-tonal btn-xs" type="button" disabled>Queue for Jetski</button>
+            </div>
+            <button id="swap-save-btn" class="btn btn-filled btn-xs" type="button" disabled>Review diff &amp; save</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Dedicated Blueprint Gap Review Full Page -->
+    <div id="blueprint-view" class="blueprint-view hidden" aria-label="Blueprint gap review">
+      <header class="viewer-topbar bp-topbar">
+        <div class="viewer-left">
+          <button id="bp-back-btn" class="btn btn-text btn-compact" type="button" title="Return to the course lesson">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2Z"/>
+            </svg>
+            <span id="bp-back-label">Back to lesson</span>
+          </button>
+
+          <div class="viewer-title-wrap">
+            <h1 id="bp-course-title" class="viewer-course-title">Blueprint gap review</h1>
+            <span id="bp-course-code" class="gc-badge gc-badge-code"></span>
+            <span class="bp-page-tag">Blueprint gap review</span>
+          </div>
+        </div>
+
+        <div class="viewer-right">
+          <button id="bp-scan-btn" class="btn btn-filled btn-compact" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.1a6 6 0 1 1-1.45-6.2L13 11h7V4l-2.35 2.35Z"/>
+            </svg>
+            <span id="bp-scan-btn-label">Run scan</span>
+          </button>
+          <a id="bp-open-doc-link" class="btn btn-outlined btn-compact hidden" href="#" target="_blank" rel="noopener">
+            <span>Open Blueprint</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7Zm5 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7Z"/>
+            </svg>
+          </a>
+          <a id="bp-newtab-link" class="btn btn-outlined btn-compact" href="#" target="_blank" rel="noopener" title="Open Blueprint gap review in a new browser tab">
+            <span>Open in new tab</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7Zm5 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7Z"/>
+            </svg>
+          </a>
+        </div>
+      </header>
+
+      <div class="bp-workspace">
+        <aside class="bp-sidebar" aria-label="Blueprint settings and filters">
+          <div class="bp-kpi-grid" aria-label="Blueprint summary counts">
+            <div class="bp-kpi-card bp-kpi-card--pending">
+              <span id="bp-kpi-pending" class="bp-kpi-value">0</span>
+              <span class="bp-kpi-label">Pending</span>
+            </div>
+            <div class="bp-kpi-card bp-kpi-card--sync">
+              <span id="bp-kpi-autosync" class="bp-kpi-value">0</span>
+              <span class="bp-kpi-label">Direct sync</span>
+            </div>
+            <div class="bp-kpi-card bp-kpi-card--done">
+              <span id="bp-kpi-accepted" class="bp-kpi-value">0</span>
+              <span class="bp-kpi-label">Accepted</span>
+            </div>
+            <div class="bp-kpi-card bp-kpi-card--muted">
+              <span id="bp-kpi-rejected" class="bp-kpi-value">0</span>
+              <span class="bp-kpi-label">Rejected</span>
+            </div>
+          </div>
+
+          <section class="bp-sidebar-card" aria-label="Blueprint Google Doc source">
+            <div class="bp-sidebar-card-head">
+              <h2 class="bp-sidebar-heading">Blueprint source</h2>
+            </div>
+            <label class="cmap-field">
+              <span class="cmap-field-label">Google Doc URL</span>
+              <input id="bp-doc-url" class="cmap-input" type="url" placeholder="https://docs.google.com/document/d/..." spellcheck="false" />
+            </label>
+            <div class="bp-sidebar-tab-row">
+              <label class="cmap-field cmap-field--grow">
+                <span class="cmap-field-label">Blueprint tab</span>
+                <select id="bp-tab-select" class="cmap-select" aria-label="Blueprint tab"></select>
+              </label>
+              <button id="bp-load-tabs-btn" class="btn btn-outlined btn-xs bp-load-tabs-btn" type="button">Load tabs</button>
+            </div>
+            <label class="bp-checkbox-label">
+              <input id="bp-include-subtabs" type="checkbox" checked />
+              <span>Include nested lesson subtabs</span>
+            </label>
+            <div id="bp-scan-meta" class="bp-scan-meta hidden"></div>
+            <div id="bp-status-banner" class="cmap-status-banner hidden" role="status">
+              <span id="bp-status-text"></span>
+            </div>
+          </section>
+
+          <section id="bp-page-filters-card" class="bp-sidebar-card hidden" aria-label="Filter by lesson or page">
+            <div class="bp-sidebar-card-head">
+              <h2 class="bp-sidebar-heading">Filter by page</h2>
+            </div>
+            <div id="bp-page-filters-list" class="bp-page-filters-list"></div>
+          </section>
+
+          <details id="bp-passed-details" class="bp-sidebar-card bp-passed-card hidden">
+            <summary class="bp-passed-summary">
+              <span>Already aligned</span>
+              <span id="bp-passed-count" class="cmap-count-badge">0</span>
+            </summary>
+            <ul id="bp-passed-list" class="bp-passed-list"></ul>
+          </details>
+        </aside>
+
+        <main class="bp-main">
+          <div class="bp-main-inner">
+            <div class="bp-main-header">
+              <div class="bp-main-title-group">
+                <h2 id="bp-main-heading" class="bp-main-heading">Proposed updates</h2>
+                <p id="bp-footer-summary" class="bp-main-subtitle">Accepting content, card, or table updates opens Review diff &amp; save to keep HTML, local Markdown, and Google Docs in sync.</p>
+              </div>
+              <div id="bp-filters-bar" class="bp-filters-bar hidden">
+                <div class="md-mode-switcher" role="group" aria-label="Filter proposals by status">
+                  <button id="bp-filter-pending" class="md-mode-btn is-active" type="button" data-bp-status="pending" aria-pressed="true">Pending (0)</button>
+                  <button id="bp-filter-accepted" class="md-mode-btn" type="button" data-bp-status="accepted" aria-pressed="false">Accepted (0)</button>
+                  <button id="bp-filter-rejected" class="md-mode-btn" type="button" data-bp-status="rejected" aria-pressed="false">Rejected (0)</button>
+                  <button id="bp-filter-all" class="md-mode-btn" type="button" data-bp-status="all" aria-pressed="false">All (0)</button>
+                </div>
+                <div class="md-mode-switcher" role="group" aria-label="Filter proposals by action type">
+                  <button id="bp-mode-all" class="md-mode-btn is-active" type="button" data-bp-mode="all" aria-pressed="true">All types</button>
+                  <button id="bp-mode-diff" class="md-mode-btn" type="button" data-bp-mode="diff" aria-pressed="false">Direct sync</button>
+                  <button id="bp-mode-queue" class="md-mode-btn" type="button" data-bp-mode="queue" aria-pressed="false">Review queue</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="bp-loading-state" class="cmap-loading-state hidden">Reading Blueprint Google Doc and nested lesson subtabs…</div>
+            <div id="bp-empty-state" class="bp-empty-state hidden"></div>
+            <div id="bp-proposals-list" class="bp-proposals-list"></div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Review Diff Modal (Supports Single & Synced Two-File Diffs) -->
+  <div id="diff-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="diff-modal-title">
+    <div class="modal-card modal-card--wide">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="diff-modal-title" class="modal-title">Review changes before saving</h2>
+          <p id="diff-modal-subtitle" class="modal-subtitle"></p>
+        </div>
+        <div class="modal-header-right">
+          <div id="diff-modal-stats" class="diff-stats"></div>
+          <button id="diff-modal-close" class="icon-btn icon-btn-sm" type="button" aria-label="Close review diff dialog">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="diff-file-tabs" class="diff-file-tabs hidden" role="tablist" aria-label="Files to save"></div>
+      <div id="diff-match-notes" class="diff-match-notes hidden"></div>
+      <div id="diff-modal-body" class="modal-body diff-modal-body"></div>
+      <div class="modal-footer">
+        <div class="modal-footer-left">
+          <span id="diff-save-summary" class="diff-save-summary"></span>
+          <span id="diff-modal-error" class="modal-inline-error hidden" role="alert"></span>
+        </div>
+        <div class="modal-footer-actions">
+          <button id="diff-cancel-btn" class="btn btn-outlined btn-compact" type="button">Back</button>
+          <button id="diff-confirm-btn" class="btn btn-filled btn-compact" type="button">Save changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sync / Disk Conflict Modal -->
+  <div id="conflict-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="conflict-modal-title">
+    <div class="modal-card modal-card--wide">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="conflict-modal-title" class="modal-title">Sync paused: review conflict</h2>
+          <p id="conflict-modal-subtitle" class="modal-subtitle"></p>
+        </div>
+        <button id="conflict-modal-close" class="icon-btn icon-btn-sm" type="button" aria-label="Close conflict dialog">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+          </svg>
+        </button>
+      </div>
+      <div id="conflict-modal-body" class="modal-body conflict-modal-body"></div>
+      <div class="modal-footer">
+        <div class="modal-footer-left">
+          <span id="conflict-modal-error" class="modal-inline-error hidden" role="alert"></span>
+        </div>
+        <div id="conflict-modal-actions" class="modal-footer-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Component Catalog Interactive Example Modal -->
+  <div id="catalog-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="catalog-modal-title">
+    <div class="modal-card modal-card--catalog">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="catalog-modal-title" class="modal-title">Catalog example</h2>
+          <p id="catalog-modal-subtitle" class="modal-subtitle"></p>
+        </div>
+        <div class="modal-header-right">
+          <a id="catalog-open-full-link" class="btn btn-outlined btn-xs" href="/api/component-catalog" target="_blank" rel="noopener">Open full catalog ↗</a>
+          <button id="catalog-modal-close" class="icon-btn icon-btn-sm" type="button" aria-label="Close catalog preview">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="modal-body catalog-modal-body">
+        <iframe id="catalog-frame" class="catalog-frame" title="Component catalog example preview"></iframe>
+      </div>
+      <div class="modal-footer">
+        <div class="modal-footer-left">
+          <span class="catalog-modal-hint">Bespoke diagrams and interactive widgets are built by Jetski from your lesson content.</span>
+        </div>
+        <div class="modal-footer-actions">
+          <button id="catalog-cancel-btn" class="btn btn-outlined btn-compact" type="button">Close</button>
+          <button id="catalog-queue-btn" class="btn btn-filled btn-compact" type="button">Queue for Jetski</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Course Map Builder Modal (Columns A–D, In-Place Sync) -->
+  <div id="course-map-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cmap-modal-title">
+    <div class="modal-card modal-card--coursemap">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="cmap-modal-title" class="modal-title">Course map (Columns A–D)</h2>
+          <p id="cmap-modal-subtitle" class="modal-subtitle">Reads from your live HTML pages and automatically updates columns A–D in place whenever your HTML edits change Course Map fields.</p>
+        </div>
+        <div class="modal-header-right">
+          <a id="cmap-open-sheet-link" class="btn btn-outlined btn-xs hidden" href="#" target="_blank" rel="noopener">Open Sheet ↗</a>
+          <button id="cmap-modal-close" class="icon-btn icon-btn-sm" type="button" aria-label="Close course map dialog">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="cmap-modal-body" class="modal-body cmap-modal-body">
+        <section class="cmap-connect-card" aria-label="Google Sheet connection">
+          <div class="cmap-connect-row">
+            <label class="cmap-field cmap-field--grow">
+              <span class="cmap-field-label">Google Sheet URL</span>
+              <input id="cmap-sheet-url" class="cmap-input" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." spellcheck="false" />
+            </label>
+            <button id="cmap-load-tabs-btn" class="btn btn-outlined btn-compact cmap-load-btn" type="button">Load tabs</button>
+          </div>
+          <div class="cmap-connect-row">
+            <label class="cmap-field cmap-field--grow">
+              <span class="cmap-field-label">Target tab to update</span>
+              <select id="cmap-target-select" class="cmap-select" aria-label="Target tab to update"></select>
+            </label>
+            <span class="cmap-autosync-pill" title="Whenever you save HTML edits that change Course Map fields, this tab updates automatically">
+              Auto-updates on HTML save
+            </span>
+          </div>
+          <p class="cmap-scope-note">
+            Updates <strong>columns A–D in place</strong> on the selected tab, preserving manual fields (such as Project Lead, Duration, and Badge) and leaving <strong>columns E onward untouched</strong>.
+          </p>
+          <div id="cmap-status-banner" class="cmap-status-banner hidden" role="status">
+            <span id="cmap-status-text"></span>
+            <a id="cmap-status-link" class="btn-inline btn-inline-primary hidden" href="#" target="_blank" rel="noopener">Open tab ↗</a>
+          </div>
+        </section>
+
+        <div id="cmap-loading-state" class="cmap-loading-state hidden">Extracting course details…</div>
+
+        <div id="cmap-editor-content" class="cmap-editor-content">
+          <section class="cmap-section">
+            <div class="cmap-section-head">
+              <div>
+                <h3 class="cmap-section-title">1. Course details</h3>
+                <p class="cmap-section-hint">Columns B (label) &amp; C (value) at the top of the Course Map</p>
+              </div>
+            </div>
+            <div id="cmap-metadata-grid" class="cmap-metadata-grid"></div>
+            <details class="cmap-links-details">
+              <summary class="cmap-links-summary">Folder &amp; repository links (Rows 25–29)</summary>
+              <div id="cmap-links-grid" class="cmap-metadata-grid cmap-metadata-grid--links"></div>
+            </details>
+          </section>
+
+          <section class="cmap-section">
+            <div class="cmap-section-head">
+              <div>
+                <h3 class="cmap-section-title">2. Course objectives</h3>
+                <p class="cmap-section-hint">Column B–C text (from your most recently edited intro or overview page) with automatic character-count formula in Column D</p>
+              </div>
+              <button id="cmap-add-objective-btn" class="btn btn-outlined btn-xs" type="button">+ Add objective</button>
+            </div>
+            <div id="cmap-objectives-list" class="cmap-objectives-list"></div>
+          </section>
+
+          <section class="cmap-section">
+            <div class="cmap-section-head">
+              <div>
+                <h3 class="cmap-section-title">3. Single module &amp; course items (Columns A–D)</h3>
+                <p class="cmap-section-hint">1 module covering the full course, with each HTML page (Intro, Lessons, Summary, Quiz) as an item row</p>
+              </div>
+              <div class="cmap-section-actions">
+                <button id="cmap-sync-mod-btn" class="btn btn-text btn-xs" type="button" title="Copy course description and objectives into this module">Sync from course overview</button>
+                <button id="cmap-renumber-btn" class="btn btn-outlined btn-xs" type="button" title="Renumber outline codes M1_L1, M1_L2, ...">Renumber M1_L1…</button>
+                <button id="cmap-add-item-btn" class="btn btn-outlined btn-xs" type="button">+ Add item</button>
+              </div>
+            </div>
+
+            <div class="cmap-module-header-fields">
+              <label class="cmap-field">
+                <span class="cmap-field-label">Module header (Column B)</span>
+                <input id="cmap-module-title" class="cmap-input" type="text" />
+              </label>
+              <label class="cmap-field">
+                <span class="cmap-field-label">Module description (Column C)</span>
+                <textarea id="cmap-module-desc" class="cmap-textarea" rows="2"></textarea>
+              </label>
+            </div>
+
+            <details class="cmap-links-details">
+              <summary class="cmap-links-summary">
+                <span>Module objectives</span>
+                <span id="cmap-mod-obj-count" class="cmap-count-badge">0</span>
+              </summary>
+              <div class="cmap-mod-obj-body">
+                <div id="cmap-mod-objectives-list" class="cmap-objectives-list"></div>
+                <button id="cmap-add-mod-obj-btn" class="btn btn-outlined btn-xs" type="button">+ Add module objective</button>
+              </div>
+            </details>
+
+            <div class="cmap-table-wrap">
+              <table class="cmap-items-table">
+                <thead>
+                  <tr>
+                    <th class="cmap-col-a">A · Changes</th>
+                    <th class="cmap-col-b">B · Outline</th>
+                    <th class="cmap-col-c">C · Item Name</th>
+                    <th class="cmap-col-d">D · Content status</th>
+                    <th class="cmap-col-actions" aria-label="Row actions"></th>
+                  </tr>
+                </thead>
+                <tbody id="cmap-items-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-footer-left">
+          <button id="cmap-reset-btn" class="btn btn-outlined btn-compact" type="button" title="Re-extract fresh values from the course HTML and current sheet">Refresh from course</button>
+          <button id="cmap-csv-btn" class="btn btn-outlined btn-compact" type="button" title="Download columns A–D as a CSV file">Download CSV</button>
+          <span id="cmap-footer-error" class="modal-inline-error hidden" role="alert"></span>
+        </div>
+        <div class="modal-footer-actions">
+          <button id="cmap-cancel-btn" class="btn btn-outlined btn-compact" type="button">Close</button>
+          <button id="cmap-push-btn" class="btn btn-filled btn-compact" type="button">Update Course Map (A–D)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- New / Edit Job Modal -->
+  <div id="job-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="job-modal-title">
+    <div class="modal-card wt-modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="job-modal-title" class="modal-title">New job</h2>
+          <p class="modal-subtitle">Track a course, learning path, audit sheet, or tool workstream on your dashboard.</p>
+        </div>
+        <button id="job-modal-close" class="icon-btn" type="button" aria-label="Close job dialog">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="job-form" class="wt-modal-form">
+        <div class="modal-body wt-modal-body">
+          <label class="wt-field">
+            <span class="wt-field-label">Job title</span>
+            <input id="job-title-input" class="wt-input" type="text" maxlength="140" required placeholder="e.g., Mitigate the Risks of Agentic Systems" />
+          </label>
+
+          <div class="wt-field-row">
+            <label class="wt-field">
+              <span class="wt-field-label">Category</span>
+              <select id="job-category-select" class="wt-input">
+                <option value="course">Course</option>
+                <option value="path">Learning path</option>
+                <option value="sheet">Audit sheet / Doc</option>
+                <option value="tool">Tool</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+            <label class="wt-field">
+              <span class="wt-field-label">Status</span>
+              <select id="job-status-select" class="wt-input">
+                <option value="active">Active</option>
+                <option value="paused">Paused / Waiting</option>
+                <option value="closed">Closed</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="wt-field">
+            <span class="wt-field-label">Link to a Hub course or learning path (optional)</span>
+            <select id="job-course-select" class="wt-input">
+              <option value="">None (standalone workstream)</option>
+            </select>
+          </label>
+
+          <label class="wt-field">
+            <span class="wt-field-label">Notes / current status (optional)</span>
+            <textarea id="job-notes-input" class="wt-input wt-textarea" rows="2" maxlength="800" placeholder="Short summary of what is done, blocked, or waiting on review"></textarea>
+          </label>
+
+          <div class="wt-links-fieldset">
+            <span class="wt-field-label">Quick links (optional — open in new tab)</span>
+            <div class="wt-link-pair">
+              <input id="job-link1-label" class="wt-input" type="text" maxlength="80" placeholder="Link 1 label (e.g., Google Doc)" />
+              <input id="job-link1-url" class="wt-input" type="text" maxlength="500" placeholder="https://... or /component-catalog" />
+            </div>
+            <div class="wt-link-pair">
+              <input id="job-link2-label" class="wt-input" type="text" maxlength="80" placeholder="Link 2 label (optional)" />
+              <input id="job-link2-url" class="wt-input" type="text" maxlength="500" placeholder="https://... or /course_content/..." />
+            </div>
+          </div>
+
+          <div id="job-tasks-wrap" class="wt-field">
+            <label class="wt-field">
+              <span class="wt-field-label">Initial tasks (optional — 1 per line)</span>
+              <textarea id="job-tasks-input" class="wt-input wt-textarea" rows="3" placeholder="Share preview folder with team&#10;Review feedback notes&#10;Commit changes to GitHub"></textarea>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <div class="modal-footer-left">
+            <span id="job-modal-error" class="modal-inline-error hidden" role="alert"></span>
+          </div>
+          <div class="modal-footer-actions">
+            <button id="job-cancel-btn" class="btn btn-outlined btn-compact" type="button">Cancel</button>
+            <button id="job-save-btn" class="btn btn-filled btn-compact" type="submit">Save job</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Task Progress & History Slide-Over Drawer -->
+  <div id="task-drawer-backdrop" class="td-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="td-task-title">
+    <aside id="task-drawer" class="td-drawer">
+      <div class="td-header">
+        <div class="td-header-main">
+          <div class="td-breadcrumb">
+            <span id="td-job-badge" class="wt-pill wt-pill--active">Active</span>
+            <span id="td-job-title" class="td-job-title"></span>
+          </div>
+          <h2 id="td-task-title" class="td-task-title"></h2>
+        </div>
+        <button id="td-close-btn" class="icon-btn" type="button" aria-label="Close task progress panel">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="td-status-strip">
+        <label class="td-status-control">
+          <span class="td-status-label">Task status</span>
+          <select id="td-state-select" class="wt-input td-state-select">
+            <option value="not_started">Not started</option>
+            <option value="in_progress">In progress</option>
+            <option value="waiting">Waiting / Blocked</option>
+            <option value="done">Complete</option>
+          </select>
+        </label>
+        <button id="td-toggle-done-btn" class="btn btn-tonal btn-compact" type="button">Mark complete</button>
+      </div>
+
+      <div class="td-body">
+        <!-- Direct 1-Click Actions for This Task -->
+        <section id="td-actions-card" class="td-card td-actions-card hidden" aria-label="Direct actions">
+          <div class="td-card-head">
+            <h3 class="td-card-title">Open or resolve directly</h3>
+          </div>
+          <div id="td-actions-list" class="td-actions-list"></div>
+        </section>
+
+        <!-- Talk to Jetski Panel -->
+        <section class="td-card td-jetski-card" aria-label="Talk to Jetski">
+          <div class="td-card-head">
+            <div class="td-card-title-row">
+              <h3 class="td-card-title">Talk to Jetski</h3>
+            </div>
+            <span id="td-chat-status" class="td-chat-status"></span>
+          </div>
+          <textarea id="td-jetski-input" class="wt-input td-jetski-input" rows="2" placeholder="Optional: add a note or instruction for Jetski (leave blank to pick up right where you left off)…"></textarea>
+          <div class="td-jetski-actions">
+            <button id="td-jetski-send-btn" class="btn btn-filled btn-xs wt-jetski-btn" type="button">Talk to Jetski</button>
+            <button id="td-jetski-open-btn" class="btn btn-outlined btn-xs hidden" type="button">Open linked chat</button>
+            <button id="td-jetski-current-btn" class="btn btn-outlined btn-xs hidden" type="button">Send to current chat</button>
+            <button id="td-jetski-new-btn" class="btn btn-text btn-xs hidden" type="button">Start fresh chat</button>
+          </div>
+          <p id="td-standalone-hint" class="td-standalone-hint hidden">
+            Tip: Open <strong>CLS ID Hub</strong> from Jetski's left sidebar (<strong>Extensions</strong>) to open Jetski chat side by side in the same tab.
+          </p>
+        </section>
+
+        <!-- What's Complete vs. What's Outstanding -->
+        <section class="td-summary-grid" aria-label="Progress summary">
+          <div class="td-card td-summary-box td-summary-box--done">
+            <label class="td-field-wrap">
+              <span class="td-box-label">What's complete</span>
+              <textarea id="td-completed-input" class="wt-input td-summary-textarea" rows="3" placeholder="Summarize what is already finished on this task…"></textarea>
+            </label>
+          </div>
+          <div class="td-card td-summary-box td-summary-box--open">
+            <label class="td-field-wrap">
+              <span class="td-box-label">What's outstanding / next step</span>
+              <textarea id="td-outstanding-input" class="wt-input td-summary-textarea" rows="3" placeholder="What still needs to happen or who you're waiting on…"></textarea>
+            </label>
+          </div>
+          <div class="td-summary-save-row">
+            <span id="td-summary-status" class="td-summary-status"></span>
+            <button id="td-save-summary-btn" class="btn btn-outlined btn-xs" type="button">Save summary</button>
+          </div>
+        </section>
+
+        <!-- Progress History Timeline -->
+        <section class="td-history-section" aria-label="Progress history">
+          <div class="td-history-head">
+            <h3 class="td-card-title">Progress history</h3>
+            <span id="td-history-count" class="wt-pill wt-pill--cat">0 updates</span>
+          </div>
+          <form id="td-note-form" class="td-note-form">
+            <input id="td-note-input" class="wt-add-task-input" type="text" maxlength="600" placeholder="Log a progress update or blocker…" aria-label="Log a progress update" />
+            <button id="td-note-submit" class="btn btn-outlined btn-xs" type="submit">Log note</button>
+          </form>
+          <ol id="td-history-list" class="td-history-list"></ol>
+        </section>
+      </div>
+
+      <div class="td-footer">
+        <p id="td-job-guidance" class="td-job-guidance"></p>
+        <div class="td-footer-actions">
+          <button id="td-job-pause-btn" class="btn btn-outlined btn-xs" type="button">Pause job</button>
+          <button id="td-job-close-btn" class="btn btn-tonal btn-xs" type="button">Close job</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Split-Screen Local vs. Google Doc Comparison Side Panel -->
+  <div id="gdocs-compare-modal" class="sp-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="gcmp-title">
+    <aside id="gcmp-panel" class="sp-panel sp-panel--compare">
+      <div class="modal-header">
+        <div>
+          <h2 id="gcmp-title" class="modal-title">Compare local file vs. Google Doc</h2>
+          <p id="gcmp-subtitle" class="modal-subtitle">Loading side-by-side comparison…</p>
+        </div>
+        <div class="gcmp-header-right">
+          <button id="gcmp-expand-btn" class="btn btn-outlined btn-xs" type="button" title="Toggle wider view for side-by-side columns">Expand wider</button>
+          <a id="gcmp-doc-link" class="btn btn-outlined btn-xs hidden" href="#" target="_blank" rel="noopener">Google Doc ↗</a>
+          <button id="gcmp-close-btn" class="icon-btn" type="button" aria-label="Close comparison panel">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body gcmp-modal-body">
+        <div id="gcmp-loading" class="gcmp-loading">
+          <p class="gcmp-loading-title">Comparing your local Markdown file against the live Google Doc tab…</p>
+          <p class="gcmp-loading-sub">Nothing is modified until you choose which version to keep.</p>
+        </div>
+
+        <div id="gcmp-content" class="gcmp-content hidden">
+          <div id="gcmp-notice" class="gcmp-notice hidden"></div>
+          <div class="gcmp-toolbar">
+            <span id="gcmp-stats" class="gcmp-stats"></span>
+            <label class="gcmp-toggle-label">
+              <input id="gcmp-diff-only" type="checkbox" checked />
+              <span>Show differences only</span>
+            </label>
+          </div>
+          <div id="gcmp-table-wrap" class="gcmp-table-wrap">
+            <table class="gcmp-table">
+              <thead>
+                <tr>
+                  <th class="gcmp-col-ln">#</th>
+                  <th class="gcmp-col-local">Your local file</th>
+                  <th class="gcmp-col-ln">#</th>
+                  <th class="gcmp-col-remote">Google Doc version</th>
+                </tr>
+              </thead>
+              <tbody id="gcmp-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-footer-left">
+          <span id="gcmp-error" class="modal-inline-error hidden" role="alert"></span>
+        </div>
+        <div class="modal-footer-actions">
+          <button id="gcmp-cancel-btn" class="btn btn-outlined btn-compact" type="button">Close without changing</button>
+          <button id="gcmp-keep-remote-btn" class="btn btn-outlined btn-compact" type="button" disabled>Keep Google Doc version</button>
+          <button id="gcmp-keep-local-btn" class="btn btn-filled btn-compact" type="button" disabled>Keep my local edits</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Document & Git Diff Preview Side Panel (Half Screen) -->
+  <div id="doc-preview-modal" class="sp-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="docprev-title">
+    <aside class="sp-panel sp-panel--doc">
+      <div class="modal-header">
+        <div>
+          <h2 id="docprev-title" class="modal-title">Document preview</h2>
+          <p id="docprev-subtitle" class="modal-subtitle"></p>
+        </div>
+        <button id="docprev-close-btn" class="icon-btn" type="button" aria-label="Close preview panel">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div id="docprev-mode-bar" class="docprev-toolbar">
+        <div class="docprev-mode-group">
+          <button id="docprev-mode-formatted" class="btn btn-tonal btn-xs" type="button">Formatted</button>
+          <button id="docprev-mode-raw" class="btn btn-outlined btn-xs" type="button">Plain text</button>
+        </div>
+        <button id="docprev-copy-btn" class="btn btn-filled btn-xs" type="button">Copy full text</button>
+      </div>
+
+      <div id="docprev-body" class="modal-body docprev-body"></div>
+
+      <div class="modal-footer">
+        <div class="modal-footer-left"></div>
+        <div class="modal-footer-actions">
+          <button id="docprev-done-btn" class="btn btn-outlined btn-compact" type="button">Close</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Push to GitHub & Pull Request Readiness Side Panel (Half Screen) -->
+  <div id="github-publish-modal" class="sp-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ghp-title">
+    <aside class="sp-panel sp-panel--github">
+      <div class="modal-header">
+        <div>
+          <h2 id="ghp-title" class="modal-title">Push to GitHub</h2>
+          <p id="ghp-subtitle" class="modal-subtitle">Loading repository status…</p>
+        </div>
+        <div class="gcmp-header-right">
+          <button id="ghp-refresh-btn" class="btn btn-outlined btn-xs" type="button" title="Refresh Git status, remote branch status, and open issue checks">Refresh</button>
+          <button id="ghp-close-btn" class="icon-btn" type="button" aria-label="Close Push to GitHub panel">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="ghp-body" class="modal-body ghp-body">
+        <div id="ghp-loading" class="gcmp-loading">
+          <p class="gcmp-loading-title">Checking Git branch and open course issues…</p>
+          <p class="gcmp-loading-sub">Nothing is committed or pushed until you confirm.</p>
+        </div>
+
+        <div id="ghp-content" class="ghp-content hidden">
+          <!-- Branch & Target Base Summary Strip -->
+          <section class="ghp-branch-strip" aria-label="Git branch summary">
+            <div class="ghp-branch-col">
+              <span class="ghp-field-label">Feature branch</span>
+              <div class="ghp-branch-val-row">
+                <code id="ghp-branch-name" class="ghp-mono-val">—</code>
+                <span id="ghp-branch-sync-status" class="ghp-sync-meta"></span>
+              </div>
+            </div>
+            <div class="ghp-branch-col ghp-branch-col--base">
+              <label class="ghp-field-label" for="ghp-base-select">Target base branch</label>
+              <select id="ghp-base-select" class="wt-input ghp-base-select"></select>
+            </div>
+          </section>
+
+          <div id="ghp-protected-banner" class="ghp-alert ghp-alert--error hidden" role="alert"></div>
+
+          <!-- Step 1: Commit & Push to Feature Branch -->
+          <section class="ghp-section" aria-labelledby="ghp-step1-heading">
+            <div class="ghp-section-head">
+              <div>
+                <h3 id="ghp-step1-heading" class="ghp-section-title">1. Commit and push to feature branch</h3>
+                <p class="ghp-section-desc">Push updates to your feature branch anytime while work is in progress. Only checked files are staged and committed.</p>
+              </div>
+              <button id="ghp-preview-diff-btn" class="btn btn-outlined btn-xs" type="button">Preview diff</button>
+            </div>
+
+            <div id="ghp-staged-warning" class="ghp-alert ghp-alert--warn hidden" role="alert"></div>
+
+            <!-- This course's files -->
+            <div class="ghp-file-group">
+              <div class="ghp-file-group-head">
+                <span id="ghp-course-files-label" class="ghp-group-title">This course's files</span>
+                <div id="ghp-course-select-controls" class="ghp-group-actions">
+                  <button id="ghp-select-course-all" class="btn btn-text btn-xs" type="button">Select all</button>
+                  <button id="ghp-select-course-none" class="btn btn-text btn-xs" type="button">Clear</button>
+                </div>
+              </div>
+              <div id="ghp-course-files-list" class="ghp-file-list"></div>
+              <p id="ghp-course-files-empty" class="ghp-empty-inline hidden">All files in this course folder are already committed.</p>
+            </div>
+
+            <!-- Related repository changes (unchecked by default) -->
+            <div id="ghp-related-group" class="ghp-file-group hidden">
+              <div class="ghp-file-group-head">
+                <span id="ghp-related-files-label" class="ghp-group-title">Related changes in repository (optional)</span>
+                <div class="ghp-group-actions">
+                  <button id="ghp-select-related-all" class="btn btn-text btn-xs" type="button">Include all</button>
+                  <button id="ghp-select-related-none" class="btn btn-text btn-xs" type="button">Clear</button>
+                </div>
+              </div>
+              <div id="ghp-related-files-list" class="ghp-file-list"></div>
+            </div>
+
+            <!-- Other untracked/draft files (collapsed & excluded by default) -->
+            <details id="ghp-other-details" class="ghp-other-details hidden">
+              <summary id="ghp-other-summary" class="ghp-other-summary">Other local files (excluded by default)</summary>
+              <div id="ghp-other-files-list" class="ghp-file-list"></div>
+            </details>
+
+            <!-- Commit message -->
+            <div id="ghp-commit-msg-wrap" class="ghp-commit-msg-wrap">
+              <label class="ghp-field-label" for="ghp-commit-msg">Commit message</label>
+              <input id="ghp-commit-msg" class="wt-input" type="text" maxlength="200" placeholder="Describe the course updates in this commit" />
+            </div>
+
+            <div class="ghp-step-actions">
+              <button id="ghp-push-btn" class="btn btn-filled btn-compact" type="button">Commit and push to GitHub</button>
+              <span id="ghp-push-hint" class="ghp-step-hint"></span>
+            </div>
+
+            <div id="ghp-push-feedback" class="ghp-alert hidden" role="status"></div>
+          </section>
+
+          <!-- Step 2: Pull Request Readiness Gate -->
+          <section class="ghp-section" aria-labelledby="ghp-step2-heading">
+            <div class="ghp-section-head">
+              <div>
+                <h3 id="ghp-step2-heading" class="ghp-section-title">2. Create Pull Request</h3>
+                <p id="ghp-gate-summary" class="ghp-section-desc">A Pull Request is unlocked only when all open issues for this course are closed and your branch is pushed.</p>
+              </div>
+              <button id="ghp-check-gdocs-btn" class="btn btn-outlined btn-xs hidden" type="button" title="Run a live read-only check across linked Google Doc tabs for sync conflicts">Check Google Docs</button>
+            </div>
+
+            <!-- Blocking readiness checklist -->
+            <div id="ghp-checks-list" class="ghp-checks-list"></div>
+
+            <!-- Non-blocking Job Tracker reminders -->
+            <div id="ghp-reminders-wrap" class="ghp-reminders-wrap hidden">
+              <div class="ghp-reminders-head">
+                <span class="ghp-group-title">Job Tracker reminders (non-blocking)</span>
+              </div>
+              <div id="ghp-reminders-list" class="ghp-reminders-list"></div>
+            </div>
+
+            <!-- PR Title & Create PR Action -->
+            <div class="ghp-pr-box">
+              <label class="ghp-field-label" for="ghp-pr-title">Pull Request title</label>
+              <input id="ghp-pr-title" class="wt-input" type="text" maxlength="200" placeholder="Pull Request title" />
+              <div id="ghp-pr-lock-msg" class="ghp-alert ghp-alert--warn hidden" role="status"></div>
+              <div class="ghp-step-actions">
+                <button id="ghp-create-pr-btn" class="btn btn-filled btn-compact" type="button" disabled>
+                  <span>Create Pull Request on GitHub</span>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7Zm5 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7Z"/>
+                  </svg>
+                </button>
+                <span id="ghp-pr-target-note" class="ghp-step-hint"></span>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-footer-left">
+          <a id="ghp-repo-link" class="btn btn-text btn-xs hidden" href="#" target="_blank" rel="noopener">Open repository on GitHub ↗</a>
+        </div>
+        <div class="modal-footer-actions">
+          <button id="ghp-done-btn" class="btn btn-outlined btn-compact" type="button">Close</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

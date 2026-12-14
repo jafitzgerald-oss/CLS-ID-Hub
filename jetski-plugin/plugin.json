@@ -1,0 +1,11 @@
+{
+  "name": "course-review-hub",
+  "version": "1.3.0",
+  "description": "Review Google Cloud Partner Enablement courses, track active jobs and task progress history, and talk directly to Jetski side by side in 1 tab.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Open CLS ID Hub and review my active jobs and open tasks",
+    "Help me finish the open tasks on Mitigate the Risks of Agentic Systems",
+    "Check my CLS ID Hub tracker and update task progress history"
+  ]
+}

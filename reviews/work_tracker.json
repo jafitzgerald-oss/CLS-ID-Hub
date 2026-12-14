@@ -1,0 +1,1180 @@
+{
+  "version": 3,
+  "updated_at": "2026-12-12T00:21:48.925726+00:00",
+  "jobs": [
+    {
+      "id": "job-mrag-course",
+      "title": "Mitigate the Risks of Agentic Systems",
+      "category": "course",
+      "status": "active",
+      "course_code": "P-MRAGSD-A",
+      "notes": "All 12 automated blueprint checks pass (HTML, Markdown, and 11 Google Doc tabs synced). Waiting on Technical Architect sign-off and final GitHub review.",
+      "links": [
+        {
+          "label": "Google Doc (11 tabs)",
+          "url": "https://docs.google.com/document/d/1IHJd8uXt1NzOtIkrmtyL2BsSfJyOXgjloi_Bul09H0Q/edit"
+        },
+        {
+          "label": "Final quiz preview",
+          "url": "/course_content/P-MRAGSD-A/P-MRAGSD-A_final_quiz.html"
+        },
+        {
+          "label": "Discovery questions",
+          "url": "/course_content/P-MRAGSD-A/P-MRAGSD-A_discovery_questions.html"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task-mrag-1",
+          "text": "Apply 5 approved blueprint updates across Lessons 1, 3, and 4 (HTML, Markdown, Google Docs)",
+          "done": true,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "2026-12-11T15:19:33.965920+00:00",
+          "state": "done",
+          "completed_summary": "Verified all 5 Technical Architect v2.1 blueprint updates are applied across Lessons 1, 3, and 4 (HTML, Markdown, and synced Google Docs). Live Blueprint Gap Review shows 12/12 checks passed and 0 pending.",
+          "outstanding_summary": "Nothing remaining on this step.",
+          "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
+          "updated_at": "2026-12-11T15:19:33.965920+00:00",
+          "history": [
+            {
+              "id": "hist-2f91d6ce",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Added 3-up Cymbal Jetskis cards, 2 LLM-vs.-agent rows, and 4-property SAIF table in Lesson 1; 5-field Authority Inventory table in Lesson 3; and shared-agent permission nuance in Lesson 4."
+            },
+            {
+              "id": "hist-ae4c3133",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Synced HTML, Markdown, and Google Docs tabs; confirmed 12/12 automated blueprint checks passing."
+            },
+            {
+              "id": "hist-28cdf42c",
+              "timestamp": "2026-12-11T15:19:33.965920+00:00",
+              "author": "jetski",
+              "kind": "chat",
+              "summary": "Linked Jetski conversation to this task."
+            },
+            {
+              "id": "hist-71c10570",
+              "timestamp": "2026-12-11T15:19:33.965920+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Verified 12/12 automated blueprint checks passing and 0 pending in P-MRAGSD-A.blueprint.json; re-checked task as complete."
+            }
+          ],
+          "priority": 1,
+          "actions": []
+        },
+        {
+          "id": "task-mrag-2",
+          "text": "Publish 15-question Final quiz across HTML, Markdown, and Google Doc tab",
+          "done": true,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "2026-12-11T15:20:24.225389+00:00",
+          "state": "done",
+          "completed_summary": "Rebuilt the interactive Final quiz to 15 graded questions (12 multiple-choice scenarios and 3 interactive category-matching checks, 80% / 12 of 15 passing target) combining Andrew Larimer's 8 Lesson 2-4 questions with the 7 moved agent-generated checks, wired matching cards into the live score bar, sidebar status dots, and Reset button, and synced HTML, Markdown, and Google Docs.",
+          "outstanding_summary": "Nothing remaining — ready for final visual walkthrough.",
+          "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
+          "updated_at": "2026-12-11T23:54:21.831314+00:00",
+          "history": [
+            {
+              "id": "hist-787a7f16",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Built interactive Final quiz HTML page, synced Markdown file, and synced Google Doc Final quiz tab."
+            },
+            {
+              "id": "hist-9af4af79",
+              "timestamp": "2026-12-11T15:20:24.225389+00:00",
+              "author": "jetski",
+              "kind": "chat",
+              "summary": "Linked Jetski conversation to this task."
+            },
+            {
+              "id": "hist-9a1b2368",
+              "timestamp": "2026-12-11T15:20:24.225389+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Verified P-MRAGSD-A_final_quiz.html and 07_final_quiz.md on disk (synced with Google Doc Final quiz tab); re-checked task as complete."
+            },
+            {
+              "id": "hist-0846e551",
+              "timestamp": "2026-12-11T23:54:21.831314+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Expanded Final quiz from 10 to 15 graded questions (12 MCQs + 3 interactive category-matching cards) with matching-card live score tracking and aligned all course-level references and the Course Design Document."
+            }
+          ],
+          "priority": 1,
+          "actions": []
+        },
+        {
+          "id": "task-mrag-3",
+          "text": "Surface Lesson 1 and Lesson 3 spot illustrations inline and sync placeholders",
+          "done": true,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "2026-12-11T15:20:24.231192+00:00",
+          "state": "done",
+          "completed_summary": "Surfaced existing Google Illustrator spot illustrations (Lesson 1 autonomy risk dials and Lesson 3 confused deputy diagram) inline in Reader view and synced accessible alt-text placeholders to Markdown and Google Docs.",
+          "outstanding_summary": "Nothing remaining.",
+          "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
+          "updated_at": "2026-12-11T15:20:24.231192+00:00",
+          "history": [
+            {
+              "id": "hist-544e828a",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Added inline WebP spot illustrations in Lesson 1 and Lesson 3 and synced placeholders across Markdown and Google Docs."
+            },
+            {
+              "id": "hist-24e110c4",
+              "timestamp": "2026-12-11T15:20:24.231192+00:00",
+              "author": "jetski",
+              "kind": "chat",
+              "summary": "Linked Jetski conversation to this task."
+            },
+            {
+              "id": "hist-f1fed9aa",
+              "timestamp": "2026-12-11T15:20:24.231192+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Verified inline autonomy-risk-dials.webp in Lesson 1 and l3-confused-deputy.webp in Lesson 3; re-checked task as complete."
+            }
+          ],
+          "priority": 1,
+          "actions": []
+        },
+        {
+          "id": "task-mrag-4",
+          "text": "Build 11-question Discovery questions companion page and sync new Google Doc tab",
+          "done": true,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "2026-12-11T15:20:24.237214+00:00",
+          "state": "done",
+          "completed_summary": "Published the 11-question Discovery questions companion page with collapsible Facilitator guidance and synced a new Discovery questions tab to the course Google Doc.",
+          "outstanding_summary": "Nothing remaining.",
+          "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
+          "updated_at": "2026-12-11T15:20:24.237214+00:00",
+          "history": [
+            {
+              "id": "hist-a825aca4",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Built Discovery questions HTML page, Markdown companion file, and synced new Google Doc tab."
+            },
+            {
+              "id": "hist-92c5ea94",
+              "timestamp": "2026-12-11T15:20:24.237214+00:00",
+              "author": "jetski",
+              "kind": "chat",
+              "summary": "Linked Jetski conversation to this task."
+            },
+            {
+              "id": "hist-84aac40a",
+              "timestamp": "2026-12-11T15:20:24.237214+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Verified P-MRAGSD-A_discovery_questions.html and 08_discovery_questions.md on disk (synced with Google Doc Discovery questions tab); re-checked task as complete."
+            }
+          ],
+          "priority": 1,
+          "actions": []
+        },
+        {
+          "id": "task-mrag-5",
+          "text": "Send Technical Architect SME sign-off note (Pro Tips, Mechanisms table, primary links)",
+          "done": false,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "",
+          "state": "waiting",
+          "completed_summary": "Consolidated Technical Architect SME sign-off checklist is drafted and ready to send (covers Pro Tips, Mechanisms table, and primary links).",
+          "outstanding_summary": "Review the drafted sign-off note (ta_sme_signoff_note.md), send it to the Technical Architect, and apply any final SME feedback.",
+          "conversation_id": "",
+          "updated_at": "2026-12-11T14:04:58.815024+00:00",
+          "history": [
+            {
+              "id": "hist-6bd41fe0",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Drafted consolidated Technical Architect SME sign-off note with remaining editorial review questions."
+            },
+            {
+              "id": "hist-6f26c063",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "system",
+              "kind": "status",
+              "summary": "Waiting to send the sign-off note and confirm Technical Architect approval."
+            }
+          ],
+          "priority": 1,
+          "actions": [
+            {
+              "kind": "doc_preview",
+              "label": "Preview & copy sign-off note",
+              "file_path": "/usr/local/google/home/jafitzgerald/.gemini/jetski/brain/f1e8a0f7-8b80-4aa3-86ec-583dfd52d1be/ta_sme_signoff_note.md",
+              "copyable": true
+            },
+            {
+              "kind": "url",
+              "label": "Open course Google Doc",
+              "url": "https://docs.google.com/document/d/1IHJd8uXt1NzOtIkrmtyL2BsSfJyOXgjloi_Bul09H0Q/edit"
+            }
+          ]
+        },
+        {
+          "id": "task-mrag-6",
+          "text": "Resolve pre-existing sync conflict on the Course Design Document tab",
+          "done": true,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "2026-12-11T17:22:45.937547+00:00",
+          "state": "done",
+          "completed_summary": "Resolved sync conflict on course_design_document.md: kept the Google Doc version and updated your local file.",
+          "outstanding_summary": "Nothing remaining — file and Google Doc tab are now in sync.",
+          "conversation_id": "",
+          "updated_at": "2026-12-11T17:22:45.937547+00:00",
+          "history": [
+            {
+              "id": "hist-b4fa1ec7",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "system",
+              "kind": "status",
+              "summary": "Detected pre-existing sync conflict on the Course Design Document tab; paused sync on that tab pending your side-by-side decision."
+            },
+            {
+              "id": "hist-5bada10b",
+              "timestamp": "2026-12-11T17:22:45.937547+00:00",
+              "author": "user",
+              "kind": "completed",
+              "summary": "Resolved conflict via split-screen comparison (kept the Google Doc version and updated your local file)."
+            }
+          ],
+          "priority": 1,
+          "actions": [
+            {
+              "kind": "gdocs_compare",
+              "label": "Compare side by side",
+              "course_code": "P-MRAGSD-A",
+              "markdown_file": "course_design_document.md",
+              "doc_url": "https://docs.google.com/document/d/1IHJd8uXt1NzOtIkrmtyL2BsSfJyOXgjloi_Bul09H0Q/edit?tab=t.wio6amz2fxx0"
+            },
+            {
+              "kind": "url",
+              "label": "Open Google Doc tab",
+              "url": "https://docs.google.com/document/d/1IHJd8uXt1NzOtIkrmtyL2BsSfJyOXgjloi_Bul09H0Q/edit?tab=t.wio6amz2fxx0"
+            }
+          ]
+        },
+        {
+          "id": "task-mrag-7",
+          "text": "Complete final visual walkthrough and approve GitHub commit and push",
+          "done": false,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "",
+          "state": "not_started",
+          "completed_summary": "Local commit 713ba33379 saved on branch l300-mitigate-risks-agentic-systems-jafitzgerald with 9 course files (index, intro, Lessons 1-4, summary, manifest, and new illustration). Final quiz and Discovery questions remain uncommitted locally.",
+          "outstanding_summary": "Finish visual walkthrough, decide whether to include Final quiz and Discovery questions in the branch, and push to GitHub once Write access (or a personal fork) is set up for jafitzgerald-oss.",
+          "conversation_id": "",
+          "updated_at": "2026-12-12T00:21:48.925588+00:00",
+          "history": [
+            {
+              "id": "hist-b0c564d2",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "system",
+              "kind": "created",
+              "summary": "Ready for visual walkthrough after SME sign-off and Course Design Document sync are settled."
+            },
+            {
+              "id": "hist-678283c7",
+              "timestamp": "2026-12-11T22:10:59.114833+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Converted the Lesson 1 Perceive-Plan-Act paragraph to a 3-item numbered list, generated and added a flat Google-style Perceive-Plan-Act loop spot illustration (spot-perceive-plan-act.webp) to Reader and Stage views, and synced Markdown and Google Docs."
+            },
+            {
+              "id": "hist-18a22c25",
+              "timestamp": "2026-12-11T22:39:37.700431+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Fixed duplicated sentence in Lesson 1 HTML after paragraph split, synced curly quotes and bold/italic formatting across HTML, Markdown, and Google Docs."
+            },
+            {
+              "id": "hist-4723c7cc",
+              "timestamp": "2026-12-11T23:11:32.505810+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Synced the Technical Architect paragraph above Inside orchestration to Lesson 1 Markdown and Google Docs, and converted reference table headers and comparison-board corner labels to Sentence case across all 4 lessons."
+            },
+            {
+              "id": "hist-b5552111",
+              "timestamp": "2026-12-11T23:54:21.836947+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Reorganized inline knowledge checks across Lessons 1-4 to use only Andrew Larimer's questions (3 Blueprint MCQs in Lesson 1; 1 original check each in Lessons 2-4), moved all 7 agent-generated checks into the 15-question Final quiz, aligned course-level pages and Course Design Document, verified offline, and synced all modified Google Doc tabs."
+            },
+            {
+              "id": "hist-f528f613",
+              "timestamp": "2026-12-12T00:21:48.925588+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Recorded local commit 713ba33379 (9 files). Push blocked on GitHub Write access for jafitzgerald-oss; added dedicated blocker task."
+            }
+          ],
+          "priority": 1,
+          "actions": [
+            {
+              "kind": "course_page",
+              "label": "Open course in Hub",
+              "course_code": "P-MRAGSD-A",
+              "filename": "P-MRAGSD-A_index.html"
+            },
+            {
+              "kind": "git_diff",
+              "label": "Review Git changes",
+              "scope": "course_content/P-MRAGSD-A"
+            }
+          ]
+        },
+        {
+          "id": "task-df9d99b9",
+          "text": "Get Write access to CloudVLab/gcp-partner-enablement for jafitzgerald-oss (or set up a fork) to unblock GitHub push",
+          "done": false,
+          "state": "waiting",
+          "priority": 1,
+          "completed_summary": "Confirmed SSH authentication works as jafitzgerald-oss, but GitHub rejects pushing to CloudVLab/gcp-partner-enablement with 'Write access to repository not granted.' Local commit 713ba33379 (9 course files) is safely saved on branch l300-mitigate-risks-agentic-systems-jafitzgerald.",
+          "outstanding_summary": "Request Write access on CloudVLab/gcp-partner-enablement for GitHub user jafitzgerald-oss (or fork the repository under jafitzgerald-oss), verify SSH key SSO authorization on GitHub, and push branch l300-mitigate-risks-agentic-systems-jafitzgerald.",
+          "actions": [
+            {
+              "kind": "url",
+              "label": "Open GitHub repo",
+              "url": "https://github.com/CloudVLab/gcp-partner-enablement"
+            },
+            {
+              "kind": "url",
+              "label": "Check GitHub SSH keys & SSO",
+              "url": "https://github.com/settings/keys"
+            }
+          ],
+          "conversation_id": "6c822df6-01f8-482c-a8a2-a6735d3733f8",
+          "history": [
+            {
+              "id": "hist-fd3ff247",
+              "timestamp": "2026-12-12T00:21:48.919689+00:00",
+              "author": "jetski",
+              "kind": "created",
+              "summary": "Added task: Get Write access to CloudVLab/gcp-partner-enablement for jafitzgerald-oss (or set up a fork) to unblock GitHub push"
+            }
+          ],
+          "created_at": "2026-12-12T00:21:48.919689+00:00",
+          "updated_at": "2026-12-12T00:21:48.919689+00:00",
+          "completed_at": ""
+        }
+      ],
+      "created_at": "2026-12-11T14:04:58.815024+00:00",
+      "updated_at": "2026-12-12T00:21:48.925588+00:00",
+      "closed_at": "",
+      "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
+      "conversation_title": "Course Review Hub & Active Jobs",
+      "history": [
+        {
+          "id": "hist-914ceb7c",
+          "timestamp": "2026-12-11T14:19:04.613463+00:00",
+          "author": "system",
+          "kind": "created",
+          "summary": "All 12 automated blueprint checks pass (HTML, Markdown, and 11 Google Doc tabs synced). Waiting on Technical Architect sign-off and final GitHub review."
+        },
+        {
+          "id": "hist-f9821b79",
+          "timestamp": "2026-12-11T15:19:33.971341+00:00",
+          "author": "jetski",
+          "kind": "chat",
+          "summary": "Linked Jetski conversation to this job."
+        }
+      ]
+    },
+    {
+      "id": "job-security-path",
+      "title": "Security Learning Path (Agent Ecosystem)",
+      "category": "path",
+      "status": "active",
+      "course_code": "path--agent_security",
+      "notes": "CLS copy polish, coming-soon card hover fix, and deploy.sh staging fix complete locally. Ready for visual review and GitHub commit approval.",
+      "links": [
+        {
+          "label": "Open learning path",
+          "url": "/course_content/paths/agent_security/security_learning_path.html"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task-path-1",
+          "text": "Review and polish security_learning_path.html copy and links",
+          "done": true,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "2026-12-11T15:29:19.345020+00:00",
+          "state": "done",
+          "completed_summary": "Polished hero overview and Courses 1, 2, 4, and 6 descriptions to CLS standards (removed phrasal verbs, hyphenated perceive-plan-act, expanded OIDC and MCP, added sensitive data disclosure), disabled hover states on the 5 coming-soon cards, and added P-MRAGSD-A to deploy.sh and README.md so Cloud Run deploys include Course 1 and its illustrations.",
+          "outstanding_summary": "Nothing remaining on copy and links.",
+          "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
+          "updated_at": "2026-12-11T15:29:19.345020+00:00",
+          "history": [
+            {
+              "id": "hist-5e8231db",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "system",
+              "kind": "created",
+              "summary": "Tracked Security Learning Path landing page for copy and link polish."
+            },
+            {
+              "id": "hist-5ae68623",
+              "timestamp": "2026-12-11T15:29:19.345020+00:00",
+              "author": "jetski",
+              "kind": "chat",
+              "summary": "Linked Jetski conversation to this task."
+            },
+            {
+              "id": "hist-57f03bd0",
+              "timestamp": "2026-12-11T15:29:19.345020+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Applied CLS copy polish to security_learning_path.html, disabled hover on coming-soon cards, and added P-MRAGSD-A to deploy.sh and README.md."
+            }
+          ],
+          "priority": 1,
+          "actions": [
+            {
+              "kind": "url",
+              "label": "Open Security Learning Path",
+              "url": "/course_content/paths/agent_security/security_learning_path.html"
+            }
+          ]
+        },
+        {
+          "id": "task-path-2",
+          "text": "Final check before committing and pushing to GitHub",
+          "done": false,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "",
+          "state": "in_progress",
+          "completed_summary": "Copy, coming-soon card polish, and deploy.sh staging fix are saved locally (uncommitted).",
+          "outstanding_summary": "Visually verify the updated landing page in CLS ID Hub, review the Git diff, and approve committing and pushing alongside Mitigate the Risks of Agentic Systems.",
+          "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
+          "updated_at": "2026-12-11T15:29:19.350767+00:00",
+          "history": [
+            {
+              "id": "hist-33db9edd",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "system",
+              "kind": "created",
+              "summary": "Queued final pre-commit verification for Security Learning Path."
+            },
+            {
+              "id": "hist-00e6bc29",
+              "timestamp": "2026-12-11T15:29:19.350767+00:00",
+              "author": "jetski",
+              "kind": "chat",
+              "summary": "Linked Jetski conversation to this task."
+            },
+            {
+              "id": "hist-d5a5c8ef",
+              "timestamp": "2026-12-11T15:29:19.350767+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Ready for visual check and pre-commit review after copy and deploy.sh updates."
+            }
+          ],
+          "priority": 1,
+          "actions": [
+            {
+              "kind": "url",
+              "label": "Open Security Learning Path",
+              "url": "/course_content/paths/agent_security/security_learning_path.html"
+            },
+            {
+              "kind": "git_diff",
+              "label": "Review Git changes",
+              "scope": "course_content/paths/agent_security"
+            }
+          ]
+        }
+      ],
+      "created_at": "2026-12-11T14:04:58.815024+00:00",
+      "updated_at": "2026-12-11T15:29:19.356303+00:00",
+      "closed_at": "",
+      "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
+      "conversation_title": "Course Review Hub & Active Jobs",
+      "history": [
+        {
+          "id": "hist-1ee2d934",
+          "timestamp": "2026-12-11T14:04:58.815024+00:00",
+          "author": "system",
+          "kind": "created",
+          "summary": "Polish the Agent Security, Governance, and Observability landing page before committing alongside the course."
+        },
+        {
+          "id": "hist-f5b6d2f4",
+          "timestamp": "2026-12-11T15:29:19.356303+00:00",
+          "author": "jetski",
+          "kind": "chat",
+          "summary": "Linked Jetski conversation to this job."
+        }
+      ]
+    },
+    {
+      "id": "job-local-catalog",
+      "title": "Personal Local Component Catalog",
+      "category": "tool",
+      "status": "active",
+      "course_code": "",
+      "notes": "57 interactive components across 8 categories with light/dark preview toggle. Polish before sharing with the Technical Architect.",
+      "links": [
+        {
+          "label": "Open Component Catalog",
+          "url": "/component-catalog"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task-cat-1",
+          "text": "Build 57 interactive component previews across 8 categories",
+          "done": true,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "2026-12-11T14:04:58.815024+00:00",
+          "state": "done",
+          "completed_summary": "Built 57 interactive component previews across 8 categories at /component-catalog with search, filters, and a light/dark preview toggle.",
+          "outstanding_summary": "Nothing remaining on the initial build.",
+          "conversation_id": "",
+          "updated_at": "2026-12-11T14:04:58.815024+00:00",
+          "history": [
+            {
+              "id": "hist-4454746d",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed all 57 interactive component previews across 8 categories."
+            }
+          ],
+          "priority": 2,
+          "actions": []
+        },
+        {
+          "id": "task-cat-2",
+          "text": "Refine catalog copy and examples before sharing with the Technical Architect",
+          "done": false,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "",
+          "state": "not_started",
+          "completed_summary": "All 57 interactive previews are live and browsable locally.",
+          "outstanding_summary": "Review catalog copy, labels, and usage examples to make sure everything is clear before sharing with the Technical Architect.",
+          "conversation_id": "",
+          "updated_at": "2026-12-11T14:04:58.815024+00:00",
+          "history": [
+            {
+              "id": "hist-abc09898",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "system",
+              "kind": "created",
+              "summary": "Open for copy and example refinement prior to Technical Architect review."
+            }
+          ],
+          "priority": 2,
+          "actions": [
+            {
+              "kind": "url",
+              "label": "Open Component Catalog",
+              "url": "/component-catalog"
+            }
+          ]
+        }
+      ],
+      "created_at": "2026-12-11T14:04:58.815024+00:00",
+      "updated_at": "2026-12-11T14:04:58.815024+00:00",
+      "closed_at": "",
+      "conversation_id": "",
+      "conversation_title": "",
+      "history": [
+        {
+          "id": "hist-465a7a73",
+          "timestamp": "2026-12-11T14:04:58.815024+00:00",
+          "author": "system",
+          "kind": "created",
+          "summary": "57 interactive components across 8 categories with light/dark preview toggle. Polish before sharing with the Technical Architect."
+        }
+      ]
+    },
+    {
+      "id": "job-crh-app",
+      "title": "CLS ID Hub",
+      "category": "tool",
+      "status": "active",
+      "course_code": "",
+      "notes": "Local review workspace for HTML courses, Google Docs sync, Blueprint Gap Review, and job tracking.",
+      "links": [],
+      "tasks": [
+        {
+          "id": "task-crh-1",
+          "text": "Add dedicated Blueprint Gap Review workspace and unified Notification Bell",
+          "done": true,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "2026-12-11T14:04:58.815024+00:00",
+          "state": "done",
+          "completed_summary": "Built dedicated Blueprint Gap Review workspace with side-by-side diffs and a unified Notification Bell.",
+          "outstanding_summary": "Nothing remaining.",
+          "conversation_id": "",
+          "updated_at": "2026-12-11T14:04:58.815024+00:00",
+          "history": [
+            {
+              "id": "hist-24462d4b",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Shipped Blueprint Gap Review workspace and Notification Bell."
+            }
+          ],
+          "priority": 2,
+          "actions": []
+        },
+        {
+          "id": "task-crh-2",
+          "text": "Add homepage My Jobs & Tasks tracker, Final quiz badge/order, and hardened Blueprint patcher",
+          "done": true,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "2026-12-11T14:04:58.815024+00:00",
+          "state": "done",
+          "completed_summary": "Built homepage My Jobs & Tasks tracker, fixed Final quiz badge and page ordering, and hardened Blueprint patch insertion boundaries.",
+          "outstanding_summary": "Nothing remaining.",
+          "conversation_id": "",
+          "updated_at": "2026-12-11T14:04:58.815024+00:00",
+          "history": [
+            {
+              "id": "hist-22d2fb34",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Shipped homepage job tracker, quiz ordering, and Blueprint patcher improvements."
+            }
+          ],
+          "priority": 2,
+          "actions": []
+        },
+        {
+          "id": "task-crh-3",
+          "text": "Decide whether to restore or retire any shelved features in SHELVED_FEATURES.md",
+          "done": false,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "",
+          "state": "not_started",
+          "completed_summary": "Intentionally removed features are documented in SHELVED_FEATURES.md so nothing is lost.",
+          "outstanding_summary": "Review SHELVED_FEATURES.md and decide which items to restore vs. permanently retire.",
+          "conversation_id": "",
+          "updated_at": "2026-12-11T14:04:58.815024+00:00",
+          "history": [
+            {
+              "id": "hist-60892965",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "system",
+              "kind": "created",
+              "summary": "Logged open review of SHELVED_FEATURES.md."
+            }
+          ],
+          "priority": 2,
+          "actions": [
+            {
+              "kind": "doc_preview",
+              "label": "View shelved features",
+              "file_path": "/usr/local/google/home/jafitzgerald/course-review-app/SHELVED_FEATURES.md",
+              "copyable": false
+            }
+          ]
+        },
+        {
+          "id": "task-b2fba133",
+          "text": "Add Continue in Jetski copy buttons, tab-focus auto-refresh, and global auto-update rule",
+          "done": true,
+          "created_at": "2026-12-11T14:16:45.273669+00:00",
+          "completed_at": "2026-12-11T14:16:45.279472+00:00",
+          "state": "done",
+          "completed_summary": "Add Continue in Jetski copy buttons, tab-focus auto-refresh, and global auto-update rule",
+          "outstanding_summary": "Nothing remaining.",
+          "conversation_id": "",
+          "updated_at": "2026-12-11T14:16:45.279472+00:00",
+          "history": [
+            {
+              "id": "hist-328f5192",
+              "timestamp": "2026-12-11T14:16:45.279472+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed: Add Continue in Jetski copy buttons, tab-focus auto-refresh, and global auto-update rule"
+            }
+          ],
+          "priority": 2,
+          "actions": []
+        },
+        {
+          "id": "task-fadbab33",
+          "text": "Package Course Review Hub as a Jetski Extension with side-by-side Talk to Jetski chat and Task Progress & History drawer",
+          "done": true,
+          "state": "done",
+          "completed_summary": "Packaged Course Review Hub as a Jetski Extension (full-page sidebar + side-panel toolbar button), added direct side-by-side Talk to Jetski messaging, and built the Task Progress & History drawer pre-filled with real history across all 5 jobs.",
+          "outstanding_summary": "Toggle the Course Review Hub extension on once in Jetski Extensions / Plugins settings.",
+          "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
+          "history": [
+            {
+              "id": "hist-0006bb9d",
+              "timestamp": "2026-12-11T14:35:36.166144+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed: Package Course Review Hub as a Jetski Extension with side-by-side Talk to Jetski chat and Task Progress & History drawer"
+            }
+          ],
+          "created_at": "2026-12-11T14:35:36.166144+00:00",
+          "updated_at": "2026-12-11T14:35:36.166144+00:00",
+          "completed_at": "2026-12-11T14:35:36.166144+00:00",
+          "priority": 2,
+          "actions": []
+        },
+        {
+          "id": "task-4488626f",
+          "text": "Add Focus queue default view, 1-click task actions, split-screen Local vs. Google Doc comparison, and Document/Git preview modals",
+          "done": true,
+          "state": "done",
+          "priority": 2,
+          "completed_summary": "Made Focus queue the default homepage view showing prioritized open steps with 1-click actions, built a read-only Split-Screen Local vs. Google Doc comparison modal with Keep Local / Keep Google Doc resolution, and added formatted Document & Git diff preview modals.",
+          "outstanding_summary": "Nothing remaining.",
+          "actions": [],
+          "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
+          "history": [
+            {
+              "id": "hist-2af6cfac",
+              "timestamp": "2026-12-11T16:36:03.088261+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed: Add Focus queue default view, 1-click task actions, split-screen Local vs. Google Doc comparison, and Document/Git preview modals"
+            }
+          ],
+          "created_at": "2026-12-11T16:36:03.088261+00:00",
+          "updated_at": "2026-12-11T16:36:03.088261+00:00",
+          "completed_at": "2026-12-11T16:36:03.088261+00:00"
+        },
+        {
+          "id": "task-3514da54",
+          "text": "Add Original (GitHub) HTML split-screen comparison with smart heading-aligned synchronized scrolling",
+          "done": true,
+          "state": "done",
+          "priority": 2,
+          "completed_summary": "Added Markdown | Original (GitHub) switcher inside Split view with upstream/main branch selection, read-only Git HTML and asset preview serving, and bidirectional smart heading-aligned scroll synchronization across courses and learning paths.",
+          "outstanding_summary": "Nothing remaining.",
+          "actions": [],
+          "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
+          "history": [
+            {
+              "id": "hist-500a6d8a",
+              "timestamp": "2026-12-11T17:31:17.773092+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed: Add Original (GitHub) HTML split-screen comparison with smart heading-aligned synchronized scrolling"
+            }
+          ],
+          "created_at": "2026-12-11T17:31:17.773092+00:00",
+          "updated_at": "2026-12-11T17:31:17.773092+00:00",
+          "completed_at": "2026-12-11T17:31:17.773092+00:00"
+        },
+        {
+          "id": "task-2ddee244",
+          "text": "Add always-on Anti-AI-Slop UI rule and apply enterprise visual cleanup to Course Review Hub",
+          "done": true,
+          "state": "done",
+          "priority": 2,
+          "completed_summary": "Saved global always-on Anti-AI-Slop UI & Copy rule (~/.gemini/config/rules/anti-ai-slop-ui.md) and updated Course Review Hub across all 9 rules: converted dark glowing banner to a clean light enterprise card, removed decorative left stripes, sparkle icons, uppercase eyebrows, and nested box spam, restricted monospace to code/data, and polished numerals and copy.",
+          "outstanding_summary": "Nothing remaining.",
+          "actions": [],
+          "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
+          "history": [
+            {
+              "id": "hist-3380f73a",
+              "timestamp": "2026-12-11T17:46:29.460040+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed: Add always-on Anti-AI-Slop UI rule and apply enterprise visual cleanup to Course Review Hub"
+            }
+          ],
+          "created_at": "2026-12-11T17:46:29.460040+00:00",
+          "updated_at": "2026-12-11T17:46:29.460040+00:00",
+          "completed_at": "2026-12-11T17:46:29.460040+00:00"
+        },
+        {
+          "id": "task-f62c1617",
+          "text": "Add Push to GitHub button and Pull Request readiness gate (blocks PR until all open issues are closed)",
+          "done": true,
+          "state": "done",
+          "priority": 2,
+          "completed_summary": "Added Push to GitHub buttons to homepage course cards, the top active course card, and the course viewer toolbar. Built a half-screen Push to GitHub side panel that lets you selectively commit and push your course files (and optionally related changes like the Security Learning Path) to your feature branch anytime while locking the Create Pull Request on GitHub button until 0 open Review Queue items, 0 pending Blueprint checks, and 0 Google Doc sync conflicts remain (with open Job Tracker tasks shown as non-blocking reminders).",
+          "outstanding_summary": "Nothing remaining.",
+          "actions": [],
+          "conversation_id": "aeebacbd-7740-40f4-840f-3284126cd525",
+          "history": [
+            {
+              "id": "hist-f8ace3b8",
+              "timestamp": "2026-12-11T18:10:37.103926+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed: Add Push to GitHub button and Pull Request readiness gate (blocks PR until all open issues are closed)"
+            }
+          ],
+          "created_at": "2026-12-11T18:10:37.103926+00:00",
+          "updated_at": "2026-12-11T18:10:37.103926+00:00",
+          "completed_at": "2026-12-11T18:10:37.103926+00:00"
+        },
+        {
+          "id": "task-81a13d74",
+          "text": "Balance Split screen headers across left and right panes with synced alignment",
+          "done": true,
+          "state": "done",
+          "priority": 2,
+          "completed_summary": "Added a matching Split screen header on the right Local preview pane (active Local preview pill, branch name, page filename, live edit status, Diff preview button, and Open in new tab link) that stays hidden in single-pane view and dynamically syncs Row 1 and full header heights with the left pane so both pages align cleanly at the top in both Markdown and Original (GitHub) modes.",
+          "outstanding_summary": "Nothing remaining.",
+          "actions": [],
+          "conversation_id": "aeebacbd-7740-40f4-840f-3284126cd525",
+          "history": [
+            {
+              "id": "hist-17a4b705",
+              "timestamp": "2026-12-11T18:22:04.319154+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed: Balance Split screen headers across left and right panes with synced alignment"
+            }
+          ],
+          "created_at": "2026-12-11T18:22:04.319154+00:00",
+          "updated_at": "2026-12-11T18:22:04.319154+00:00",
+          "completed_at": "2026-12-11T18:22:04.319154+00:00"
+        },
+        {
+          "id": "task-3211396c",
+          "text": "Group course viewer top bar into 3 workflow submenus (Edit, Review, Publish split button)",
+          "done": true,
+          "state": "done",
+          "priority": 2,
+          "completed_summary": "Decluttered the course viewer top bar from 11 controls down to 5 clean items: Edit submenu (Quick edit, Swap component, Edit HTML source with live active/unsaved indicators), Review submenu (Split screen, Review queue with open count, Blueprint gap review, Reload from disk), page stepper, Notifications bell, and a primary blue Push to GitHub split button with Publish submenu (Push to GitHub, Course map, Open page in new tab).",
+          "outstanding_summary": "Nothing remaining.",
+          "actions": [],
+          "conversation_id": "aeebacbd-7740-40f4-840f-3284126cd525",
+          "history": [
+            {
+              "id": "hist-44a9c161",
+              "timestamp": "2026-12-11T18:34:17.633548+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed: Group course viewer top bar into 3 workflow submenus (Edit, Review, Publish split button)"
+            }
+          ],
+          "created_at": "2026-12-11T18:34:17.633548+00:00",
+          "updated_at": "2026-12-11T18:34:17.633548+00:00",
+          "completed_at": "2026-12-11T18:34:17.633548+00:00"
+        },
+        {
+          "id": "task-6660fbe3",
+          "text": "Fix Google Doc Check now notification feedback/speed and remove Reject changes button",
+          "done": true,
+          "state": "done",
+          "priority": 2,
+          "completed_summary": "Removed the Reject changes button from the Google Doc sync notification card to prevent accidental reverts. Fixed Check now so it always displays live checking feedback even when edits are already detected, shows the edited section count and last-checked timestamp, prevents click bubbling from dismissing the popover, and caches editor lookups per Google Doc revision so repeat checks complete much faster.",
+          "outstanding_summary": "Nothing remaining.",
+          "actions": [],
+          "conversation_id": "aeebacbd-7740-40f4-840f-3284126cd525",
+          "history": [
+            {
+              "id": "hist-818f2a8d",
+              "timestamp": "2026-12-11T18:48:24.069544+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed: Fix Google Doc Check now notification feedback/speed and remove Reject changes button"
+            }
+          ],
+          "created_at": "2026-12-11T18:48:24.069544+00:00",
+          "updated_at": "2026-12-11T18:48:24.069544+00:00",
+          "completed_at": "2026-12-11T18:48:24.069544+00:00"
+        },
+        {
+          "id": "task-aeed6a50",
+          "text": "Add Split screen visual Track-Changes review for Google Doc edits (who/when/highlights + Apply to lesson)",
+          "done": true,
+          "state": "done",
+          "priority": 2,
+          "completed_summary": "Updated Check now and Review in split screen to check Google Docs live and automatically open Split screen in Markdown mode with Google Docs-style Track-Changes highlights (red strikethrough for removed words, green highlight for added words across paragraphs, headings, lists, and table cells), editor name and timestamp, direct link to that Google Doc tab (for Version history), Next/Previous change stepper synced with the right-hand HTML preview, Apply to lesson confirmation button, and optional View code diff link.",
+          "outstanding_summary": "Nothing remaining.",
+          "actions": [],
+          "conversation_id": "aeebacbd-7740-40f4-840f-3284126cd525",
+          "history": [
+            {
+              "id": "hist-baca695e",
+              "timestamp": "2026-12-11T19:07:33.516299+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed: Add Split screen visual Track-Changes review for Google Doc edits (who/when/highlights + Apply to lesson)"
+            }
+          ],
+          "created_at": "2026-12-11T19:07:33.516299+00:00",
+          "updated_at": "2026-12-11T19:07:33.516299+00:00",
+          "completed_at": "2026-12-11T19:07:33.516299+00:00"
+        },
+        {
+          "id": "task-49686a49",
+          "text": "Upgrade Google Docs sync engine to mirror added/deleted paragraphs and list items into HTML",
+          "done": true,
+          "state": "done",
+          "priority": 2,
+          "completed_summary": "Synced the missing Lesson 1 Cymbal Jetskis scenario paragraph into HTML so HTML, Markdown, and Google Docs match. Upgraded sync_engine.py, server.py, and web/app.js so newly added paragraphs, deleted paragraphs, uneven paragraph edits, and list items from Google Docs automatically mirror into matching HTML elements (cloning neighbor tag/class/indentation and typographic punctuation), with an explicit 'Sync Markdown only' drift warning if a complex structural block cannot auto-mirror.",
+          "outstanding_summary": "Nothing remaining.",
+          "actions": [],
+          "conversation_id": "aeebacbd-7740-40f4-840f-3284126cd525",
+          "history": [
+            {
+              "id": "hist-87fc549d",
+              "timestamp": "2026-12-11T21:55:55.861625+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed: Upgrade Google Docs sync engine to mirror added/deleted paragraphs and list items into HTML"
+            }
+          ],
+          "created_at": "2026-12-11T21:55:55.861625+00:00",
+          "updated_at": "2026-12-11T21:55:55.861625+00:00",
+          "completed_at": "2026-12-11T21:55:55.861625+00:00"
+        },
+        {
+          "id": "task-e9a9edb9",
+          "text": "Replace Google Doc sync notification buttons with Check and Sync",
+          "done": true,
+          "state": "done",
+          "priority": 2,
+          "completed_summary": "Removed Check now and Review in split screen from the Google Doc sync notification card so only Check (updates status inline without leaving the page) and Sync (opens Split screen Track-Changes review when remote edits exist, or runs direct sync otherwise) appear on linked pages.",
+          "outstanding_summary": "Nothing remaining.",
+          "actions": [],
+          "conversation_id": "ad36f4b1-9b8e-4f60-ae47-313632d6e383",
+          "history": [
+            {
+              "id": "hist-c01d3848",
+              "timestamp": "2026-12-11T22:30:26.307926+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed: Replace Google Doc sync notification buttons with Check and Sync"
+            }
+          ],
+          "created_at": "2026-12-11T22:30:26.307926+00:00",
+          "updated_at": "2026-12-11T22:30:26.307926+00:00",
+          "completed_at": "2026-12-11T22:30:26.307926+00:00"
+        },
+        {
+          "id": "task-36565462",
+          "text": "Fix sync engine paragraph-split duplication and mirror inline bold/italic formatting into HTML",
+          "done": true,
+          "state": "done",
+          "priority": 2,
+          "completed_summary": "Upgraded sync_engine.py so splitting 1 paragraph into 2+ paragraphs replaces the enclosing HTML element atomically without duplicating text, edits crossing inline links/bold/italics and formatting-only edits mirror into HTML while preserving <sup> citations and curly quotes, and dependent inserts skip cleanly if a parent edit fails.",
+          "outstanding_summary": "Nothing remaining.",
+          "actions": [],
+          "conversation_id": "ad36f4b1-9b8e-4f60-ae47-313632d6e383",
+          "history": [
+            {
+              "id": "hist-5edd1b70",
+              "timestamp": "2026-12-11T22:39:37.695884+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed: Fix sync engine paragraph-split duplication and mirror inline bold/italic formatting into HTML"
+            }
+          ],
+          "created_at": "2026-12-11T22:39:37.695884+00:00",
+          "updated_at": "2026-12-11T22:39:37.695884+00:00",
+          "completed_at": "2026-12-11T22:39:37.695884+00:00"
+        },
+        {
+          "id": "task-dc728d87",
+          "text": "Fix Quick edit HTML-to-Markdown sync on paragraphs with inline footnote citations",
+          "done": true,
+          "state": "done",
+          "priority": 2,
+          "completed_summary": "Added citation-stripped matching with raw span mapping in sync_engine.py so Quick edits on HTML paragraphs containing adjacent footnote citations (e.g. [8]) sync cleanly into Markdown and Google Docs without failing on citation spacing.",
+          "outstanding_summary": "Nothing remaining.",
+          "actions": [],
+          "conversation_id": "ad36f4b1-9b8e-4f60-ae47-313632d6e383",
+          "history": [
+            {
+              "id": "hist-97c215f5",
+              "timestamp": "2026-12-11T23:11:32.501640+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed: Fix Quick edit HTML-to-Markdown sync on paragraphs with inline footnote citations"
+            }
+          ],
+          "created_at": "2026-12-11T23:11:32.501640+00:00",
+          "updated_at": "2026-12-11T23:11:32.501640+00:00",
+          "completed_at": "2026-12-11T23:11:32.501640+00:00"
+        }
+      ],
+      "created_at": "2026-12-11T14:04:58.815024+00:00",
+      "updated_at": "2026-12-11T23:11:32.501640+00:00",
+      "closed_at": "",
+      "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
+      "conversation_title": "Course Review Hub & Active Jobs",
+      "history": [
+        {
+          "id": "hist-b031970d",
+          "timestamp": "2026-12-11T14:16:45.279472+00:00",
+          "author": "system",
+          "kind": "created",
+          "summary": "Local review workspace for HTML courses, Google Docs sync, Blueprint Gap Review, and job tracking."
+        },
+        {
+          "id": "hist-7023d67b",
+          "timestamp": "2026-12-11T14:26:55.278127+00:00",
+          "author": "jetski",
+          "kind": "chat",
+          "summary": "Linked Jetski conversation to this job."
+        }
+      ]
+    },
+    {
+      "id": "job-catalog-audit-sheet",
+      "title": "Component Catalog Audit & Feature Requests Sheet",
+      "category": "sheet",
+      "status": "paused",
+      "course_code": "",
+      "notes": "Paused for now. Sheet is shared with the team Chat space; previews Drive folder still needs Viewer access before the 5 IDs open full-size PNGs.",
+      "links": [
+        {
+          "label": "Audit & Feature Requests Sheet",
+          "url": "https://docs.google.com/spreadsheets/d/118LW122PyB3i9wNAXyOoM-y5LzS1pe3lZ2Dg0IKiX_8/edit"
+        },
+        {
+          "label": "Full-size Previews Folder",
+          "url": "https://drive.google.com/drive/folders/15mmXaE9M-1rW2CzUkOV_FX3NN2JZGY4b"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task-sheet-1",
+          "text": "Populate Current Components tab (40 official components with embedded previews and GitHub links)",
+          "done": true,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "2026-12-11T14:04:58.815024+00:00",
+          "state": "done",
+          "completed_summary": "Populated the Current Components tab with all 40 official components, embedded previews, and GitHub links.",
+          "outstanding_summary": "Nothing remaining.",
+          "conversation_id": "",
+          "updated_at": "2026-12-11T14:04:58.815024+00:00",
+          "history": [
+            {
+              "id": "hist-6629e508",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed Current Components tab with 40 official components."
+            }
+          ],
+          "priority": 3,
+          "actions": []
+        },
+        {
+          "id": "task-sheet-2",
+          "text": "Populate Feature Requests tab (54 Rise-style blocks prioritized P0–P3 with 5 reviewer columns)",
+          "done": true,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "2026-12-11T14:04:58.815024+00:00",
+          "state": "done",
+          "completed_summary": "Populated the Feature Requests tab with 54 Rise-style blocks prioritized P0–P3 and 5 reviewer columns.",
+          "outstanding_summary": "Nothing remaining.",
+          "conversation_id": "",
+          "updated_at": "2026-12-11T14:04:58.815024+00:00",
+          "history": [
+            {
+              "id": "hist-3620fd8c",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed Feature Requests tab with 54 prioritized blocks and 5 reviewer columns."
+            }
+          ],
+          "priority": 3,
+          "actions": []
+        },
+        {
+          "id": "task-sheet-3",
+          "text": "Share Component Catalog Previews Drive folder (Viewer access) with team Chat space",
+          "done": false,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "",
+          "state": "waiting",
+          "completed_summary": "Audit sheet itself is shared as Editor with the team Google Chat space; 40 full-size PNG previews are uploaded to the Drive folder.",
+          "outstanding_summary": "When ready to resume this paused job, grant Viewer access on the Component Catalog Previews Drive folder to the team Chat space so all 5 IDs can open full-size previews.",
+          "conversation_id": "",
+          "updated_at": "2026-12-11T14:04:58.815024+00:00",
+          "history": [
+            {
+              "id": "hist-5769e1e3",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "system",
+              "kind": "status",
+              "summary": "Paused for now — previews Drive folder still needs Viewer access before team review starts."
+            }
+          ],
+          "priority": 3,
+          "actions": [
+            {
+              "kind": "url",
+              "label": "Open Previews Drive folder",
+              "url": "https://drive.google.com/drive/folders/15mmXaE9M-1rW2CzUkOV_FX3NN2JZGY4b"
+            }
+          ]
+        },
+        {
+          "id": "task-sheet-4",
+          "text": "Coordinate 5-ID review (James, Barry, Celeste, Cherize, Hannel) and iterate on feedback",
+          "done": false,
+          "created_at": "2026-12-11T14:04:58.815024+00:00",
+          "completed_at": "",
+          "state": "waiting",
+          "completed_summary": "5 reviewer columns (James, Barry, Celeste, Cherize, Hannel) are set up in the sheet (0 reviewer notes yet).",
+          "outstanding_summary": "Resume once the previews folder is shared, kick off the 5-ID review, and incorporate feedback.",
+          "conversation_id": "",
+          "updated_at": "2026-12-11T14:04:58.815024+00:00",
+          "history": [
+            {
+              "id": "hist-8c567cf8",
+              "timestamp": "2026-12-11T14:04:58.815024+00:00",
+              "author": "system",
+              "kind": "status",
+              "summary": "Paused pending resumption of the Component Catalog Audit workstream."
+            }
+          ],
+          "priority": 3,
+          "actions": [
+            {
+              "kind": "url",
+              "label": "Open Audit & Feature Requests Sheet",
+              "url": "https://docs.google.com/spreadsheets/d/118LW122PyB3i9wNAXyOoM-y5LzS1pe3lZ2Dg0IKiX_8/edit"
+            }
+          ]
+        }
+      ],
+      "created_at": "2026-12-11T14:04:58.815024+00:00",
+      "updated_at": "2026-12-11T14:04:58.815024+00:00",
+      "closed_at": "",
+      "conversation_id": "",
+      "conversation_title": "",
+      "history": [
+        {
+          "id": "hist-ac7b737e",
+          "timestamp": "2026-12-11T14:04:58.815024+00:00",
+          "author": "system",
+          "kind": "created",
+          "summary": "Paused for now. Sheet is shared with the team Chat space; previews Drive folder still needs Viewer access before the 5 IDs open full-size PNGs."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "command": "/usr/bin/python3",
+  "args": [
+    "${HOME}/course-review-app/server.py"
+  ],
+  "restart_policy": "always",
+  "display_name": "CLS ID Hub",
+  "description": "Course review workspace, job & task progress history tracker, and side-by-side Jetski chat.",
+  "has_web_ui": true,
+  "ui_config": {
+    "display_name": "CLS ID Hub",
+    "views": [
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_SIDEBAR",
+        "title": "CLS ID Hub",
+        "title_bar_style": "SIDECAR_UI_TITLE_BAR_STYLE_HIDDEN"
+      },
+      {
+        "path": "/",
+        "entrypoint": "SIDECAR_UI_ENTRYPOINT_AUX_PANE",
+        "title": "CLS ID Hub",
+        "show_in_toolbar": true
+      }
+    ]
+  },
+  "agent_permissions": {
+    "allows_user_interactions": true,
+    "workspace_uris": [
+      "file://${HOME}/L300-Mitigate%20the%20Risks%20of%20Agentic%20Systems",
+      "file://${HOME}/Partner%20enablement%20github",
+      "file://${HOME}/course-review-app"
+    ]
+  },
+  "sandbox": {
+    "read_write_paths": [
+      "${HOME}/course-review-app",
+      "${HOME}/Partner enablement github",
+      "${HOME}/L300-Mitigate the Risks of Agentic Systems"
+    ],
+    "read_only_paths": [
+      "/google/bin/releases/gemini-agents-gdocs",
+      "/google/bin/releases/gemini-agents-gsheets"
+    ]
+  }
+}

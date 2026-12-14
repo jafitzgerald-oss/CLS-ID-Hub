@@ -1,0 +1,9 @@
+# Runtime logs, Python bytecode, status caches, and atomic temp files
+server.log
+*.log
+__pycache__/
+*.py[cod]
+.autostart_status.json
+.backup_status.json
+.*.crh-tmp-*
+.DS_Store
