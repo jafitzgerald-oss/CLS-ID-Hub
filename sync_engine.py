@@ -224,7 +224,9 @@ def project_html_visible(html_text: str, start: int = 0, end: int | None = None)
         nc = normalize_char(ch)
         if nc.isspace():
             ws_start = i
-            while i < n and html_text[i].isspace():
+            while i < n and normalize_char(html_text[i]).isspace():
+                i += 1
+            if i == ws_start:
                 i += 1
             push_space(ws_start, i)
             continue
@@ -307,7 +309,9 @@ def project_markdown_visible(md_text: str) -> tuple[str, list[tuple[int, int]]]:
             nc = normalize_char(ch)
             if nc.isspace():
                 ws_s = i
-                while i < n and md_text[i] in (" ", "\t"):
+                while i < n and md_text[i] not in ("\n", "\r") and normalize_char(md_text[i]).isspace():
+                    i += 1
+                if i == ws_s:
                     i += 1
                 push_space(ws_s, i)
             else:
@@ -359,7 +363,9 @@ def project_markdown_visible(md_text: str) -> tuple[str, list[tuple[int, int]]]:
                         nc = normalize_char(ic)
                         if nc.isspace():
                             ws_s = inner_i
-                            while inner_i < close_br and md_text[inner_i].isspace():
+                            while inner_i < close_br and normalize_char(md_text[inner_i]).isspace():
+                                inner_i += 1
+                            if inner_i == ws_s:
                                 inner_i += 1
                             push_space(ws_s, inner_i)
                         else:
@@ -390,7 +396,9 @@ def project_markdown_visible(md_text: str) -> tuple[str, list[tuple[int, int]]]:
         nc = normalize_char(ch)
         if nc.isspace():
             ws_s = i
-            while i < n and md_text[i] in (" ", "\t"):
+            while i < n and md_text[i] not in ("\n", "\r") and normalize_char(md_text[i]).isspace():
+                i += 1
+            if i == ws_s:
                 i += 1
             push_space(ws_s, i)
             continue

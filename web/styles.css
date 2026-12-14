@@ -4152,6 +4152,7 @@ body {
   font-size: 13.5px;
   line-height: 19px;
   color: var(--gc-ink-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
 .notif-baseline-note {

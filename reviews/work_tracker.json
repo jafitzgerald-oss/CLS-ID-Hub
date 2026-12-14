@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updated_at": "2026-12-12T00:21:48.925726+00:00",
+  "updated_at": "2026-12-14T14:56:08.303639+00:00",
   "jobs": [
     {
       "id": "job-mrag-course",
@@ -274,14 +274,14 @@
         {
           "id": "task-mrag-7",
           "text": "Complete final visual walkthrough and approve GitHub commit and push",
-          "done": false,
+          "done": true,
           "created_at": "2026-12-11T14:04:58.815024+00:00",
-          "completed_at": "",
-          "state": "not_started",
+          "completed_at": "2026-12-14T14:56:08.303582+00:00",
+          "state": "done",
           "completed_summary": "Local commit 713ba33379 saved on branch l300-mitigate-risks-agentic-systems-jafitzgerald with 9 course files (index, intro, Lessons 1-4, summary, manifest, and new illustration). Final quiz and Discovery questions remain uncommitted locally.",
           "outstanding_summary": "Finish visual walkthrough, decide whether to include Final quiz and Discovery questions in the branch, and push to GitHub once Write access (or a personal fork) is set up for jafitzgerald-oss.",
           "conversation_id": "",
-          "updated_at": "2026-12-12T00:21:48.925588+00:00",
+          "updated_at": "2026-12-14T14:56:08.303582+00:00",
           "history": [
             {
               "id": "hist-b0c564d2",
@@ -324,6 +324,13 @@
               "author": "jetski",
               "kind": "progress",
               "summary": "Recorded local commit 713ba33379 (9 files). Push blocked on GitHub Write access for jafitzgerald-oss; added dedicated blocker task."
+            },
+            {
+              "id": "hist-a9e05a30",
+              "timestamp": "2026-12-14T14:56:08.303582+00:00",
+              "author": "user",
+              "kind": "completed",
+              "summary": "Marked task complete."
             }
           ],
           "priority": 1,
@@ -344,8 +351,8 @@
         {
           "id": "task-df9d99b9",
           "text": "Get Write access to CloudVLab/gcp-partner-enablement for jafitzgerald-oss (or set up a fork) to unblock GitHub push",
-          "done": false,
-          "state": "waiting",
+          "done": true,
+          "state": "done",
           "priority": 1,
           "completed_summary": "Confirmed SSH authentication works as jafitzgerald-oss, but GitHub rejects pushing to CloudVLab/gcp-partner-enablement with 'Write access to repository not granted.' Local commit 713ba33379 (9 course files) is safely saved on branch l300-mitigate-risks-agentic-systems-jafitzgerald.",
           "outstanding_summary": "Request Write access on CloudVLab/gcp-partner-enablement for GitHub user jafitzgerald-oss (or fork the repository under jafitzgerald-oss), verify SSH key SSO authorization on GitHub, and push branch l300-mitigate-risks-agentic-systems-jafitzgerald.",
@@ -369,15 +376,22 @@
               "author": "jetski",
               "kind": "created",
               "summary": "Added task: Get Write access to CloudVLab/gcp-partner-enablement for jafitzgerald-oss (or set up a fork) to unblock GitHub push"
+            },
+            {
+              "id": "hist-c2b98563",
+              "timestamp": "2026-12-14T14:55:55.562662+00:00",
+              "author": "user",
+              "kind": "completed",
+              "summary": "Marked task complete."
             }
           ],
           "created_at": "2026-12-12T00:21:48.919689+00:00",
-          "updated_at": "2026-12-12T00:21:48.919689+00:00",
-          "completed_at": ""
+          "updated_at": "2026-12-14T14:55:55.562662+00:00",
+          "completed_at": "2026-12-14T14:55:55.562662+00:00"
         }
       ],
       "created_at": "2026-12-11T14:04:58.815024+00:00",
-      "updated_at": "2026-12-12T00:21:48.925588+00:00",
+      "updated_at": "2026-12-14T14:56:08.303582+00:00",
       "closed_at": "",
       "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
       "conversation_title": "Course Review Hub & Active Jobs",
@@ -458,14 +472,14 @@
         {
           "id": "task-path-2",
           "text": "Final check before committing and pushing to GitHub",
-          "done": false,
+          "done": true,
           "created_at": "2026-12-11T14:04:58.815024+00:00",
-          "completed_at": "",
-          "state": "in_progress",
+          "completed_at": "2026-12-14T14:56:07.054498+00:00",
+          "state": "done",
           "completed_summary": "Copy, coming-soon card polish, and deploy.sh staging fix are saved locally (uncommitted).",
           "outstanding_summary": "Visually verify the updated landing page in CLS ID Hub, review the Git diff, and approve committing and pushing alongside Mitigate the Risks of Agentic Systems.",
           "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
-          "updated_at": "2026-12-11T15:29:19.350767+00:00",
+          "updated_at": "2026-12-14T14:56:07.054498+00:00",
           "history": [
             {
               "id": "hist-33db9edd",
@@ -487,6 +501,13 @@
               "author": "jetski",
               "kind": "progress",
               "summary": "Ready for visual check and pre-commit review after copy and deploy.sh updates."
+            },
+            {
+              "id": "hist-5435ec6b",
+              "timestamp": "2026-12-14T14:56:07.054498+00:00",
+              "author": "user",
+              "kind": "completed",
+              "summary": "Marked task complete."
             }
           ],
           "priority": 1,
@@ -505,7 +526,7 @@
         }
       ],
       "created_at": "2026-12-11T14:04:58.815024+00:00",
-      "updated_at": "2026-12-11T15:29:19.356303+00:00",
+      "updated_at": "2026-12-14T14:56:07.054498+00:00",
       "closed_at": "",
       "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
       "conversation_title": "Course Review Hub & Active Jobs",

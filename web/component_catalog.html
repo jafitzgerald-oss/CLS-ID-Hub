@@ -92,7 +92,7 @@
           <div>
             <h1 class="cat-page-title">Course &amp; UI Component Catalog</h1>
             <p class="cat-page-desc">
-              A clean, local reference combining current course components with common <strong>Articulate Rise</strong> learning blocks and <strong>GM3 Wiz</strong> interface components. Each entry states what the component does and when to use it above a clearly boxed live example with short sample text.
+              A clean, local reference combining current course components with common <strong>Articulate Rise</strong> learning blocks and <strong>GM3 Wiz</strong> interface components. Each entry states what the component does, when to use it, and any structural or sync limitations above a clearly boxed live example with short sample text.
             </p>
           </div>
         </div>
@@ -117,6 +117,33 @@
             </button>
           </div>
           <span id="cat-filter-status" class="cat-filter-status"></span>
+        </div>
+      </section>
+
+      <section class="cat-limits-section" id="cat-limitations" aria-labelledby="cat-limitations-heading">
+        <h2 id="cat-limitations-heading" class="cat-limits-title">Component and Google Docs sync limitations</h2>
+        <p class="cat-limits-lead">
+          Shared constraints that apply across Existing course components in HTML, Stage Mode, and CLS ID Hub sync. Component-specific rules appear under <strong>Limitations</strong> on each card below.
+        </p>
+        <div class="cat-limits-grid">
+          <div class="cat-limits-col">
+            <h3 class="cat-limits-subhead">HTML, CSS, and Stage Mode</h3>
+            <ul class="cat-limits-list">
+              <li><strong>No bare unstyled lists inside <code>&lt;main&gt;</code>:</strong> The lesson shell resets padding to <code>0</code>, so every <code>&lt;ul&gt;</code> must use a catalog list class (such as <code>.stage-bullet-list</code> or <code>.topic-breakdown-bullets</code>) or explicit padding.</li>
+              <li><strong>No arbitrary nesting inside Stage components:</strong> Stage Mode extracts fixed child selectors per component class (for example, <code>.summary-pill-item</code> inside <code>.summary-card</code>). Extra subheadings, paragraphs, or nested components inside a Stage-registered card may render unstyled or be omitted on Stage.</li>
+              <li><strong>Stage density and accessibility caps:</strong> Keep <code>&lt;h1&gt;</code>/<code>&lt;h2&gt;</code> titles concise (<code>&lt;= 60</code> chars), learning objectives <code>&lt;= 26</code> words, code lines <code>&lt;= 70</code> chars, image <code>alt</code> text <code>&lt;= 125</code> chars, and wrap Stage takeaways in <code>&lt;span class="stage-excerpt"&gt;</code> for admonitions over <code>60</code> words.</li>
+              <li><strong>No looping GIFs or raw LaTeX:</strong> Use static vector/raster assets or interactive SVG widgets instead of <code>.gif</code> files, and HTML <code>&lt;sup&gt;</code>/<code>&lt;sub&gt;</code> instead of raw <code>$...$</code> math.</li>
+            </ul>
+          </div>
+          <div class="cat-limits-col">
+            <h3 class="cat-limits-subhead">Google Docs and Markdown auto-sync</h3>
+            <ul class="cat-limits-list">
+              <li><strong>Only <code>&lt;p&gt;</code> and <code>&lt;li&gt;</code> auto-mirror structurally:</strong> Adding, deleting, or splitting headings (<code>#</code>–<code>######</code>), tables, blockquotes, or code fences is skipped safely. Mixing a new heading into a paragraph split skips the entire block until the HTML structure matches.</li>
+              <li><strong><code>&lt;div&gt;</code>-based items do not auto-add or delete:</strong> Components whose Markdown bullets live in <code>&lt;div&gt;</code> cards (summary pills, objectives, prerequisites, comparison cells, reference rows, quiz options) cannot insert or remove items from Google Docs.</li>
+              <li><strong>Protected inline markup:</strong> Elements containing <code>&lt;span&gt;</code>, <code>class=</code>, <code>style=</code>, or <code>data-</code> attributes (such as <code>.glossary-term</code> tooltips or <code>.stage-excerpt</code>) cannot use block-replace for formatting or tag-crossing edits.</li>
+              <li><strong>Ignored regions:</strong> Inline <code>&lt;svg&gt;</code> diagrams, <code>&lt;script&gt;</code> data configs, <code>.glossary-card</code> tooltip definitions, and <code>[Component ...]</code> / <code>[Image: ...]</code> annotations do not sync.</li>
+            </ul>
+          </div>
         </div>
       </section>
 

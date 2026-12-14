@@ -15,6 +15,10 @@
     return nativeFetch(url, options);
   }
 
+  const GDOCS_CHECK_CLIENT_TIMEOUT_MS = 60000;
+  const GDOCS_PROPOSE_CLIENT_TIMEOUT_MS = 60000;
+  const GDOCS_SYNC_CLIENT_TIMEOUT_MS = 95000;
+
   const state = {
     courses: [],
     branch: "",
@@ -53,6 +57,13 @@
     gdocsCheckSeq: 0,
     gdocsChecking: false,
     gdocsSyncing: false,
+    gdocsOpKind: "",          // "" | "check" | "sync"
+    gdocsOpController: null,  // active AbortController for Notification check/sync/retry
+    gdocsOpAbortReason: "",   // "" | "user" | "timeout" | "nav"
+    gdocsOpTimeoutSec: 0,
+    gdocsOpStartedAt: 0,
+    gdocsOpElapsedTimer: null,
+    gdocsOpTimeoutTimer: null,
     gdocsCheck: null, // { courseCode, mdFile, htmlFile, result }
     gdocsReview: null, // { courseCode, mdFile, htmlFile, check, markdown, html, changes, activeIdx, applying }
     lastGdocsCheckAt: 0,
@@ -261,6 +272,7 @@
     notifGdocsBaselineNote: document.getElementById("notif-gdocs-baseline-note"),
     notifGdocsCheckBtn: document.getElementById("notif-gdocs-check-btn"),
     notifGdocsSyncBtn: document.getElementById("notif-gdocs-sync-btn"),
+    notifGdocsCancelBtn: document.getElementById("notif-gdocs-cancel-btn"),
     notifDriveOpenLink: document.getElementById("notif-drive-open-link"),
     notifDriveConfigBtn: document.getElementById("notif-drive-config-btn"),
     notifBpCard: document.getElementById("notif-bp-card"),
@@ -1136,19 +1148,24 @@
       state.markdownData.filename === mdFile
     );
 
-    state.gdocsSyncing = true;
+    const { seq, controller } = startGdocsOp("sync");
     if (matchesMd) state.mdSyncing = true;
     renderViewerSyncErrorBanner();
     renderNotificationBell();
     renderMdSyncUi();
 
     try {
-      const res = await fetch(`/api/courses/${encodeURIComponent(courseCode)}/markdown/sync`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ file: mdFile, prefer: "" }),
-      });
-      const payload = await res.json();
+      const { data: payload } = await fetchGdocsJsonWithTimeout(
+        `/api/courses/${encodeURIComponent(courseCode)}/markdown/sync`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ file: mdFile, prefer: "" }),
+        },
+        GDOCS_SYNC_CLIENT_TIMEOUT_MS,
+        controller
+      );
+      if (seq !== state.gdocsCheckSeq) return null;
       const sync = payload.sync || { ok: false, status: "error", raw_error: payload.error || "Sync failed." };
       const docUrl = sync.doc_url || errInfo.docUrl || "";
       const tabLabel = sync.tab_label || errInfo.tabLabel || "";
@@ -1220,6 +1237,7 @@
         });
       } else {
         const reason = (sync.raw_error || sync.summary || payload.error || "").trim();
+        const isTimedOut = Boolean(sync.timed_out || sync.status === "timeout");
         state.viewerSyncError = {
           courseCode,
           mdFile,
@@ -1247,7 +1265,11 @@
             linked: true,
             has_remote_changes: false,
             push_failed: true,
+            timed_out: isTimedOut,
             error: reason || "Google Docs sync failed.",
+            error_display: isTimedOut
+              ? `${(reason || "Google Doc sync timed out").replace(/\.$/, "")}. Select Sync to try again.`
+              : "",
             tab_label: tabLabel,
             doc_url: docUrl,
             checked_at: new Date().toISOString(),
@@ -1258,7 +1280,11 @@
       }
       return payload;
     } catch (err) {
-      const reason = (err && err.message) ? err.message : "Network error";
+      if (seq !== state.gdocsCheckSeq) return null;
+      const isTimeout = Boolean(err && err.isGdocsTimeout);
+      const reason = isTimeout
+        ? `Google Doc sync timed out after ${err.timeoutSec}s. Select Sync to try again.`
+        : ((err && err.message) ? err.message : "Network error");
       state.viewerSyncError = {
         ...errInfo,
         message: `Saved locally, but Google Docs sync failed: ${reason}`,
@@ -1273,20 +1299,26 @@
           linked: true,
           has_remote_changes: false,
           push_failed: true,
+          timed_out: isTimeout,
           error: reason,
+          error_display: isTimeout ? reason : "",
           tab_label: errInfo.tabLabel || "",
           doc_url: errInfo.docUrl || "",
           checked_at: new Date().toISOString(),
         },
       };
-      showToast(`Google Docs sync failed (${reason})`, { duration: 5000, dismissible: true });
+      showToast(
+        isTimeout ? `Google Doc sync timed out after ${err.timeoutSec}s` : `Google Docs sync failed (${reason})`,
+        { duration: 5000, dismissible: true }
+      );
       return null;
     } finally {
-      state.gdocsSyncing = false;
-      if (matchesMd) state.mdSyncing = false;
-      renderViewerSyncErrorBanner();
-      renderNotificationBell();
-      renderMdSyncUi();
+      if (finishGdocsOp(seq, controller)) {
+        if (matchesMd) state.mdSyncing = false;
+        renderViewerSyncErrorBanner();
+        renderNotificationBell();
+        renderMdSyncUi();
+      }
     }
   }
 
@@ -2353,6 +2385,169 @@
     els.notifBellBtn.setAttribute("aria-expanded", String(state.notifOpen));
   }
 
+  function clearGdocsOpTimers() {
+    if (state.gdocsOpElapsedTimer) {
+      clearInterval(state.gdocsOpElapsedTimer);
+      state.gdocsOpElapsedTimer = null;
+    }
+    if (state.gdocsOpTimeoutTimer) {
+      clearTimeout(state.gdocsOpTimeoutTimer);
+      state.gdocsOpTimeoutTimer = null;
+    }
+  }
+
+  function startGdocsOp(kind) {
+    if (state.gdocsOpController) {
+      state.gdocsOpAbortReason = "nav";
+      clearGdocsOpTimers();
+      const prevCtrl = state.gdocsOpController;
+      state.gdocsOpController = null;
+      try {
+        prevCtrl.abort();
+      } catch (_) {}
+    } else {
+      clearGdocsOpTimers();
+    }
+
+    const seq = ++state.gdocsCheckSeq;
+    const controller = new AbortController();
+    state.gdocsOpKind = kind;
+    state.gdocsOpController = controller;
+    state.gdocsOpAbortReason = "";
+    state.gdocsOpTimeoutSec = 0;
+    state.gdocsOpStartedAt = Date.now();
+    state.gdocsChecking = kind === "check";
+    state.gdocsSyncing = kind === "sync";
+    state.gdocsOpElapsedTimer = window.setInterval(() => {
+      if (state.gdocsChecking || state.gdocsSyncing) {
+        renderNotificationBell();
+      } else {
+        clearGdocsOpTimers();
+      }
+    }, 1000);
+    return { seq, controller };
+  }
+
+  function finishGdocsOp(seq, controller) {
+    if (seq !== state.gdocsCheckSeq) return false;
+    clearGdocsOpTimers();
+    if (state.gdocsOpController === controller) {
+      state.gdocsOpController = null;
+    }
+    state.gdocsOpKind = "";
+    state.gdocsOpAbortReason = "";
+    state.gdocsOpTimeoutSec = 0;
+    state.gdocsOpStartedAt = 0;
+    state.gdocsChecking = false;
+    state.gdocsSyncing = false;
+    return true;
+  }
+
+  function cancelActiveGdocsOp({ userInitiated = false } = {}) {
+    const wasKind = state.gdocsOpKind || (state.gdocsSyncing ? "sync" : (state.gdocsChecking ? "check" : ""));
+    const hadActive = Boolean(wasKind || state.gdocsOpController || state.gdocsOpElapsedTimer || state.gdocsOpTimeoutTimer);
+    if (!hadActive) {
+      return false;
+    }
+
+    state.gdocsCheckSeq += 1;
+    state.gdocsOpAbortReason = userInitiated ? "user" : "nav";
+    clearGdocsOpTimers();
+    const ctrl = state.gdocsOpController;
+    state.gdocsOpController = null;
+    if (ctrl) {
+      try {
+        ctrl.abort();
+      } catch (_) {}
+    }
+    state.gdocsOpKind = "";
+    state.gdocsOpTimeoutSec = 0;
+    state.gdocsOpStartedAt = 0;
+    state.gdocsChecking = false;
+    state.gdocsSyncing = false;
+    state.mdSyncing = false;
+
+    if (userInitiated) {
+      const target = getLinkedGdocsTarget();
+      if (target) {
+        const prevChk =
+          state.gdocsCheck &&
+          state.gdocsCheck.courseCode === target.course.code &&
+          state.gdocsCheck.mdFile === target.mdFile
+            ? state.gdocsCheck.result
+            : null;
+        const isSync = wasKind === "sync";
+        const msg = isSync
+          ? "Sync canceled. Select Sync to try again."
+          : "Check canceled. Select Check to try again.";
+        state.gdocsCheck = {
+          courseCode: target.course.code,
+          mdFile: target.mdFile,
+          htmlFile: target.htmlFile,
+          result: {
+            ok: false,
+            linked: true,
+            has_remote_changes: false,
+            canceled: true,
+            canceled_kind: isSync ? "sync" : "check",
+            error: msg,
+            error_display: msg,
+            tab_label: (prevChk && prevChk.tab_label) || (target.page && target.page.label) || "",
+            doc_url: (prevChk && prevChk.doc_url) || "",
+            checked_at: new Date().toISOString(),
+          },
+        };
+      }
+      renderViewerSyncErrorBanner();
+      renderMdSyncUi();
+      renderNotificationBell();
+      showToast(wasKind === "sync" ? "Google Doc sync canceled" : "Google Doc check canceled");
+    }
+    return true;
+  }
+
+  async function fetchGdocsJsonWithTimeout(url, options, timeoutMs, controller) {
+    if (state.gdocsOpTimeoutTimer) {
+      clearTimeout(state.gdocsOpTimeoutTimer);
+      state.gdocsOpTimeoutTimer = null;
+    }
+    const timeoutSec = Math.round(timeoutMs / 1000);
+    state.gdocsOpTimeoutSec = timeoutSec;
+    let timedOut = false;
+    const timerId = window.setTimeout(() => {
+      timedOut = true;
+      if (state.gdocsOpController === controller) {
+        state.gdocsOpAbortReason = "timeout";
+      }
+      try {
+        controller.abort();
+      } catch (_) {}
+    }, timeoutMs);
+    state.gdocsOpTimeoutTimer = timerId;
+
+    try {
+      const res = await fetch(url, { ...options, signal: controller.signal });
+      const data = await res.json();
+      return { res, data };
+    } catch (err) {
+      if (
+        timedOut ||
+        (err && err.name === "AbortError" && state.gdocsOpController === controller && state.gdocsOpAbortReason === "timeout")
+      ) {
+        const timeoutErr = new Error(`Timed out after ${timeoutSec}s`);
+        timeoutErr.isGdocsTimeout = true;
+        timeoutErr.timeoutSec = timeoutSec;
+        throw timeoutErr;
+      }
+      throw err;
+    } finally {
+      clearTimeout(timerId);
+      if (state.gdocsOpTimeoutTimer === timerId) {
+        state.gdocsOpTimeoutTimer = null;
+      }
+    }
+  }
+
   function renderNotificationBell() {
     const target = getLinkedGdocsTarget();
     const chk =
@@ -2364,6 +2559,9 @@
         : null;
     const hasRemote = Boolean(chk && chk.ok && chk.has_remote_changes);
     const pushFailed = Boolean(chk && !chk.ok && chk.push_failed);
+    const timedOut = Boolean(chk && !chk.ok && chk.timed_out);
+    const canceled = Boolean(chk && !chk.ok && chk.canceled);
+    const isError = pushFailed || timedOut;
     const missingBaseline = Boolean(chk && chk.ok && (chk.missing_baseline || chk.mode === "overwrite"));
     const direct = Boolean(chk && chk.has_direct_edits);
     const suggCount = Number((chk && chk.pending_suggestions_count) || 0);
@@ -2376,29 +2574,32 @@
     const bpPending = bpProposals.filter((p) => p.status === "pending");
     const bpPendingHere = bpPending.filter((p) => p.page_filename === state.currentFilename);
 
-    const totalAlerts = (hasRemote || pushFailed ? 1 : 0) + bpPending.length;
+    const totalAlerts = (hasRemote || isError ? 1 : 0) + bpPending.length;
     const gdocsBusy = Boolean(state.gdocsChecking || state.gdocsSyncing);
+    const canCancelGdocs = Boolean(gdocsBusy && state.gdocsOpController);
     els.notifBellBtn.classList.toggle("is-checking", Boolean(gdocsBusy || state.blueprint.scanning));
     els.notifBellBadge.classList.toggle("hidden", totalAlerts === 0);
-    els.notifBellBadge.classList.toggle("is-amber", hasRemote && !pushFailed);
+    els.notifBellBadge.classList.toggle("is-amber", hasRemote && !isError);
     els.notifBellBadge.textContent = totalAlerts > 99 ? "99+" : String(totalAlerts);
     els.notifBellBtn.title = totalAlerts > 0
       ? `Notifications (${totalAlerts} pending)`
       : "Notifications: Google Doc sync & Blueprint gap review";
 
     // Card 1: Google Doc sync
-    els.notifGdocsCard.classList.toggle("is-alert", hasRemote && !pushFailed);
-    els.notifGdocsCard.classList.toggle("is-error", pushFailed);
+    els.notifGdocsCard.classList.toggle("is-alert", hasRemote && !isError);
+    els.notifGdocsCard.classList.toggle("is-error", isError);
     els.notifGdocsDot.className = "notif-status-dot " + (
       !target
         ? "notif-status-dot--muted"
-        : pushFailed
+        : isError
           ? "notif-status-dot--error"
-          : (hasRemote || missingBaseline)
-            ? "notif-status-dot--amber"
-            : chk && chk.ok
-              ? "notif-status-dot--ok"
-              : "notif-status-dot--muted"
+          : canceled
+            ? "notif-status-dot--muted"
+            : (hasRemote || missingBaseline)
+              ? "notif-status-dot--amber"
+              : chk && chk.ok
+                ? "notif-status-dot--ok"
+                : "notif-status-dot--muted"
     );
 
     if (!target) {
@@ -2407,6 +2608,7 @@
       els.notifGdocsOpenLink.classList.add("hidden");
       els.notifGdocsCheckBtn.classList.add("hidden");
       els.notifGdocsSyncBtn.classList.add("hidden");
+      if (els.notifGdocsCancelBtn) els.notifGdocsCancelBtn.classList.add("hidden");
     } else {
       els.notifGdocsCheckBtn.classList.remove("hidden");
       els.notifGdocsSyncBtn.classList.remove("hidden");
@@ -2420,6 +2622,9 @@
           : hasRemote
             ? "Review & sync"
             : "Sync";
+      if (els.notifGdocsCancelBtn) {
+        els.notifGdocsCancelBtn.classList.toggle("hidden", !canCancelGdocs);
+      }
       if (chk && chk.doc_url) {
         els.notifGdocsOpenLink.href = chk.doc_url;
         els.notifGdocsOpenLink.classList.remove("hidden");
@@ -2435,12 +2640,26 @@
       })();
       const checkedSuffix = checkedTimeStr ? ` · Checked ${checkedTimeStr}` : "";
       const pushedSuffix = checkedTimeStr ? ` · ${checkedTimeStr}` : "";
-      const tabTitle = (chk && chk.tab_label) ? `“${chk.tab_label}”` : "the Google Doc";
+      const rawTabTitle = (chk && chk.tab_label) || (target.page && target.page.label) || "";
+      const tabTitle = rawTabTitle ? `“${rawTabTitle}”` : "the Google Doc";
+      const elapsedSec = state.gdocsOpStartedAt
+        ? Math.max(0, Math.floor((Date.now() - state.gdocsOpStartedAt) / 1000))
+        : 0;
+      const elapsedSuffix = elapsedSec > 0 ? ` (${elapsedSec}s)` : "";
 
       if (state.gdocsSyncing) {
-        els.notifGdocsText.textContent = `Syncing ${tabTitle} with your local files…`;
+        els.notifGdocsText.textContent = `Syncing ${tabTitle} with your local files…${elapsedSuffix}`;
       } else if (state.gdocsChecking) {
-        els.notifGdocsText.textContent = `Checking ${tabTitle} for the latest edits…`;
+        els.notifGdocsText.textContent = `Checking ${tabTitle} for the latest edits…${elapsedSuffix}`;
+      } else if (canceled) {
+        els.notifGdocsText.textContent =
+          chk.error_display ||
+          (chk.canceled_kind === "sync"
+            ? "Sync canceled. Select Sync to try again."
+            : "Check canceled. Select Check to try again.");
+      } else if (timedOut) {
+        els.notifGdocsText.textContent =
+          chk.error_display || chk.error || "Google Doc request timed out. Select Sync to try again.";
       } else if (pushFailed) {
         els.notifGdocsText.textContent = `Last Google Docs push failed: ${chk.error || "Unknown error"}${pushedSuffix}`;
       } else if (hasRemote) {
@@ -2462,13 +2681,13 @@
       } else if (chk && chk.ok) {
         els.notifGdocsText.textContent = `Up to date with ${tabTitle}${checkedSuffix}.`;
       } else if (chk && chk.error) {
-        els.notifGdocsText.textContent = `Could not check Google Doc: ${chk.error}`;
+        els.notifGdocsText.textContent = chk.error_display || `Could not check Google Doc: ${chk.error}`;
       } else {
         els.notifGdocsText.textContent = "Linked to Google Doc. Select Check to inspect for remote edits.";
       }
 
       if (els.notifGdocsBaselineNote) {
-        if (missingBaseline && !pushFailed && !gdocsBusy) {
+        if (missingBaseline && !isError && !canceled && !gdocsBusy) {
           els.notifGdocsBaselineNote.textContent =
             "No 3-way sync baseline found for this path — next push will overwrite the Google Doc tab.";
           els.notifGdocsBaselineNote.classList.remove("hidden");
@@ -2559,8 +2778,8 @@
   async function checkGdocsForCurrentPage({ manual = false, force = false } = {}) {
     const target = getLinkedGdocsTarget();
     if (!target) {
+      cancelActiveGdocsOp({ userInitiated: false });
       state.gdocsCheck = null;
-      state.gdocsChecking = false;
       renderNotificationBell();
       if (manual) {
         showToast("This page is not linked to a Google Doc tab");
@@ -2585,31 +2804,46 @@
       return null;
     }
 
-    const seq = ++state.gdocsCheckSeq;
-    state.gdocsChecking = true;
+    const prevChk = sameTarget ? state.gdocsCheck.result : null;
+    const prevTabLabel = (prevChk && prevChk.tab_label) || (target.page && target.page.label) || "";
+    const prevDocUrl = (prevChk && prevChk.doc_url) || "";
+
+    const { seq, controller } = startGdocsOp("check");
     state.lastGdocsCheckAt = now;
     renderNotificationBell();
 
     try {
       const url = `/api/courses/${encodeURIComponent(target.course.code)}/gdocs/check?file=${encodeURIComponent(target.mdFile)}&t=${Date.now()}`;
-      const res = await fetch(url, { cache: "no-store" });
-      const data = await res.json();
+      const { data } = await fetchGdocsJsonWithTimeout(
+        url,
+        { cache: "no-store" },
+        GDOCS_CHECK_CLIENT_TIMEOUT_MS,
+        controller
+      );
       if (seq !== state.gdocsCheckSeq) return null;
       if (state.currentCourseCode !== target.course.code || state.currentFilename !== target.htmlFile) {
         return null;
+      }
+
+      const normalizedData = { ...data };
+      if (!normalizedData.tab_label && prevTabLabel) normalizedData.tab_label = prevTabLabel;
+      if (!normalizedData.doc_url && prevDocUrl) normalizedData.doc_url = prevDocUrl;
+      if (!normalizedData.ok && normalizedData.timed_out) {
+        const baseErr = (normalizedData.error || "Google Doc check timed out").replace(/\.$/, "");
+        normalizedData.error_display = `${baseErr}. Select Check to try again.`;
       }
 
       state.gdocsCheck = {
         courseCode: target.course.code,
         mdFile: target.mdFile,
         htmlFile: target.htmlFile,
-        result: data,
+        result: normalizedData,
       };
-      if (manual) {
-        if (!data.ok) {
-          showToast(data.error || "Could not check Google Doc");
-        } else if (data.has_remote_changes) {
-          const cnt = Number(data.remote_changes_count || 0) + Number(data.conflicts_count || 0);
+      if (manual || normalizedData.timed_out) {
+        if (!normalizedData.ok) {
+          showToast(normalizedData.error || "Could not check Google Doc", { duration: 5000, dismissible: true });
+        } else if (normalizedData.has_remote_changes) {
+          const cnt = Number(normalizedData.remote_changes_count || 0) + Number(normalizedData.conflicts_count || 0);
           showToast(
             cnt > 0
               ? `Found ${cnt} edited section${cnt === 1 ? "" : "s"} in the Google Doc`
@@ -2619,9 +2853,13 @@
           showToast("Up to date with Google Doc");
         }
       }
-      return data;
+      return normalizedData;
     } catch (err) {
       if (seq === state.gdocsCheckSeq) {
+        const isTimeout = Boolean(err && err.isGdocsTimeout);
+        const errMsg = isTimeout
+          ? `Google Doc check timed out after ${err.timeoutSec}s. Select Check to try again.`
+          : (err.message || "Network error");
         state.gdocsCheck = {
           courseCode: target.course.code,
           mdFile: target.mdFile,
@@ -2630,17 +2868,23 @@
             ok: false,
             linked: true,
             has_remote_changes: false,
-            error: err.message || "Network error",
+            timed_out: isTimeout,
+            error: errMsg,
+            error_display: isTimeout ? errMsg : "",
+            tab_label: prevTabLabel,
+            doc_url: prevDocUrl,
+            checked_at: new Date().toISOString(),
           },
         };
-        if (manual) {
+        if (isTimeout) {
+          showToast(`Google Doc check timed out after ${err.timeoutSec}s`, { duration: 5000, dismissible: true });
+        } else if (manual) {
           showToast(`Could not check Google Doc (${err.message})`);
         }
       }
       return null;
     } finally {
-      if (seq === state.gdocsCheckSeq) {
-        state.gdocsChecking = false;
+      if (finishGdocsOp(seq, controller)) {
         renderNotificationBell();
       }
     }
@@ -2971,23 +3215,43 @@
       return;
     }
 
-    const seq = ++state.gdocsCheckSeq;
-    state.gdocsSyncing = true;
+    const prevChk =
+      state.gdocsCheck &&
+      state.gdocsCheck.courseCode === target.course.code &&
+      state.gdocsCheck.mdFile === target.mdFile
+        ? state.gdocsCheck.result
+        : null;
+    const prevTabLabel = (prevChk && prevChk.tab_label) || (target.page && target.page.label) || "";
+    const prevDocUrl = (prevChk && prevChk.doc_url) || "";
+
+    const { seq, controller } = startGdocsOp("sync");
     state.lastGdocsCheckAt = Date.now();
     renderNotificationBell();
 
     try {
-      const res = await fetch(`/api/courses/${encodeURIComponent(target.course.code)}/gdocs/propose`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          markdown_file: target.mdFile,
-          html_file: target.htmlFile,
-        }),
-      });
-      const data = await res.json();
+      const { res, data } = await fetchGdocsJsonWithTimeout(
+        `/api/courses/${encodeURIComponent(target.course.code)}/gdocs/propose`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            markdown_file: target.mdFile,
+            html_file: target.htmlFile,
+          }),
+        },
+        GDOCS_PROPOSE_CLIENT_TIMEOUT_MS,
+        controller
+      );
       if (seq !== state.gdocsCheckSeq) return;
-      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      if (!res.ok || !data.ok) {
+        if (res.status === 504 || data.timed_out) {
+          const timeoutErr = new Error(data.error || "Google Doc sync timed out");
+          timeoutErr.isGdocsTimeout = true;
+          timeoutErr.serverMessage = data.error || "Google Doc sync timed out";
+          throw timeoutErr;
+        }
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
 
       if (data.check) {
         state.gdocsCheck = {
@@ -3050,15 +3314,19 @@
       }
 
       // No remote edits to review: run a direct sync now (pushes local Markdown changes or confirms up to date)
-      const syncRes = await fetch(`/api/courses/${encodeURIComponent(target.course.code)}/markdown/sync`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          file: target.mdFile,
-          prefer: "",
-        }),
-      });
-      const payload = await syncRes.json();
+      const { res: syncRes, data: payload } = await fetchGdocsJsonWithTimeout(
+        `/api/courses/${encodeURIComponent(target.course.code)}/markdown/sync`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            file: target.mdFile,
+            prefer: "",
+          }),
+        },
+        GDOCS_SYNC_CLIENT_TIMEOUT_MS,
+        controller
+      );
       if (seq !== state.gdocsCheckSeq) return;
       if (!syncRes.ok) throw new Error(payload.error || `Google Doc sync HTTP ${syncRes.status}`);
 
@@ -3087,8 +3355,8 @@
             ok: true,
             linked: true,
             has_remote_changes: false,
-            tab_label: prevCheck.tab_label || fileGdocs.tab_label || "",
-            doc_url: prevCheck.doc_url || fileGdocs.doc_url || "",
+            tab_label: prevCheck.tab_label || fileGdocs.tab_label || prevTabLabel,
+            doc_url: prevCheck.doc_url || fileGdocs.doc_url || prevDocUrl,
             checked_at: new Date().toISOString(),
           },
         };
@@ -3112,6 +3380,7 @@
         });
       } else {
         const errMsg = sync.raw_error || sync.summary || "Google Docs sync failed";
+        const isTimedOut = Boolean(sync.timed_out || sync.status === "timeout");
         state.mdSyncState = { kind: "error", text: "Sync error", bannerText: errMsg, sync };
         state.gdocsCheck = {
           courseCode: target.course.code,
@@ -3121,14 +3390,30 @@
             ok: false,
             linked: true,
             has_remote_changes: false,
+            timed_out: isTimedOut,
             error: errMsg,
+            error_display: isTimedOut
+              ? `${errMsg.replace(/\.$/, "")}. Select Sync to try again.`
+              : "",
+            tab_label: sync.tab_label || prevTabLabel,
+            doc_url: sync.doc_url || prevDocUrl,
+            checked_at: new Date().toISOString(),
           },
         };
         renderMdSyncUi();
-        showToast(`Could not sync Google Doc (${errMsg})`);
+        showToast(
+          isTimedOut ? (sync.summary || "Google Doc sync timed out") : `Could not sync Google Doc (${errMsg})`,
+          { duration: 5000, dismissible: true }
+        );
       }
     } catch (err) {
       if (seq === state.gdocsCheckSeq) {
+        const isTimeout = Boolean(err && err.isGdocsTimeout);
+        const errMsg = isTimeout
+          ? (err.serverMessage
+              ? `${err.serverMessage.replace(/\.$/, "")}. Select Sync to try again.`
+              : `Google Doc sync timed out after ${err.timeoutSec}s. Select Sync to try again.`)
+          : (err.message || "Could not sync Google Doc");
         state.gdocsCheck = {
           courseCode: target.course.code,
           mdFile: target.mdFile,
@@ -3137,14 +3422,23 @@
             ok: false,
             linked: true,
             has_remote_changes: false,
-            error: err.message || "Could not sync Google Doc",
+            timed_out: isTimeout,
+            error: errMsg,
+            error_display: isTimeout ? errMsg : "",
+            tab_label: prevTabLabel,
+            doc_url: prevDocUrl,
+            checked_at: new Date().toISOString(),
           },
         };
-        showToast(`Could not sync Google Doc (${err.message})`);
+        showToast(
+          isTimeout
+            ? (err.timeoutSec ? `Google Doc sync timed out after ${err.timeoutSec}s` : (err.serverMessage || "Google Doc sync timed out"))
+            : `Could not sync Google Doc (${err.message})`,
+          { duration: 5000, dismissible: true }
+        );
       }
     } finally {
-      if (seq === state.gdocsCheckSeq) {
-        state.gdocsSyncing = false;
+      if (finishGdocsOp(seq, controller)) {
         renderNotificationBell();
       }
     }
@@ -10469,6 +10763,7 @@
       if (!confirmDiscardUnsaved({ checkHtml: true, checkInline: true, checkSwap: true, actionLabel: forceReload ? "reload" : "switch pages" })) {
         return false;
       }
+      cancelActiveGdocsOp({ userInitiated: false });
       state.inlineEdits.clear();
       updateQuickEditUi();
       if (state.swapSession) {
@@ -10563,6 +10858,7 @@
     state.htmlData = null;
     state.htmlDraft = "";
     state.gdocsCheck = null;
+    cancelActiveGdocsOp({ userInitiated: false });
     state.gdocsChecking = false;
     state.gdocsSyncing = false;
     state.viewerSyncError = null;
@@ -10988,6 +11284,7 @@
     state.htmlData = null;
     state.htmlDraft = "";
     state.gdocsCheck = null;
+    cancelActiveGdocsOp({ userInitiated: false });
     state.gdocsChecking = false;
     state.gdocsSyncing = false;
     state.viewerSyncError = null;
@@ -11959,6 +12256,12 @@
       syncGdocsFromNotifications();
     }
   });
+  if (els.notifGdocsCancelBtn) {
+    els.notifGdocsCancelBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      cancelActiveGdocsOp({ userInitiated: true });
+    });
+  }
   if (els.notifDriveConfigBtn) {
     els.notifDriveConfigBtn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -12107,6 +12410,7 @@
     state.htmlData = null;
     state.htmlDraft = "";
     state.gdocsCheck = null;
+    cancelActiveGdocsOp({ userInitiated: false });
     state.gdocsChecking = false;
     state.gdocsSyncing = false;
     state.viewerSyncError = null;

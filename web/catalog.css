@@ -558,6 +558,72 @@ html.dark-mode .icon-moon {
 }
 
 /* ----------------------------------------------------------------
+   Shared Component & Sync Limitations Reference Block
+   ---------------------------------------------------------------- */
+.cat-limits-section {
+  background: var(--cat-surface);
+  border: 1px solid var(--cat-border);
+  border-radius: var(--radius-lg);
+  padding: 20px 26px 22px;
+  margin-bottom: 28px;
+}
+
+.cat-limits-title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--cat-ink);
+}
+
+.cat-limits-lead {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--cat-ink-secondary);
+}
+
+.cat-limits-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 32px;
+  padding-top: 14px;
+  border-top: 1px solid var(--cat-border-soft);
+}
+
+.cat-limits-subhead {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cat-ink);
+}
+
+.cat-limits-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--cat-ink-secondary);
+}
+
+.cat-limits-list strong {
+  color: var(--cat-ink);
+}
+
+.cat-limits-list code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--cat-surface-subtle);
+  color: var(--cat-ink);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+/* ----------------------------------------------------------------
    Category Section & Spec Card + Framed Live Example
    ---------------------------------------------------------------- */
 .cat-section {
@@ -685,6 +751,12 @@ html.dark-mode .icon-moon {
   font-size: 14px;
   line-height: 1.5;
   color: var(--cat-ink-secondary);
+}
+
+.comp-meta-item--full {
+  grid-column: 1 / -1;
+  padding-top: 10px;
+  border-top: 1px solid var(--cat-border-soft);
 }
 
 .comp-meta-label {
@@ -2551,6 +2623,7 @@ html.dark-mode .cat-snackbar {
 }
 
 @media (max-width: 720px) {
+  .cat-limits-grid,
   .comp-meta-grid,
   .demo-grid-2,
   .demo-grid-3,

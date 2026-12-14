@@ -63,7 +63,9 @@ GDOCS_BIN = os.environ.get(
     "/google/bin/releases/gemini-agents-gdocs/gdocs",
 )
 MAX_SAVE_BYTES = 15 * 1024 * 1024
-GDOCS_SYNC_TIMEOUT_SECONDS = 260
+GDOCS_CHECK_TIMEOUT_SECONDS = 45
+GDOCS_PROPOSE_TIMEOUT_SECONDS = 45
+GDOCS_SYNC_TIMEOUT_SECONDS = 90
 
 IGNORED_DIRS = {"docs", "paths", "reference-assets", "__pycache__"}
 PATH_CODE_PREFIX = "path--"
@@ -637,6 +639,8 @@ def _log_gdocs_sync(
     md_path: Path,
     gdocs_info: dict[str, Any],
     result: dict[str, Any],
+    *,
+    elapsed_seconds: float | None = None,
 ) -> None:
     """Emit a structured diagnostic line to stderr (server.log) for Google Docs sync ops."""
     ts = dt.datetime.now(tz=dt.timezone.utc).strftime("%d/%b/%Y %H:%M:%S")
@@ -658,6 +662,8 @@ def _log_gdocs_sync(
         f"ok={bool(result.get('ok'))}",
         f"status={status}",
     ]
+    if elapsed_seconds is not None:
+        parts.append(f"elapsed={elapsed_seconds:.2f}s")
     if mode:
         parts.append(f"mode={mode}")
     if written is not None:
@@ -670,6 +676,16 @@ def _log_gdocs_sync(
         parts.append(f"error={err!r}")
     sys.stderr.write(" ".join(parts) + "\n")
     sys.stderr.flush()
+
+
+def _remaining_timeout(deadline: float | None, default_timeout: float) -> float:
+    """Return remaining seconds until deadline, capped at default_timeout (0.0 if expired)."""
+    if deadline is None:
+        return max(0.0, float(default_timeout))
+    rem = deadline - time.monotonic()
+    if rem <= 0.05:
+        return 0.0
+    return min(float(default_timeout), rem)
 
 
 def run_gdocs_sync(
@@ -729,9 +745,10 @@ def run_gdocs_sync(
     except subprocess.TimeoutExpired:
         return {
             "ok": False,
-            "status": "error",
-            "summary": f"Google Docs sync timed out after {GDOCS_SYNC_TIMEOUT_SECONDS} seconds.",
-            "raw_error": "Timed out waiting for Google Docs (API rate limit or network delay).",
+            "status": "timeout",
+            "timed_out": True,
+            "summary": f"Google Docs sync timed out after {GDOCS_SYNC_TIMEOUT_SECONDS}s.",
+            "raw_error": f"Timed out after {GDOCS_SYNC_TIMEOUT_SECONDS}s waiting for Google Docs (API rate limit or network delay).",
             **doc_meta,
         }
     except OSError as exc:
@@ -903,7 +920,12 @@ def _extract_editor_from_payload(payload: Any) -> tuple[str, str]:
     return "", ""
 
 
-def get_gdocs_last_editor(doc_id: str, *, revision_id: str = "") -> tuple[str, str]:
+def get_gdocs_last_editor(
+    doc_id: str,
+    *,
+    revision_id: str = "",
+    deadline: float | None = None,
+) -> tuple[str, str]:
     if not doc_id or not Path(GDOCS_BIN).is_file():
         return "", ""
     now = time.monotonic()
@@ -916,12 +938,15 @@ def get_gdocs_last_editor(doc_id: str, *, revision_id: str = "") -> tuple[str, s
     name = ""
     mod_time = ""
     for subcmd in (["readonly", "info", doc_id, "--json"], ["readonly", "list-revisions", doc_id, "--json"]):
+        sub_timeout = _remaining_timeout(deadline, 12.0)
+        if sub_timeout <= 0.2:
+            break
         try:
             proc = subprocess.run(
                 [GDOCS_BIN, *subcmd],
                 capture_output=True,
                 text=True,
-                timeout=25,
+                timeout=sub_timeout,
                 check=False,
             )
         except (subprocess.TimeoutExpired, OSError):
@@ -947,9 +972,10 @@ def get_gdocs_last_editor(doc_id: str, *, revision_id: str = "") -> tuple[str, s
         if name:
             break
 
-    _GDOCS_EDITOR_CACHE[cache_key] = (now, name, mod_time)
-    if revision_id:
-        _GDOCS_EDITOR_CACHE[doc_id] = (now, name, mod_time)
+    if name or mod_time:
+        _GDOCS_EDITOR_CACHE[cache_key] = (now, name, mod_time)
+        if revision_id:
+            _GDOCS_EDITOR_CACHE[doc_id] = (now, name, mod_time)
     return name, mod_time
 
 
@@ -958,6 +984,8 @@ def run_gdocs_check(
     gdocs_info: dict[str, Any],
     *,
     include_editor: bool = True,
+    deadline: float | None = None,
+    timeout_seconds: float | None = None,
 ) -> dict[str, Any]:
     """Read-only check (--dry-run --json) for edits or suggestions made in Google Docs."""
     if not gdocs_info.get("linked"):
@@ -978,6 +1006,19 @@ def run_gdocs_check(
             "linked": True,
             "has_remote_changes": False,
             "error": "Google Docs sync tool is not available on this machine.",
+        }
+
+    budget_s = float(timeout_seconds if timeout_seconds is not None else GDOCS_CHECK_TIMEOUT_SECONDS)
+    effective_deadline = deadline if deadline is not None else (time.monotonic() + max(1.0, budget_s))
+    sub_timeout = _remaining_timeout(effective_deadline, budget_s)
+    if sub_timeout <= 0.0:
+        return {
+            "ok": False,
+            "linked": True,
+            "has_remote_changes": False,
+            "timed_out": True,
+            "status": "timeout",
+            "error": f"Timed out checking Google Docs after {int(round(budget_s))}s.",
         }
 
     cmd = [
@@ -1001,7 +1042,7 @@ def run_gdocs_check(
             cmd,
             capture_output=True,
             text=True,
-            timeout=GDOCS_SYNC_TIMEOUT_SECONDS,
+            timeout=sub_timeout,
             check=False,
         )
     except subprocess.TimeoutExpired:
@@ -1009,7 +1050,9 @@ def run_gdocs_check(
             "ok": False,
             "linked": True,
             "has_remote_changes": False,
-            "error": "Timed out checking Google Docs for updates.",
+            "timed_out": True,
+            "status": "timeout",
+            "error": f"Timed out checking Google Docs after {int(round(budget_s))}s.",
         }
     except OSError as exc:
         return {
@@ -1058,6 +1101,7 @@ def run_gdocs_check(
         last_modified_by, last_modified_time = get_gdocs_last_editor(
             gdocs_info["doc_id"],
             revision_id=revision_id,
+            deadline=effective_deadline,
         )
 
     return {
@@ -1245,8 +1289,20 @@ def _build_side_by_side_rows(local_text: str, remote_text: str) -> tuple[list[di
     }
 
 
-def _pull_gdocs_to_temp_text(gdocs_info: dict[str, Any]) -> str | None:
+def _pull_gdocs_to_temp_text(
+    gdocs_info: dict[str, Any],
+    *,
+    deadline: float | None = None,
+    timeout_seconds: float | None = None,
+    raise_on_timeout: bool = False,
+) -> str | None:
     if not gdocs_info.get("linked") or not Path(GDOCS_BIN).is_file():
+        return None
+    budget_s = float(timeout_seconds if timeout_seconds is not None else GDOCS_PROPOSE_TIMEOUT_SECONDS)
+    sub_timeout = _remaining_timeout(deadline, budget_s)
+    if sub_timeout <= 0.0:
+        if raise_on_timeout:
+            raise TimeoutError(f"Timed out pulling Google Docs tab after {int(round(budget_s))}s.")
         return None
     with tempfile.TemporaryDirectory() as tmp:
         tmp_md = Path(tmp) / "remote.md"
@@ -1264,10 +1320,14 @@ def _pull_gdocs_to_temp_text(gdocs_info: dict[str, Any]) -> str | None:
                 cmd,
                 capture_output=True,
                 text=True,
-                timeout=GDOCS_SYNC_TIMEOUT_SECONDS,
+                timeout=sub_timeout,
                 check=False,
             )
-        except (subprocess.TimeoutExpired, OSError):
+        except subprocess.TimeoutExpired:
+            if raise_on_timeout:
+                raise TimeoutError(f"Timed out pulling Google Docs tab after {int(round(budget_s))}s.")
+            return None
+        except OSError:
             return None
         if proc.returncode != 0 or not tmp_md.is_file():
             return None
@@ -1282,11 +1342,29 @@ def propose_gdocs_pull_diff(
     md_text: str,
     html_text: str | None,
     gdocs_info: dict[str, Any],
+    *,
+    timeout_seconds: float = GDOCS_PROPOSE_TIMEOUT_SECONDS,
 ) -> dict[str, Any]:
     """Compute a read-only preview diff of remote Google Doc edits for Markdown and HTML."""
-    check = run_gdocs_check(md_path, gdocs_info, include_editor=True)
+    budget_s = max(1.0, float(timeout_seconds))
+    deadline = time.monotonic() + budget_s
+    check = run_gdocs_check(
+        md_path,
+        gdocs_info,
+        include_editor=True,
+        deadline=deadline,
+        timeout_seconds=budget_s,
+    )
     if not check.get("ok"):
-        return {"ok": False, "error": check.get("error") or "Could not check Google Docs.", "check": check}
+        out: dict[str, Any] = {
+            "ok": False,
+            "error": check.get("error") or "Could not check Google Docs.",
+            "check": check,
+        }
+        if check.get("timed_out"):
+            out["timed_out"] = True
+            out["status"] = "timeout"
+        return out
     if not check.get("has_remote_changes"):
         return {"ok": True, "has_changes": False, "check": check}
 
@@ -1328,7 +1406,21 @@ def propose_gdocs_pull_diff(
     # Fallback: if any block edit (e.g., glued multi-paragraph dry-run summary or new paragraph)
     # did not match local Markdown verbatim, pull cleanly to a temp file and diff real Markdown lines.
     if (proposed_md == md_text and check.get("has_direct_edits")) or unapplied_blocks > 0:
-        pulled = _pull_gdocs_to_temp_text(gdocs_info)
+        try:
+            pulled = _pull_gdocs_to_temp_text(
+                gdocs_info,
+                deadline=deadline,
+                timeout_seconds=budget_s,
+                raise_on_timeout=True,
+            )
+        except TimeoutError:
+            return {
+                "ok": False,
+                "timed_out": True,
+                "status": "timeout",
+                "error": f"Timed out previewing Google Doc edits after {int(round(budget_s))}s.",
+                "check": check,
+            }
         if pulled is not None and pulled != md_text:
             pulled_edits, pulled_skipped = sync_engine.extract_markdown_text_edits(md_text, pulled)
             # Filter harmless component/media marker re-escaping noise from readonly pull
@@ -2496,10 +2588,12 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
             if err or md_dir is None or target_md is None:
                 self.send_json({"ok": True, "linked": False, "has_remote_changes": False})
                 return
+            t_check = time.monotonic()
             with get_file_lock(target_md):
                 gdocs_cfg = parse_gemini_gdocs_config(md_dir)
                 gdocs_info = build_gdocs_file_info(gdocs_cfg, target_md.name)
                 result = run_gdocs_check(target_md, gdocs_info, include_editor=True)
+            check_elapsed = time.monotonic() - t_check
             if result.get("ok") and result.get("linked"):
                 github_publish.record_gdocs_conflict_state(
                     course_code,
@@ -2509,7 +2603,7 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                     doc_url=gdocs_info.get("doc_url") or "",
                 )
             if not result.get("ok") or result.get("missing_baseline"):
-                _log_gdocs_sync("check", course_code, target_md, gdocs_info, result)
+                _log_gdocs_sync("check", course_code, target_md, gdocs_info, result, elapsed_seconds=check_elapsed)
             self.send_json(result)
             return
 
@@ -4066,14 +4160,49 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
 
             gdocs_cfg = parse_gemini_gdocs_config(md_dir)
             gdocs_info = build_gdocs_file_info(gdocs_cfg, target_md.name)
+            t_prop = time.monotonic()
             prop = propose_gdocs_pull_diff(
                 target_md,
                 md_payload["content"],
                 html_payload["content"] if html_payload else None,
                 gdocs_info,
             )
+            prop_elapsed = time.monotonic() - t_prop
+            prop_check = prop.get("check") if isinstance(prop.get("check"), dict) else {}
+            prop_status = (
+                "timeout"
+                if prop.get("timed_out")
+                else ("changes" if (prop.get("ok") and prop.get("has_changes")) else ("unchanged" if prop.get("ok") else "error"))
+            )
+            _log_gdocs_sync(
+                "propose",
+                course_code,
+                target_md,
+                gdocs_info,
+                {
+                    "ok": bool(prop.get("ok")),
+                    "status": prop_status,
+                    "mode": prop_check.get("mode") or "",
+                    "revision_id_before": prop_check.get("revision_id_before") or "",
+                    "revision_id_after": prop_check.get("revision_id_after") or "",
+                    "error": prop.get("error") or "",
+                },
+                elapsed_seconds=prop_elapsed,
+            )
             if not prop.get("ok"):
-                self.send_json({"error": prop.get("error") or "Could not preview Google Doc edits"}, status=HTTPStatus.BAD_GATEWAY)
+                err_status = (
+                    HTTPStatus.GATEWAY_TIMEOUT
+                    if prop.get("timed_out")
+                    else HTTPStatus.BAD_GATEWAY
+                )
+                self.send_json(
+                    {
+                        "ok": False,
+                        "timed_out": bool(prop.get("timed_out")),
+                        "error": prop.get("error") or "Could not preview Google Doc edits",
+                    },
+                    status=err_status,
+                )
                 return
 
             proposed_md = prop.get("proposed_md", md_payload["content"])
@@ -4170,7 +4299,14 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": "This file is not linked to a Google Docs tab in GEMINI.md"}, status=HTTPStatus.BAD_REQUEST)
                 return
 
-            check = run_gdocs_check(target_md, gdocs_info, include_editor=True)
+            cmp_deadline = time.monotonic() + GDOCS_PROPOSE_TIMEOUT_SECONDS
+            check = run_gdocs_check(
+                target_md,
+                gdocs_info,
+                include_editor=True,
+                deadline=cmp_deadline,
+                timeout_seconds=GDOCS_PROPOSE_TIMEOUT_SECONDS,
+            )
             if check.get("ok") and check.get("linked"):
                 github_publish.record_gdocs_conflict_state(
                     course_code,
@@ -4179,7 +4315,11 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                     tab_label=gdocs_info.get("tab_label") or target_md.name,
                     doc_url=gdocs_info.get("doc_url") or "",
                 )
-            remote_text = _pull_gdocs_to_temp_text(gdocs_info)
+            remote_text = _pull_gdocs_to_temp_text(
+                gdocs_info,
+                deadline=cmp_deadline,
+                timeout_seconds=GDOCS_PROPOSE_TIMEOUT_SECONDS,
+            )
             has_remote_text = remote_text is not None
             rows, stats = _build_side_by_side_rows(local_text, remote_text if remote_text is not None else local_text)
             self.send_json(

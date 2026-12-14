@@ -20,6 +20,7 @@
           interactive: false,
           what: "Displays the lesson title and a short 1–2 sentence lead summarizing why the topic matters.",
           when: "Use once at the very top of every lesson before diving into concepts or scenarios.",
+          limits: "Keep <h1> concise (<= 60 chars) with no scenario or company names and no .track-tag eyebrow above it. Requires a page-unique data-stage-image asset. Inside .lesson-overview-narrative, omit <ul>/<ol> lists and low-level <code> signatures, API hostnames, or wire headers. Google Docs sync mirrors <p> wording and paragraph splits, but not heading or list insertions.",
           keywords: "title header intro lead overview",
           html: `
             <h3 class="demo-hero-title">Enforcing least privilege for cloud workloads</h3>
@@ -35,6 +36,7 @@
           interactive: false,
           what: "Pairs a brief real-world situation with a concrete artifact card to anchor abstract technical rules.",
           when: "Use right after the overview when a short story or incident helps learners see the stakes immediately.",
+          limits: "Narrative <p> paragraphs sync with Google Docs, but the artifact/receipt rows use custom <div> markup and cannot be added or deleted from Markdown bullets. Avoid nesting other Stage-registered components inside the card.",
           keywords: "story hook scenario receipt context card",
           html: `
             <div class="demo-scenario-hook">
@@ -62,6 +64,7 @@
           hint: "Click header to collapse or expand",
           what: "Collapsible card (open by default) showing numbered, action-oriented outcomes for the lesson.",
           when: "Use near the top of a lesson so learners immediately know what skills they will gain.",
+          limits: "Render at most 1 per lesson, with plain integers (1, 2, 3...) in .objective-num. Keep each .objective-text <= 26 words and free of low-level <code> signatures, API hostnames, or wire headers. Because objectives use <div class=\"objective-card\"> instead of <li>, Google Docs sync edits wording in place but cannot auto-add or auto-delete objectives.",
           keywords: "objectives outcomes goals collapsible details",
           html: `
             <details class="demo-details" open>
@@ -88,6 +91,7 @@
           hint: "Defaults closed — click header to open",
           what: "Collapsible card (closed by default) listing external concepts and links to review before starting.",
           when: "Use only for external prerequisite knowledge not taught inside the current lesson.",
+          limits: "Reserve strictly for external prerequisites not taught inside the current lesson (omit if none apply); the verifier rejects item titles that overlap lesson section headings. Uses .principles-list > .principle-item (<div> elements), so Google Docs sync cannot auto-add or auto-delete items.",
           keywords: "prerequisites before you begin collapsible foundation",
           html: `
             <details class="demo-details">
@@ -115,6 +119,7 @@
           interactive: false,
           what: "End-of-lesson recap container highlighting core principles in scannable summary tiles.",
           when: "Use at the close of a lesson to reinforce the 3–5 main ideas learners should remember.",
+          limits: "Expects <h2>, lead <p> prose, and .summary-pill-item cards (.summary-check-icon + .summary-pill-text > strong + span); any count of pills is allowed. Multiple <p> tags work in Reader Mode, but <h3> inside .summary-card has no built-in CSS styling. Stage Mode projects only the takeaway pills (not summary paragraphs or <h3>). Google Docs sync skips inserting ### headings and cannot auto-add, delete, or rename pill titles because pills use <div> elements instead of <li> (and Markdown bold titles include a trailing colon).",
           keywords: "summary takeaways recap conclusion pills",
           html: `
             <div class="demo-summary-card">
@@ -161,6 +166,7 @@
           hint: "Hover the underlined term or click [1]",
           what: "Provides quick hover definitions for technical terms and clickable superscript footnotes for primary sources.",
           when: "Use inside body paragraphs when introducing specialized terms or citing verifiable technical facts.",
+          limits: "Every inline #cite_ref-N must pair 1-to-1 with #cite_note-N in #references. Paragraphs containing .glossary-term / .glossary-card spans cannot use Google Docs block-replace (formatting or tag-crossing edits skip safely), and hidden .glossary-card tooltip text does not auto-sync from Markdown.",
           keywords: "glossary tooltip hover footnote citation reference popover",
           html: `
             <p style="margin:0;">
@@ -221,6 +227,7 @@
           interactive: false,
           what: "Color-coded callout boxes (Note, Security, Warning, Tip) that visually separate important sidebars from prose.",
           when: "Use selectively for architectural nuances, security guardrails, production pitfalls, or practical tips.",
+          limits: "Bodies over 60 words must wrap the core 1–2 Stage sentences in <span class=\"stage-excerpt\">. Omit parenthetical CSS class names from .admonition-title. Once a <span class=\"stage-excerpt\"> is present, Google Docs sync skips block-replace and formatting changes on that block (plain in-place wording edits still sync).",
           keywords: "admonition callout note warning security tip alert box",
           html: `
             <div class="demo-grid-2">
@@ -246,6 +253,7 @@
           interactive: false,
           what: "Displays an attributed field insight from a named subject-matter expert alongside their role.",
           when: "Use only when a real SME provides a specific operational tip or gotcha (otherwise use a Tip callout).",
+          limits: "Add only when a real SME contributes an attributed tip; never use Unsplash or placeholder avatars (requires a local headshot in reference-assets/). Wrap the 1–2 sentence Stage takeaway in <span class=\"stage-excerpt\">. Uses custom <div> markup, so adding or deleting Pro Tip cards does not auto-sync from Google Docs.",
           keywords: "pro tip sme expert advice attribution",
           html: `
             <div class="demo-protip">
@@ -269,6 +277,7 @@
           interactive: false,
           what: "Pairs complete on-demand reading prose with a distilled bulleted slide card for live instruction.",
           when: "Use when a section needs rich narrative explanation for self-paced readers and concise bullets for presenters.",
+          limits: "Must use <div> (never <aside>) for .prose-stage-card so the single-<aside> sidebar check passes. Keep .prose-stage-card to 2–4 concise bullets (<= 45 words total) with no eyebrow labels. Google Docs edits to .prose-reader-body <p> paragraphs sync cleanly, but derived .prose-stage-card bullets must be updated separately in HTML.",
           keywords: "prose slide split presenter stage instructor dual layer",
           html: `
             <div class="demo-prose-split">
@@ -297,6 +306,7 @@
           interactive: false,
           what: "Lists numbered primary documentation sources with badges, links, and short supporting quotes.",
           when: "Use at the bottom of technical lessons so claims and limits can be verified quickly.",
+          limits: "Every #cite_note-N must pair 1-to-1 with an inline #cite_ref-N, include a .reference-quote verbatim excerpt, include an external https:// link, and be linked from the TOC (#references). Because each <li> contains nested styled <span> elements, Google Docs sync skips block-replace and structural item edits here.",
           keywords: "references citations footnotes bibliography sources",
           html: `
             <ol class="demo-ref-list">
@@ -347,6 +357,7 @@
           interactive: false,
           what: "Stacks numbered concept cards containing a title, 1-sentence lead, and labeled supporting bullets.",
           when: "Use for 3–5 multi-part concepts that are too detailed for plain bullets and need clear visual chunking.",
+          limits: "Keep p.topic-breakdown-lead to 1 sentence (or wrap the Stage sentence in <span class=\"stage-excerpt\">). Bullets in .topic-breakdown-bullets over 40 words must start with <strong>Short Label:</strong> so Stage Mode strips trailing detail. Google Docs sync mirrors <li> edits inside existing items, but adding or removing whole numbered topic cards (<div> + <h4>) requires HTML edits.",
           keywords: "topic breakdown numbered list concept cards",
           html: `
             <div class="demo-stack">
@@ -376,6 +387,7 @@
           interactive: false,
           what: "Developer-docs style bordered card organizing structured key-value properties or service attributes.",
           when: "Use for API parameters, configuration fields, or structured capability summaries.",
+          limits: "Start .gdoc-ref-card-top directly with .gdoc-ref-title-row > <h3 class=\"gdoc-ref-title\"> and <p class=\"gdoc-ref-desc\"> (no .gdoc-ref-eyebrow or floating API badges). Property tables and sub-items use custom nested markup, so Google Docs sync handles simple in-place wording edits but not adding or deleting property rows or cards.",
           keywords: "reference card stack properties specs key value developer docs",
           html: `
             <div class="demo-ref-card">
@@ -394,6 +406,7 @@
           hint: "Switch between 2-column and 3-column layouts",
           what: "Color-coded side-by-side cards contrasting two or three architectural options across matching dimensions.",
           when: "Use when helping learners compare genuine alternatives (such as deployment models or enforcement modes).",
+          limits: "Hard CSS subgrid cap of 2 or 3 option columns (.card-col-1 to .card-col-3) and at most 9 dimension rows (10 children per column including header; row 10+ breaks grid alignment). Card headers must contain only <h3 class=\"product-comp-title\"> (no eyebrows or code badges). Uses <div> cells rather than <table>/<li>, so structural row or column edits do not auto-sync from Google Docs.",
           keywords: "comparison board 2-column 3-column cards versus trade-offs",
           html: `
             <div class="demo-stack" data-comp-demo>
@@ -442,6 +455,7 @@
           interactive: false,
           what: "Clean multi-column data table with clear headers for scanning specs, limits, or matrices side by side.",
           when: "Use when comparing 4+ rows across 3+ consistent attributes where fast lookup matters.",
+          limits: "Must use <table class=\"google-table\"> inside .comparison-table-wrapper (never table.comparison-table). Google Docs sync supports 1:1 in-place wording edits inside existing table cells, but adding, deleting, or restructuring rows and columns is skipped and must be updated in HTML.",
           keywords: "table data table matrix reference grid columns",
           html: `
             <div class="demo-table-wrap">
@@ -466,6 +480,7 @@
           hint: "Check items to update completion progress",
           what: "Actionable checkable items that let learners track readiness tasks or audit steps directly on the page.",
           when: "Use for deployment readiness checks, security review steps, or hands-on verification lists.",
+          limits: "Budget at most 1 checklist stack per lesson. Format each <li> inside ul.checklist-mitigation-list with a leading <strong>Action heading</strong> (no trailing colon) plus a separate <p class=\"checklist-bullet-detail\"> (hidden on Stage). Because each <li> wraps nested classed <p> elements, Google Docs sync skips block-replace and structural item changes.",
           keywords: "checklist checkbox list readiness audit tasks",
           html: `
             <div class="demo-stack" data-checklist-demo>
@@ -592,6 +607,7 @@
           hint: "Click the question to reveal the answer",
           what: "A standalone disclosure card that frames a common architectural question and reveals the answer on demand.",
           when: "Use inline right where learners naturally wonder about an edge case or common misconception.",
+          limits: "Uses <p class=\"faq-q\"> and <details class=\"faq-disclosure\"> > <div class=\"faq-a\">; Stage Mode always splits into a 2-slide Question then Answer sequence. In-place wording edits sync when uniquely matched, but adding or deleting FAQ cards or restructuring multi-paragraph answers requires HTML edits.",
           keywords: "faq question answer disclosure collapsible",
           html: `
             <details class="demo-details">
@@ -613,6 +629,7 @@
           hint: "Click tabs to switch panels",
           what: "Organizes 2–5 sibling modes, environments, or perspectives into clickable tabs within one compact frame.",
           when: "Use when learners only need to read one option at a time (e.g., Dev vs. Staging vs. Production).",
+          limits: "Best kept to 2–5 tabs; Stage Mode generates 1 slide per [role=\"tab\"] panel (requires >= 2 tabs). Standard <p> and <li> edits inside a panel can sync if text matches uniquely, but adding, removing, or renaming tab buttons requires HTML edits.",
           keywords: "tabs tabbed switcher panels primary secondary",
           html: `
             <div data-tabs>
@@ -749,6 +766,7 @@
           hint: "Click Next step or Show all",
           what: "Reveals sequential steps vertically one at a time while keeping prior steps visible for context.",
           when: "Use when each step builds directly on the previous step and learners benefit from seeing the full chain accumulate.",
+          limits: "Requires >= 2 .progressive-step-item entries for Stage Mode's 1-slide-per-step reveal. Each step wraps <h5> and <p> inside <li class=\"progressive-step-item\">, so wording edits inside step <p> tags sync, while adding or deleting steps requires HTML edits.",
           keywords: "progressive reveal step through list sequential",
           html: `
             <div class="demo-stack" data-prog-demo>
@@ -801,6 +819,7 @@
           hint: "Try choosing a response or switching Guardrail OFF / ON",
           what: "Lets learners either choose an action in a branching situation or toggle a defense OFF vs. ON to compare outcomes.",
           when: "Use to practice real judgment calls (Branching) or clearly demonstrate how a control changes an attack outcome (Before/After).",
+          limits: "For Foiled Again! (#scenario-with-without), budget 1 per core numbered lesson, close </section> right after it, default the toggle OFF, and use 1 .scenario-impact-box per state (no .foiled-status-pill, .scenario-impact-subtitle, or Attempt #N labels). Inside .scenario-prompt-text, only plain monospace text and .glossary-term/.glossary-card spans are allowed (no <code>, <strong>, or <em>). Toggle panels do not auto-sync structurally from Google Docs.",
           keywords: "branching scenario decision tree foiled again toggle before after",
           html: `
             <div class="demo-grid-2">
@@ -844,6 +863,7 @@
           interactive: false,
           what: "Places a clean visual beside short explanatory text (or standalone between paragraphs) to break up dense copy.",
           when: "Use to pair a simple conceptual illustration with a concise explanation without heavy card chrome.",
+          limits: "Spot illustrations (<figure class=\"spot-illustration\">) must contain only an <img> (no <figcaption>, <p>, or headings), keep alt text <= 125 chars, ban looping .gif files, and never sit between a colon-ending paragraph and the block it introduces. Media markers ([Image: ...]) are skipped by Google Docs sync.",
           keywords: "image text split spot illustration visual media layout",
           html: `
             <div class="demo-img-split">
@@ -932,6 +952,7 @@
           hint: "Toggle Play/Pause or open the transcript",
           what: "Embeds narrated audio or short video clips with captions indicator and an accessible expandable transcript.",
           when: "Use for brief 30–90 second conceptual explainers, scenario introductions, or narrated walkthroughs.",
+          limits: "Provide captions and an accessible transcript, and avoid continuously looping .gif files. Media placeholders ([Video: ...]) are skipped by Google Docs sync, so embed sources and transcript blocks must be edited in HTML.",
           keywords: "video audio media player transcript captions embed",
           html: `
             <div class="demo-stack" data-player-demo>
@@ -979,6 +1000,7 @@
           hint: "Click step cards to highlight matching lines of code",
           what: "Displays syntax-formatted code with a Copy button and synchronized explanation cards tied to specific lines.",
           when: "Use for CLI commands, YAML/Terraform policies, or SDK snippets that require line-by-line explanation.",
+          limits: "Keep every line inside <pre class=\"code-block\"> <= 70 chars so it never clips on Stage. Blocks >= 20 lines need .code-chunk spans paired with numbered inline .code-walkthrough-card items (1., 2., ...; no .code-walkthrough-header pill). Document only imported external SDK symbols in .code-ref-card. Fenced code blocks do not auto-sync structurally from Google Docs.",
           keywords: "code block snippet walkthrough syntax copy cli yaml python",
           html: `
             <div class="demo-stack" data-code-demo>
@@ -1008,6 +1030,7 @@ target: projects/demo-prod/locations/global</span><span class="demo-code-chunk" 
           hint: "Click Step 1 or Step 2 to move the UI highlight",
           what: "Simulated cloud console view that highlights exact navigation menus and controls step by step.",
           when: "Add only by request when showing exact console clicks and a maintenance plan exists to keep screenshots fresh.",
+          limits: "Add only by request when a Playwright trace recording or simulated-lab excerpt and a maintenance plan exist—never fabricate console UI from documentation. Refresh embedded bundles via the exporter script rather than hand-editing JS; does not sync from Google Docs.",
           keywords: "console walkthrough simulation ui steps cloud console",
           html: `
             <div class="demo-console-mock" data-console-demo>
@@ -1049,6 +1072,7 @@ target: projects/demo-prod/locations/global</span><span class="demo-code-chunk" 
           hint: "Step through hops with Prev / Next",
           what: "Spatial actor flowchart paired with step navigation and a focused explanation of what happens at each hop.",
           when: "Use for authentication handshakes, multi-service request routing, or trust-boundary flows.",
+          limits: "Every .diagram-container requires .diagram-title-group, an upper-right .diagram-expand-btn, and #diagramExpandModal on the page; keep long <code> enums out of <h3> titles. Inline <svg> labels and window.oauthFlowsConfig JS step data are ignored by Google Docs sync.",
           keywords: "flowchart architecture protocol steps diagram interactive",
           html: `
             <div class="demo-stack" data-flow-demo>
@@ -1076,6 +1100,7 @@ target: projects/demo-prod/locations/global</span><span class="demo-code-chunk" 
           hint: "Click a hop to inspect the message exchange",
           what: "Visualizes back-and-forth calls across actors over time so learners can trace request and response order.",
           when: "Use when exact call ordering across 3+ systems (e.g., Client → Gateway → Token Service → API) matters.",
+          limits: "Requires .scrollable-sequence-diagram + .sequence-sticky-top-deck above .sequence-scroll-viewport (no tabindex=\"0\" on the viewport, no .badge-production or .seq-entity-col boxes). Allocate 144px height per hop (20px gap) with refX=\"10\" arrowheads and lifeline endpoint dots. Inline <svg> text and window.routesConfig JS do not sync from Google Docs.",
           keywords: "sequence diagram lifelines hops calls messages",
           html: `
             <div class="demo-stack" data-seq-demo>
@@ -1098,6 +1123,7 @@ target: projects/demo-prod/locations/global</span><span class="demo-code-chunk" 
           hint: "Click any execution span to inspect timing details",
           what: "Cloud Trace style timeline showing parent and child latency bars across sequential or parallel operations.",
           when: "Use to teach observability, latency bottlenecks, or where security checks run during request execution.",
+          limits: "Requires .diagram-expand-btn and #diagramExpandModal, plus outcomeTheme on window.routesConfig routes so summary bar colors stay synchronized. Inline <svg> labels and JS route definitions are skipped by Google Docs sync.",
           keywords: "waterfall trace span latency timeline observability",
           html: `
             <div class="demo-stack" data-wf-demo>
@@ -1130,6 +1156,7 @@ target: projects/demo-prod/locations/global</span><span class="demo-code-chunk" 
           hint: "Click a lifecycle state to inspect valid transitions",
           what: "Displays clickable lifecycle states and explains which transitions are allowed or blocked from each state.",
           when: "Use for rollout lifecycles, approval workflows, or job status transitions.",
+          limits: "Stateful transition panels and custom JS/SVG state graphs do not auto-sync structurally from Google Docs; update state labels, allowed/blocked transitions, and diagrams directly in HTML/JS.",
           keywords: "state machine lifecycle transitions workflow explorer",
           html: `
             <div class="demo-stack" data-sm-demo>
@@ -1156,6 +1183,7 @@ target: projects/demo-prod/locations/global</span><span class="demo-code-chunk" 
           hint: "Click any role card to view its permissions and boundaries",
           what: "Clickable grid of system roles or agents connected to a detail summary panel.",
           when: "Use to introduce 3–4 cooperating services or agents without overwhelming learners with all details at once.",
+          limits: "Render #warranty-agents-flashcards only in the introductory lesson where the multi-agent architecture is first introduced. Omit .agent-arch-top-meta inside #decompSingleSummaryCard and keep SVG nodes free of banner or tools=[...] rows. Inline <svg> and interactive card data do not sync from Google Docs.",
           keywords: "agent grid architecture roles decomposition cards interactive",
           html: `
             <div class="demo-stack" data-role-demo>
@@ -1178,6 +1206,7 @@ target: projects/demo-prod/locations/global</span><span class="demo-code-chunk" 
           hint: "Adjust the confidence slider or strictness switch",
           what: "Provides interactive sliders and toggles so learners can experiment with settings and see immediate outcomes.",
           when: "Use when teaching thresholds, scoring cutoffs, rate limits, or policy trade-offs.",
+          limits: "Slider ranges, verdict thresholds, and dynamic readout text live in component JS and HTML attributes and do not auto-sync from Google Docs; edit simulator labels and logic directly in HTML.",
           keywords: "simulator threshold slider parameter sandbox interactive",
           html: `
             <div class="demo-stack" data-sim-demo>
@@ -1236,6 +1265,7 @@ target: projects/demo-prod/locations/global</span><span class="demo-code-chunk" 
           hint: "Select an answer and click Check answer",
           what: "Scenario-based question supporting single-answer or multi-select choices with instant explanatory feedback.",
           when: "Use after teaching a core decision rule to test whether learners can apply it to a fresh scenario.",
+          limits: "Answers and rationales must stay hidden until submitted in learner UI. Options use custom .kc-choice-option controls rather than plain <li> elements, so in-place prompt or rationale wording may sync when uniquely matched, while adding, deleting, or re-keying options requires HTML edits.",
           keywords: "knowledge check quiz multiple choice multi-select formative assessment",
           html: `
             <div class="demo-stack" data-mc-demo>
@@ -1258,6 +1288,7 @@ target: projects/demo-prod/locations/global</span><span class="demo-code-chunk" 
           hint: "Assign each item to Preventive or Detective, then check",
           what: "Classification exercise where learners group statements or controls into the correct buckets.",
           when: "Use when learners must distinguish between two or three conceptual categories (e.g., Preventive vs. Detective).",
+          limits: "Sorting chips, target buckets, and answer keys live in custom widget markup and data attributes; structural item or bucket changes do not auto-sync from Google Docs and must be edited in HTML.",
           keywords: "sorting activity classify buckets categories drag drop knowledge check",
           html: `
             <div class="demo-stack" data-sort-demo>
@@ -1292,6 +1323,7 @@ target: projects/demo-prod/locations/global</span><span class="demo-code-chunk" 
           hint: "Use ↑ / ↓ buttons to put steps in rollout order",
           what: "Lets learners arrange steps into the right execution or rollout sequence and verify accuracy.",
           when: "Use when step order directly determines safety or system correctness.",
+          limits: "Orderable step rows and expected sequence keys live in custom widget markup and data attributes; adding, removing, or reordering steps does not auto-sync from Google Docs and must be edited in HTML.",
           keywords: "ordering sequence steps rank arrange knowledge check",
           html: `
             <div class="demo-stack" data-order-demo>
@@ -1657,6 +1689,7 @@ target: projects/demo-prod/locations/global</span><span class="demo-code-chunk" 
       item.name,
       item.what,
       item.when,
+      item.limits || "",
       item.keywords || "",
       catTitle,
       item.sources.map((s) => SOURCE_LABELS[s] || s).join(" "),
@@ -1724,6 +1757,7 @@ target: projects/demo-prod/locations/global</span><span class="demo-code-chunk" 
               <div class="comp-meta-grid">
                 <div class="comp-meta-item"><span class="comp-meta-label">What it does:</span>${escapeHtml(item.what)}</div>
                 <div class="comp-meta-item"><span class="comp-meta-label">When to use it:</span>${escapeHtml(item.when)}</div>
+                ${item.limits ? `<div class="comp-meta-item comp-meta-item--full"><span class="comp-meta-label">Limitations:</span>${escapeHtml(item.limits)}</div>` : ""}
               </div>
             </header>
             <div class="comp-example-wrap">
