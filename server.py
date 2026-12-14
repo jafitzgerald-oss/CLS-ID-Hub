@@ -1526,6 +1526,11 @@ def match_markdown_file(page: dict[str, Any], md_files: list[dict[str, Any]]) ->
             if "summary" in mf["filename"].lower() or "summary" in mf["label"].lower():
                 return mf["filename"]
 
+    if badge == "terraform" or "terraform" in fname_lower:
+        for mf in md_files:
+            if "terraform" in mf["filename"].lower() or "terraform" in mf["label"].lower():
+                return mf["filename"]
+
     # Token overlap between HTML page label/slug and Markdown filename/label
     page_slug = re.sub(r"^[a-z0-9-]+_\d+_", "", fname_lower[:-5])
     page_tokens = set(normalize_tokens(f"{page.get('label', '')} {page_slug}"))
