@@ -1477,24 +1477,37 @@ def find_markdown_dir(
     best_path: Path | None = None
     best_score = 0.0
 
-    # Collect candidate workspace folders at depth 1 and depth 2 (e.g. learning path -> course subfolder)
+    # Collect candidate workspace folders:
+    # - Up to depth 4 inside ~/Courses/ (e.g. ~/Courses/partner-enablement/agent-security/P-MRAGSD-A_mitigate-risks)
+    # - Depth 1 and depth 2 elsewhere under DEFAULT_WORKSPACE_ROOT
     candidates: list[Path] = []
     skip_resolved = {repo_dir.resolve(), APP_DIR.resolve()}
-    for entry in DEFAULT_WORKSPACE_ROOT.iterdir():
-        if not entry.is_dir() or entry.name.startswith("."):
-            continue
-        if entry.resolve() in skip_resolved:
-            continue
-        candidates.append(entry)
-        try:
-            for sub in entry.iterdir():
-                if not sub.is_dir() or sub.name.startswith(".") or sub.name.lower() in {"html", "scratch", "reference-assets", "__pycache__"}:
+    skip_names = {"html", "scratch", "reference-assets", "__pycache__", "_templates"}
+
+    def _collect_candidates(root: Path, max_depth: int) -> None:
+        stack: list[tuple[Path, int]] = [(root, 0)]
+        while stack:
+            cur, depth = stack.pop()
+            if depth >= max_depth:
+                continue
+            try:
+                children = list(cur.iterdir())
+            except OSError:
+                continue
+            for child in children:
+                if not child.is_dir() or child.name.startswith("."):
                     continue
-                if sub.resolve() in skip_resolved:
+                if child.name.lower() in skip_names:
                     continue
-                candidates.append(sub)
-        except OSError:
-            pass
+                resolved = child.resolve()
+                if resolved in skip_resolved:
+                    continue
+                candidates.append(child)
+                child_max = 4 if (depth == 0 and child.name.lower() == "courses") else max_depth
+                if depth + 1 < child_max:
+                    stack.append((child, depth + 1))
+
+    _collect_candidates(DEFAULT_WORKSPACE_ROOT, 2)
 
     for entry in candidates:
         try:
@@ -1513,6 +1526,8 @@ def find_markdown_dir(
 
         if expected_level_title and lower_name == expected_level_title:
             score = 100.0
+        elif code_norm and dir_norm.startswith(code_norm):
+            score = 98.0
         elif expected_title and lower_name == expected_title:
             score = 95.0
         elif code_norm and code_norm in dir_norm:

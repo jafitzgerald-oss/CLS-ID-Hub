@@ -3,8 +3,8 @@
     "P-GOOAPD-A"
   ],
   "markdown_dirs": {
-    "P-MRAGSD-A": "/usr/local/google/home/jafitzgerald/Agent Security, Governance, and Observability/Mitigate the Risks of Agentic Systems",
-    "P-GOOAPD-A": "/usr/local/google/home/jafitzgerald/Agent Security, Governance, and Observability/Govern Agents with Agent Gateway, Registry, and Policies"
+    "P-MRAGSD-A": "/usr/local/google/home/jafitzgerald/Courses/partner-enablement/agent-security/P-MRAGSD-A_mitigate-risks",
+    "P-GOOAPD-A": "/usr/local/google/home/jafitzgerald/Courses/partner-enablement/agent-security/P-GOOAPD-A_govern-agents"
   },
   "course_maps": {
     "P-MRAGSD-A": {
