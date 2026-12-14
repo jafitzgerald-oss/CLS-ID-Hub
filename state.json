@@ -12,16 +12,14 @@
       "spreadsheet_url": "https://docs.google.com/spreadsheets/d/1NyR2qsbq1YHeyQLz0WZgITVJP4N44Mk-q6uJ7UVDCLo/edit#gid=1277960805",
       "target_sheet_id": 1277960805,
       "target_sheet_title": "Course Map v1.0",
-      "last_synced_at": "2026-12-11T14:58:01.230508+00:00",
+      "last_synced_at": "2026-12-14T12:32:33.110629+00:00",
       "last_synced_fields": [
-        "M1_L2 item name",
-        "M1_L7 item name",
-        "Item 8 outline",
-        "M1_L8 item name",
-        "M1_L8 status"
+        "Course Prerequisites",
+        "M1_L2 item name"
       ],
       "last_synced_url": "https://docs.google.com/spreadsheets/d/1NyR2qsbq1YHeyQLz0WZgITVJP4N44Mk-q6uJ7UVDCLo/edit#gid=1277960805",
-      "last_auto_fingerprint": "ae35b91922078feed4f04dde97a6b03a46ec172b12d8eee022b11f4530d94447"
+      "last_auto_fingerprint": "929db42f1d526d675c05157ea7748e202e6f3a91566bd4b8633bcf6d6e68a0d8"
     }
-  }
+  },
+  "drive_folders": {}
 }

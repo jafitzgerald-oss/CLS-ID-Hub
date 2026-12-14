@@ -2169,7 +2169,7 @@
 
     renderMdSyncUi();
 
-    if (scrollTop) {
+    if (scrollTop && !isActiveReview) {
       els.markdownBody.scrollTop = 0;
     }
   }
@@ -2415,7 +2415,11 @@
       els.notifGdocsSyncBtn.disabled = gdocsBusy;
       els.notifGdocsSyncBtn.textContent = state.gdocsSyncing
         ? "Syncing…"
-        : (pushFailed ? "Retry sync" : "Sync");
+        : pushFailed
+          ? "Retry sync"
+          : hasRemote
+            ? "Review & sync"
+            : "Sync";
       if (chk && chk.doc_url) {
         els.notifGdocsOpenLink.href = chk.doc_url;
         els.notifGdocsOpenLink.classList.remove("hidden");
@@ -3034,7 +3038,14 @@
         renderGdocsVisualReview();
 
         const who = (data.check && data.check.last_modified_by) ? ` by ${data.check.last_modified_by}` : "";
-        showToast(`Reviewing Google Doc edits${who} in Split screen`);
+        const changeCnt = (state.gdocsReview && Array.isArray(state.gdocsReview.changes))
+          ? state.gdocsReview.changes.length
+          : 0;
+        const editPart = changeCnt > 0
+          ? `${changeCnt} Google Doc edit${changeCnt === 1 ? "" : "s"}`
+          : "Google Doc edits";
+        const applyLabel = (htmlEntry && htmlEntry.changed) ? "Apply to lesson" : "Sync Markdown only";
+        showToast(`Reviewing ${editPart}${who} — click ${applyLabel} to save`, { duration: 6000, dismissible: true });
         return;
       }
 
