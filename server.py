@@ -1396,11 +1396,26 @@ def find_markdown_dir(
     best_path: Path | None = None
     best_score = 0.0
 
+    # Collect candidate workspace folders at depth 1 and depth 2 (e.g. learning path -> course subfolder)
+    candidates: list[Path] = []
+    skip_resolved = {repo_dir.resolve(), APP_DIR.resolve()}
     for entry in DEFAULT_WORKSPACE_ROOT.iterdir():
         if not entry.is_dir() or entry.name.startswith("."):
             continue
-        if entry.resolve() in (repo_dir.resolve(), APP_DIR.resolve()):
+        if entry.resolve() in skip_resolved:
             continue
+        candidates.append(entry)
+        try:
+            for sub in entry.iterdir():
+                if not sub.is_dir() or sub.name.startswith(".") or sub.name.lower() in {"html", "scratch", "reference-assets", "__pycache__"}:
+                    continue
+                if sub.resolve() in skip_resolved:
+                    continue
+                candidates.append(sub)
+        except OSError:
+            pass
+
+    for entry in candidates:
         try:
             mds = [
                 p for p in entry.iterdir()
@@ -2204,7 +2219,7 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
             allowed_roots = [
                 APP_DIR.resolve(),
                 self.repo_dir.resolve(),
-                (Path.home() / "L300-Mitigate the Risks of Agentic Systems").resolve(),
+                (Path.home() / "Agent Security, Governance, and Observability").resolve(),
                 (Path.home() / ".gemini" / "jetski" / "brain").resolve(),
             ]
             allowed_exts = {".md", ".txt", ".yaml", ".yml"}

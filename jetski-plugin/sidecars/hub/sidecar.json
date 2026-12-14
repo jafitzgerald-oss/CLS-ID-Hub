@@ -27,7 +27,7 @@
   "agent_permissions": {
     "allows_user_interactions": true,
     "workspace_uris": [
-      "file://${HOME}/L300-Mitigate%20the%20Risks%20of%20Agentic%20Systems",
+      "file://${HOME}/Agent%20Security,%20Governance,%20and%20Observability",
       "file://${HOME}/Partner%20enablement%20github",
       "file://${HOME}/course-review-app"
     ]
@@ -36,7 +36,7 @@
     "read_write_paths": [
       "${HOME}/course-review-app",
       "${HOME}/Partner enablement github",
-      "${HOME}/L300-Mitigate the Risks of Agentic Systems"
+      "${HOME}/Agent Security, Governance, and Observability"
     ],
     "read_only_paths": [
       "/google/bin/releases/gemini-agents-gdocs",
