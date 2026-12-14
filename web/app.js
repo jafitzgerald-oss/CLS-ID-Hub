@@ -147,6 +147,18 @@
       prTitleDirty: false,
       feedback: null, // { kind: "ok"|"error"|"warn", text: "" }
     },
+    driveFolder: {
+      open: false,
+      courseCode: "",
+      data: null,
+      loading: false,
+      saving: false,
+      creatingLocal: false,
+      scanning: false,
+      linkingDocId: "",
+      scan: null,
+      status: null, // { kind: "ok"|"error", text: "" }
+    },
     diffContext: null,
     conflictContext: null,
     viewerSyncError: null, // { courseCode, mdFile, htmlFile, message, reason, docUrl, tabLabel, sync }
@@ -249,6 +261,8 @@
     notifGdocsBaselineNote: document.getElementById("notif-gdocs-baseline-note"),
     notifGdocsCheckBtn: document.getElementById("notif-gdocs-check-btn"),
     notifGdocsSyncBtn: document.getElementById("notif-gdocs-sync-btn"),
+    notifDriveOpenLink: document.getElementById("notif-drive-open-link"),
+    notifDriveConfigBtn: document.getElementById("notif-drive-config-btn"),
     notifBpCard: document.getElementById("notif-bp-card"),
     notifBpDot: document.getElementById("notif-bp-dot"),
     notifBpPill: document.getElementById("notif-bp-pill"),
@@ -296,6 +310,26 @@
     reviewQueueBtn: document.getElementById("review-queue-btn"),
     reviewQueueBadge: document.getElementById("review-queue-badge"),
     courseMapBtn: document.getElementById("course-map-btn"),
+    driveFolderMenuBtn: document.getElementById("drive-folder-menu-btn"),
+    driveFolderMenuDesc: document.getElementById("drive-folder-menu-desc"),
+    driveFolderModal: document.getElementById("drive-folder-modal"),
+    dfModalSubtitle: document.getElementById("df-modal-subtitle"),
+    dfOpenLink: document.getElementById("df-open-link"),
+    dfModalClose: document.getElementById("df-modal-close"),
+    dfUrlInput: document.getElementById("df-url-input"),
+    dfSaveBtn: document.getElementById("df-save-btn"),
+    dfRemoveBtn: document.getElementById("df-remove-btn"),
+    dfStatusMsg: document.getElementById("df-status-msg"),
+    dfLocalInfo: document.getElementById("df-local-info"),
+    dfCreateLocalSection: document.getElementById("df-create-local-section"),
+    dfTrackSelect: document.getElementById("df-track-select"),
+    dfCustomTrackInput: document.getElementById("df-custom-track-input"),
+    dfCreateLocalBtn: document.getElementById("df-create-local-btn"),
+    dfScanSection: document.getElementById("df-scan-section"),
+    dfScanHint: document.getElementById("df-scan-hint"),
+    dfScanBtn: document.getElementById("df-scan-btn"),
+    dfScanList: document.getElementById("df-scan-list"),
+    dfDoneBtn: document.getElementById("df-done-btn"),
     githubPublishBtn: document.getElementById("github-publish-btn"),
     githubPublishBadge: document.getElementById("github-publish-badge"),
     prevPageBtn: document.getElementById("prev-page-btn"),
@@ -2438,6 +2472,20 @@
           els.notifGdocsBaselineNote.classList.add("hidden");
         }
       }
+    }
+
+    const activeCourse = getCourse(state.currentCourseCode);
+    const driveInfo = activeCourse && activeCourse.drive_folder;
+    if (els.notifDriveOpenLink && els.notifDriveConfigBtn) {
+      if (driveInfo && driveInfo.linked && driveInfo.folder_url) {
+        els.notifDriveOpenLink.href = driveInfo.folder_url;
+        els.notifDriveOpenLink.classList.remove("hidden");
+        els.notifDriveConfigBtn.textContent = "Edit Drive folder";
+      } else {
+        els.notifDriveOpenLink.classList.add("hidden");
+        els.notifDriveConfigBtn.textContent = "Add Drive folder";
+      }
+      els.notifDriveConfigBtn.classList.toggle("hidden", !activeCourse);
     }
 
     // Card 2: Blueprint gap review
@@ -7331,6 +7379,47 @@
 
     actionsLeft.appendChild(reviewBtn);
     actionsLeft.appendChild(pushBtn);
+
+    const df = course.drive_folder;
+    if (df && df.linked && df.folder_url) {
+      const dfGroup = document.createElement("span");
+      dfGroup.className = "gc-card-drive-group";
+
+      const dfLink = document.createElement("a");
+      dfLink.className = "btn btn-text btn-compact";
+      dfLink.href = df.folder_url;
+      dfLink.target = "_blank";
+      dfLink.rel = "noopener";
+      dfLink.textContent = "Drive folder ↗";
+      dfLink.title = df.folder_name ? `Open Google Drive folder: ${df.folder_name}` : "Open Google Drive folder";
+      dfLink.addEventListener("click", (e) => e.stopPropagation());
+
+      const dfEdit = document.createElement("button");
+      dfEdit.type = "button";
+      dfEdit.className = "btn btn-text btn-compact gc-card-drive-edit";
+      dfEdit.textContent = "Edit";
+      dfEdit.title = "Edit or scan this course's Google Drive folder";
+      dfEdit.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openDriveFolderModal(course.code);
+      });
+
+      dfGroup.appendChild(dfLink);
+      dfGroup.appendChild(dfEdit);
+      actionsLeft.appendChild(dfGroup);
+    } else {
+      const dfAdd = document.createElement("button");
+      dfAdd.type = "button";
+      dfAdd.className = "btn btn-text btn-compact";
+      dfAdd.textContent = "Add Drive folder";
+      dfAdd.title = "Link this course's Google Drive folder";
+      dfAdd.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openDriveFolderModal(course.code);
+      });
+      actionsLeft.appendChild(dfAdd);
+    }
+
     actions.appendChild(actionsLeft);
     actions.appendChild(directLink);
 
@@ -9777,6 +9866,430 @@
     });
   }
 
+  // =========================================================================
+  // GOOGLE DRIVE COURSE FOLDER MODAL
+  // =========================================================================
+  function closeDriveFolderModal() {
+    state.driveFolder.open = false;
+    if (els.driveFolderModal) {
+      els.driveFolderModal.classList.add("hidden");
+    }
+  }
+
+  function renderDriveFolderModal() {
+    const dfState = state.driveFolder;
+    const data = dfState.data;
+    const course = getCourse(dfState.courseCode);
+    const title = (data && data.course_title) || (course && course.title) || dfState.courseCode;
+    const code = dfState.courseCode;
+
+    if (els.dfModalSubtitle) {
+      els.dfModalSubtitle.textContent = `${title} (${code})`;
+    }
+
+    const driveInfo = (data && data.drive_folder) || (course && course.drive_folder) || {};
+    const linked = Boolean(driveInfo && driveInfo.linked && driveInfo.folder_url);
+    const busy = Boolean(dfState.loading || dfState.saving || dfState.creatingLocal || dfState.scanning);
+
+    if (els.dfOpenLink) {
+      if (linked) {
+        els.dfOpenLink.href = driveInfo.folder_url;
+        els.dfOpenLink.classList.remove("hidden");
+      } else {
+        els.dfOpenLink.classList.add("hidden");
+      }
+    }
+    if (els.dfRemoveBtn) {
+      els.dfRemoveBtn.classList.toggle("hidden", !linked);
+      els.dfRemoveBtn.disabled = busy;
+    }
+    if (els.dfSaveBtn) {
+      els.dfSaveBtn.disabled = busy;
+      els.dfSaveBtn.textContent = dfState.saving ? "Saving…" : "Save folder URL";
+    }
+    if (els.dfUrlInput) {
+      els.dfUrlInput.disabled = busy;
+    }
+
+    if (els.dfStatusMsg) {
+      if (dfState.status && dfState.status.text) {
+        els.dfStatusMsg.textContent = dfState.status.text;
+        els.dfStatusMsg.classList.toggle("is-error", dfState.status.kind === "error");
+        els.dfStatusMsg.classList.remove("hidden");
+      } else {
+        els.dfStatusMsg.classList.add("hidden");
+      }
+    }
+
+    const localInfo = (data && data.local_folder) || null;
+    if (els.dfLocalInfo) {
+      if (localInfo && localInfo.exists && localInfo.path) {
+        els.dfLocalInfo.innerHTML = "";
+        const prefix = document.createTextNode(
+          localInfo.has_gemini_md
+            ? "Synced with GEMINI.md in "
+            : "Local folder ready (saving will create GEMINI.md in "
+        );
+        const codeEl = document.createElement("code");
+        codeEl.textContent = localInfo.path;
+        els.dfLocalInfo.appendChild(prefix);
+        els.dfLocalInfo.appendChild(codeEl);
+        if (!localInfo.has_gemini_md) {
+          els.dfLocalInfo.appendChild(document.createTextNode(")"));
+        }
+        els.dfLocalInfo.classList.remove("hidden");
+      } else {
+        els.dfLocalInfo.classList.add("hidden");
+      }
+    }
+
+    if (els.dfCreateLocalSection) {
+      const showCreate = Boolean(data && localInfo && !localInfo.exists);
+      els.dfCreateLocalSection.classList.toggle("hidden", !showCreate);
+      if (showCreate && els.dfTrackSelect) {
+        const tracks = Array.isArray(data.available_tracks) ? data.available_tracks : ["agent-security", "standalone"];
+        const prev = els.dfTrackSelect.value;
+        els.dfTrackSelect.innerHTML = "";
+        tracks.forEach((tr) => {
+          const opt = document.createElement("option");
+          opt.value = tr;
+          opt.textContent = tr === "standalone" ? "standalone (no learning path)" : tr;
+          els.dfTrackSelect.appendChild(opt);
+        });
+        const customOpt = document.createElement("option");
+        customOpt.value = "__custom__";
+        customOpt.textContent = "Custom learning path…";
+        els.dfTrackSelect.appendChild(customOpt);
+        if (prev && Array.from(els.dfTrackSelect.options).some((o) => o.value === prev)) {
+          els.dfTrackSelect.value = prev;
+        } else if (data.suggested_track && tracks.includes(data.suggested_track)) {
+          els.dfTrackSelect.value = data.suggested_track;
+        }
+        if (els.dfCustomTrackInput) {
+          els.dfCustomTrackInput.classList.toggle("hidden", els.dfTrackSelect.value !== "__custom__");
+        }
+      }
+      if (els.dfCreateLocalBtn) {
+        els.dfCreateLocalBtn.disabled = busy;
+        els.dfCreateLocalBtn.textContent = dfState.creatingLocal ? "Creating…" : "Create folder & GEMINI.md";
+      }
+    }
+
+    if (els.dfScanBtn) {
+      const hasUrl = Boolean((els.dfUrlInput && els.dfUrlInput.value.trim()) || linked);
+      const cliOk = !data || data.gdrive_available !== false;
+      els.dfScanBtn.disabled = busy || !hasUrl || !cliOk;
+      els.dfScanBtn.textContent = dfState.scanning ? "Scanning…" : "Scan folder";
+    }
+    if (els.dfScanHint && data && data.gdrive_available === false) {
+      els.dfScanHint.textContent = "Google Drive CLI is not available on this machine.";
+    } else if (els.dfScanHint && dfState.scan && dfState.scan.ok) {
+      const fname = dfState.scan.folder_name ? ` in “${dfState.scan.folder_name}”` : "";
+      els.dfScanHint.textContent = `${dfState.scan.count} item${dfState.scan.count === 1 ? "" : "s"} found${fname}.`;
+    } else if (els.dfScanHint) {
+      els.dfScanHint.textContent = "List Google Docs, Sheets, Slides, and subfolders inside this folder.";
+    }
+
+    if (els.dfScanList) {
+      els.dfScanList.innerHTML = "";
+      if (dfState.scan && dfState.scan.ok) {
+        els.dfScanList.classList.remove("hidden");
+        const items = Array.isArray(dfState.scan.items) ? dfState.scan.items : [];
+        if (items.length === 0) {
+          const empty = document.createElement("p");
+          empty.className = "df-scan-empty";
+          empty.textContent = "No files found in this Drive folder yet.";
+          els.dfScanList.appendChild(empty);
+        } else {
+          const linkedDocId = (data && data.linked_gdoc && data.linked_gdoc.doc_id) || "";
+          const canLinkDoc = Boolean(localInfo && localInfo.exists);
+          items.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "df-scan-row";
+
+            const meta = document.createElement("div");
+            meta.className = "df-scan-meta";
+            const nameEl = document.createElement("span");
+            nameEl.className = "df-scan-name";
+            nameEl.textContent = item.name;
+            nameEl.title = item.name;
+            const kindEl = document.createElement("span");
+            kindEl.className = "df-scan-kind";
+            kindEl.textContent = item.kind_label || item.kind;
+            meta.appendChild(nameEl);
+            meta.appendChild(kindEl);
+
+            const act = document.createElement("div");
+            act.className = "df-scan-actions";
+
+            if (item.kind === "doc") {
+              if (linkedDocId && item.id === linkedDocId) {
+                const linkedTag = document.createElement("span");
+                linkedTag.className = "df-linked-text";
+                linkedTag.textContent = "Linked Doc";
+                act.appendChild(linkedTag);
+              } else {
+                const linkBtn = document.createElement("button");
+                linkBtn.type = "button";
+                linkBtn.className = "btn btn-outlined btn-xs";
+                const isLinking = dfState.linkingDocId === item.id;
+                linkBtn.disabled = Boolean(dfState.linkingDocId) || !canLinkDoc;
+                linkBtn.textContent = isLinking ? "Linking…" : "Link as course Doc";
+                if (!canLinkDoc) {
+                  linkBtn.title = "Create a local authoring folder first so GEMINI.md can store the Doc link";
+                }
+                linkBtn.addEventListener("click", () => linkScannedDocInModal(item));
+                act.appendChild(linkBtn);
+              }
+            }
+
+            const openA = document.createElement("a");
+            openA.className = "btn btn-text btn-xs";
+            openA.href = item.url;
+            openA.target = "_blank";
+            openA.rel = "noopener";
+            openA.textContent = "Open ↗";
+            act.appendChild(openA);
+
+            row.appendChild(meta);
+            row.appendChild(act);
+            els.dfScanList.appendChild(row);
+          });
+        }
+      } else {
+        els.dfScanList.classList.add("hidden");
+      }
+    }
+  }
+
+  async function openDriveFolderModal(courseCode) {
+    if (!courseCode || !els.driveFolderModal) return;
+    closeAllTopbarMenus();
+    setNotifPopoverOpen(false);
+
+    state.driveFolder = {
+      open: true,
+      courseCode,
+      data: null,
+      loading: true,
+      saving: false,
+      creatingLocal: false,
+      scanning: false,
+      linkingDocId: "",
+      scan: null,
+      status: null,
+    };
+    const course = getCourse(courseCode);
+    if (els.dfUrlInput) {
+      els.dfUrlInput.value = (course && course.drive_folder && course.drive_folder.folder_url) || "";
+    }
+    els.driveFolderModal.classList.remove("hidden");
+    renderDriveFolderModal();
+
+    try {
+      const res = await fetch(`/api/courses/${encodeURIComponent(courseCode)}/drive-folder`, { cache: "no-store" });
+      const data = await res.json();
+      if (!state.driveFolder.open || state.driveFolder.courseCode !== courseCode) return;
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      state.driveFolder.data = data;
+      if (els.dfUrlInput) {
+        els.dfUrlInput.value = (data.drive_folder && data.drive_folder.folder_url) || "";
+      }
+    } catch (err) {
+      state.driveFolder.status = { kind: "error", text: `Could not load Drive folder details: ${err.message}` };
+    } finally {
+      state.driveFolder.loading = false;
+      renderDriveFolderModal();
+      if (els.dfUrlInput) els.dfUrlInput.focus();
+    }
+  }
+
+  async function saveDriveFolderUrl({ remove = false } = {}) {
+    const dfState = state.driveFolder;
+    if (!dfState.open || !dfState.courseCode || dfState.saving) return;
+    const rawUrl = remove ? "" : (els.dfUrlInput ? els.dfUrlInput.value.trim() : "");
+    if (!remove && !rawUrl) {
+      dfState.status = { kind: "error", text: "Paste a Google Drive folder URL or ID first." };
+      renderDriveFolderModal();
+      return;
+    }
+
+    dfState.saving = true;
+    dfState.status = null;
+    renderDriveFolderModal();
+
+    try {
+      const res = await fetch(`/api/courses/${encodeURIComponent(dfState.courseCode)}/drive-folder`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folder_url: rawUrl }),
+      });
+      const payload = await res.json();
+      if (!res.ok || !payload.ok) {
+        throw new Error(payload.error || `HTTP ${res.status}`);
+      }
+      if (dfState.data) {
+        dfState.data.drive_folder = payload.drive_folder;
+        if (payload.local_folder_exists && dfState.data.local_folder) {
+          dfState.data.local_folder.exists = true;
+          if (payload.gemini_path) dfState.data.local_folder.has_gemini_md = true;
+        }
+      }
+      if (els.dfUrlInput) {
+        els.dfUrlInput.value = (payload.drive_folder && payload.drive_folder.folder_url) || "";
+      }
+      if (remove) {
+        dfState.scan = null;
+        dfState.status = { kind: "ok", text: "Removed Google Drive folder link." };
+        showToast("Removed Google Drive folder link");
+      } else {
+        const msg = payload.gemini_updated
+          ? "Saved Google Drive folder and updated GEMINI.md"
+          : "Saved Google Drive folder";
+        dfState.status = { kind: "ok", text: msg };
+        showToast(msg);
+      }
+      await fetchCourses({ silent: true });
+      if (state.currentCourseCode) {
+        renderViewerChrome();
+        renderNotificationBell();
+      } else {
+        renderHome();
+      }
+    } catch (err) {
+      dfState.status = { kind: "error", text: err.message || "Could not save Google Drive folder." };
+    } finally {
+      dfState.saving = false;
+      renderDriveFolderModal();
+    }
+  }
+
+  async function createLocalCourseFolderFromModal() {
+    const dfState = state.driveFolder;
+    if (!dfState.open || !dfState.courseCode || dfState.creatingLocal) return;
+    let track = els.dfTrackSelect ? els.dfTrackSelect.value : "standalone";
+    if (track === "__custom__") {
+      track = els.dfCustomTrackInput ? els.dfCustomTrackInput.value.trim() : "";
+      if (!track) {
+        dfState.status = { kind: "error", text: "Enter a learning path slug (for example, agent-security)." };
+        renderDriveFolderModal();
+        return;
+      }
+    }
+
+    dfState.creatingLocal = true;
+    dfState.status = null;
+    renderDriveFolderModal();
+
+    try {
+      const folderUrl = els.dfUrlInput ? els.dfUrlInput.value.trim() : "";
+      const res = await fetch(`/api/courses/${encodeURIComponent(dfState.courseCode)}/drive-folder/create-local`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ track, folder_url: folderUrl }),
+      });
+      const payload = await res.json();
+      if (!res.ok || !payload.ok) {
+        throw new Error(payload.error || `HTTP ${res.status}`);
+      }
+      if (dfState.data) {
+        dfState.data.local_folder = {
+          exists: true,
+          path: payload.path,
+          name: payload.folder_name,
+          has_gemini_md: true,
+        };
+      }
+      dfState.status = { kind: "ok", text: `Created ${payload.folder_name} and GEMINI.md.` };
+      showToast(`Created ${payload.folder_name} and GEMINI.md`);
+      await fetchCourses({ silent: true });
+      if (state.currentCourseCode) {
+        renderViewerChrome();
+        renderNotificationBell();
+      } else {
+        renderHome();
+      }
+    } catch (err) {
+      dfState.status = { kind: "error", text: err.message || "Could not create local folder." };
+    } finally {
+      dfState.creatingLocal = false;
+      renderDriveFolderModal();
+    }
+  }
+
+  async function scanDriveFolderInModal() {
+    const dfState = state.driveFolder;
+    if (!dfState.open || !dfState.courseCode || dfState.scanning) return;
+    const rawUrl = els.dfUrlInput ? els.dfUrlInput.value.trim() : "";
+
+    dfState.scanning = true;
+    dfState.status = null;
+    renderDriveFolderModal();
+
+    try {
+      const res = await fetch(`/api/courses/${encodeURIComponent(dfState.courseCode)}/drive-folder/scan`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folder_url: rawUrl }),
+      });
+      const payload = await res.json();
+      if (!res.ok || !payload.ok) {
+        throw new Error(payload.error || `HTTP ${res.status}`);
+      }
+      dfState.scan = payload;
+      if (payload.folder_name && dfState.data && dfState.data.drive_folder) {
+        dfState.data.drive_folder.folder_name = payload.folder_name;
+      }
+    } catch (err) {
+      dfState.status = { kind: "error", text: err.message || "Could not scan Drive folder." };
+    } finally {
+      dfState.scanning = false;
+      renderDriveFolderModal();
+    }
+  }
+
+  async function linkScannedDocInModal(item) {
+    const dfState = state.driveFolder;
+    if (!dfState.open || !dfState.courseCode || !item || !item.id || dfState.linkingDocId) return;
+
+    dfState.linkingDocId = item.id;
+    dfState.status = null;
+    renderDriveFolderModal();
+
+    try {
+      const res = await fetch(`/api/courses/${encodeURIComponent(dfState.courseCode)}/drive-folder/link-doc`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ doc_id: item.id, doc_url: item.url }),
+      });
+      const payload = await res.json();
+      if (!res.ok || !payload.ok) {
+        throw new Error(payload.error || `HTTP ${res.status}`);
+      }
+      if (dfState.data) {
+        dfState.data.linked_gdoc = { doc_id: payload.doc_id, doc_url: payload.doc_url };
+      }
+      const tabPart = payload.tabs_found
+        ? ` (${payload.tabs_matched}/${payload.tabs_found} tabs matched)`
+        : "";
+      const msg = `Linked “${item.name}” in GEMINI.md${tabPart}`;
+      dfState.status = { kind: "ok", text: msg };
+      showToast(msg);
+      await fetchCourses({ silent: true });
+      if (state.currentCourseCode) {
+        renderViewerChrome();
+        renderNotificationBell();
+      }
+    } catch (err) {
+      dfState.status = { kind: "error", text: err.message || "Could not link Google Doc." };
+    } finally {
+      dfState.linkingDocId = "";
+      renderDriveFolderModal();
+    }
+  }
+
   function renderViewerChrome() {
     const course = getCourse(state.currentCourseCode);
     if (!course) {
@@ -9787,6 +10300,12 @@
     els.viewerCourseCode.textContent = course.display_code || course.code;
     els.viewerCourseTitle.textContent = course.title;
     els.courseMapBtn.classList.toggle("hidden", course.entry_type === "learning_path");
+    if (els.driveFolderMenuDesc) {
+      const hasDrive = Boolean(course.drive_folder && course.drive_folder.linked);
+      els.driveFolderMenuDesc.textContent = hasDrive
+        ? "Open or update this course's Drive folder"
+        : "Link this course's Google Drive folder";
+    }
     if (els.githubPublishBadge) {
       const pendingGitFiles = (course.modified_count || 0) + (course.untracked_count || 0);
       els.githubPublishBadge.textContent = String(pendingGitFiles);
@@ -11429,6 +11948,63 @@
       syncGdocsFromNotifications();
     }
   });
+  if (els.notifDriveConfigBtn) {
+    els.notifDriveConfigBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (state.currentCourseCode) openDriveFolderModal(state.currentCourseCode);
+    });
+  }
+  if (els.driveFolderMenuBtn) {
+    els.driveFolderMenuBtn.addEventListener("click", () => {
+      closeAllTopbarMenus();
+      if (state.currentCourseCode) openDriveFolderModal(state.currentCourseCode);
+    });
+  }
+  if (els.dfModalClose) {
+    els.dfModalClose.addEventListener("click", closeDriveFolderModal);
+  }
+  if (els.dfDoneBtn) {
+    els.dfDoneBtn.addEventListener("click", closeDriveFolderModal);
+  }
+  if (els.driveFolderModal) {
+    els.driveFolderModal.addEventListener("click", (e) => {
+      if (e.target === els.driveFolderModal) closeDriveFolderModal();
+    });
+  }
+  if (els.dfSaveBtn) {
+    els.dfSaveBtn.addEventListener("click", () => saveDriveFolderUrl({ remove: false }));
+  }
+  if (els.dfRemoveBtn) {
+    els.dfRemoveBtn.addEventListener("click", () => saveDriveFolderUrl({ remove: true }));
+  }
+  if (els.dfUrlInput) {
+    els.dfUrlInput.addEventListener("input", () => {
+      if (els.dfScanBtn && !state.driveFolder.scanning) {
+        els.dfScanBtn.disabled = !els.dfUrlInput.value.trim();
+      }
+    });
+    els.dfUrlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        saveDriveFolderUrl({ remove: false });
+      }
+    });
+  }
+  if (els.dfTrackSelect) {
+    els.dfTrackSelect.addEventListener("change", () => {
+      if (els.dfCustomTrackInput) {
+        const isCustom = els.dfTrackSelect.value === "__custom__";
+        els.dfCustomTrackInput.classList.toggle("hidden", !isCustom);
+        if (isCustom) els.dfCustomTrackInput.focus();
+      }
+    });
+  }
+  if (els.dfCreateLocalBtn) {
+    els.dfCreateLocalBtn.addEventListener("click", createLocalCourseFolderFromModal);
+  }
+  if (els.dfScanBtn) {
+    els.dfScanBtn.addEventListener("click", scanDriveFolderInModal);
+  }
   if (els.mdGdocsPrevBtn) {
     els.mdGdocsPrevBtn.addEventListener("click", () => {
       if (state.gdocsReview) focusGdocsReviewChange(state.gdocsReview.activeIdx - 1);
@@ -11555,6 +12131,11 @@
       if (state.openTopbarMenu) {
         e.preventDefault();
         closeAllTopbarMenus();
+        return;
+      }
+      if (els.driveFolderModal && !els.driveFolderModal.classList.contains("hidden")) {
+        e.preventDefault();
+        closeDriveFolderModal();
         return;
       }
       if (els.gdocsCompareModal && !els.gdocsCompareModal.classList.contains("hidden")) {

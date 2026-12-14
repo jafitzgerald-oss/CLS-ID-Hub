@@ -545,6 +545,8 @@
                   <div class="notif-card-actions">
                     <button id="notif-gdocs-check-btn" class="btn btn-outlined btn-xs" type="button">Check</button>
                     <button id="notif-gdocs-sync-btn" class="btn btn-filled btn-xs" type="button">Sync</button>
+                    <a id="notif-drive-open-link" class="btn btn-outlined btn-xs hidden" href="#" target="_blank" rel="noopener">Drive folder ↗</a>
+                    <button id="notif-drive-config-btn" class="btn btn-text btn-xs" type="button">Add Drive folder</button>
                   </div>
                 </section>
 
@@ -600,6 +602,16 @@
                 <span class="topbar-menu-item-copy">
                   <span class="topbar-menu-item-title">Course map</span>
                   <span class="topbar-menu-item-desc">Build and sync columns A–D to Google Sheets</span>
+                </span>
+              </button>
+
+              <button id="drive-folder-menu-btn" class="topbar-menu-item" type="button" role="menuitem">
+                <svg class="icon topbar-menu-item-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2Zm0 2 2 2h8v10H4V6h6Z"/>
+                </svg>
+                <span class="topbar-menu-item-copy">
+                  <span class="topbar-menu-item-title">Google Drive folder</span>
+                  <span id="drive-folder-menu-desc" class="topbar-menu-item-desc">Link this course's Google Drive folder</span>
                 </span>
               </button>
 
@@ -1746,6 +1758,69 @@
         </div>
       </div>
     </aside>
+  </div>
+
+  <!-- Google Drive Course Folder Modal -->
+  <div id="drive-folder-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="df-modal-title">
+    <div class="modal-card modal-card--drive">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="df-modal-title" class="modal-title">Google Drive folder</h2>
+          <p id="df-modal-subtitle" class="modal-subtitle">Link this course's Google Drive folder to CLS ID Hub and GEMINI.md.</p>
+        </div>
+        <div class="modal-header-right">
+          <a id="df-open-link" class="btn btn-outlined btn-xs hidden" href="#" target="_blank" rel="noopener">Open Drive folder ↗</a>
+          <button id="df-modal-close" class="icon-btn icon-btn-sm" type="button" aria-label="Close Google Drive folder dialog">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body df-modal-body">
+        <section class="df-section" aria-label="Folder link">
+          <label class="df-field">
+            <span class="df-field-label">Google Drive folder URL or ID</span>
+            <input id="df-url-input" class="cmap-input" type="text" placeholder="https://drive.google.com/drive/folders/..." spellcheck="false" />
+          </label>
+          <div class="df-actions-row">
+            <button id="df-save-btn" class="btn btn-filled btn-compact" type="button">Save folder URL</button>
+            <button id="df-remove-btn" class="btn btn-text btn-compact hidden" type="button">Remove link</button>
+          </div>
+          <p id="df-status-msg" class="df-status-msg hidden" role="status"></p>
+          <p id="df-local-info" class="df-local-info hidden"></p>
+        </section>
+
+        <section id="df-create-local-section" class="df-section df-section--divider hidden" aria-label="Create local authoring folder">
+          <h3 class="df-section-title">Create local authoring folder</h3>
+          <p class="df-section-desc">This course does not have a local folder under <code>~/Courses/partner-enablement/</code> yet. Create one so <code>GEMINI.md</code> and Google Docs sync stay organized.</p>
+          <div class="df-create-row">
+            <select id="df-track-select" class="cmap-select df-track-select" aria-label="Select learning path or standalone"></select>
+            <input id="df-custom-track-input" class="cmap-input df-custom-track hidden" type="text" placeholder="new-learning-path-slug" spellcheck="false" aria-label="Custom learning path slug" />
+            <button id="df-create-local-btn" class="btn btn-outlined btn-compact" type="button">Create folder &amp; GEMINI.md</button>
+          </div>
+        </section>
+
+        <section id="df-scan-section" class="df-section df-section--divider" aria-label="Files in Drive folder">
+          <div class="df-section-head">
+            <div>
+              <h3 class="df-section-title">Files in this Drive folder</h3>
+              <p id="df-scan-hint" class="df-section-desc">List Google Docs, Sheets, Slides, and subfolders inside this folder.</p>
+            </div>
+            <button id="df-scan-btn" class="btn btn-outlined btn-xs" type="button">Scan folder</button>
+          </div>
+          <div id="df-scan-list" class="df-scan-list hidden"></div>
+        </section>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-footer-left"></div>
+        <div class="modal-footer-actions">
+          <button id="df-done-btn" class="btn btn-outlined btn-compact" type="button">Close</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>

@@ -34,6 +34,7 @@ import backup_github
 import blueprint_reviewer
 import component_swapper
 import course_map_builder
+import drive_folder_manager
 import github_publish
 import sync_engine
 import work_tracker
@@ -118,7 +119,7 @@ mimetypes.add_type("text/yaml", ".yml")
 
 def load_state() -> dict[str, Any]:
     if not STATE_FILE.exists():
-        return {"starred": [], "markdown_dirs": {}, "course_maps": {}}
+        return {"starred": [], "markdown_dirs": {}, "course_maps": {}, "drive_folders": {}}
     try:
         data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
         starred = data.get("starred", [])
@@ -136,13 +137,75 @@ def load_state() -> dict[str, Any]:
             if isinstance(raw_cmaps, dict)
             else {}
         )
+        raw_drive = data.get("drive_folders", {})
+        drive_folders = (
+            {str(k): v for k, v in raw_drive.items() if isinstance(k, str) and isinstance(v, dict)}
+            if isinstance(raw_drive, dict)
+            else {}
+        )
         return {
             "starred": sorted({str(c) for c in starred if isinstance(c, str)}),
             "markdown_dirs": md_dirs,
             "course_maps": course_maps,
+            "drive_folders": drive_folders,
         }
     except Exception:
-        return {"starred": [], "markdown_dirs": {}, "course_maps": {}}
+        return {"starred": [], "markdown_dirs": {}, "course_maps": {}, "drive_folders": {}}
+
+
+def get_drive_folder_info(
+    course_code: str,
+    md_dir: Path | None = None,
+    state: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    st = state if state is not None else load_state()
+    saved = st.get("drive_folders", {}).get(course_code, {})
+    folder_id = ""
+    folder_url = ""
+    resource_key = ""
+    folder_name = ""
+    source = ""
+
+    if isinstance(saved, dict) and saved.get("folder_id"):
+        folder_id = str(saved.get("folder_id") or "").strip()
+        folder_url = str(saved.get("folder_url") or "").strip()
+        resource_key = str(saved.get("resource_key") or "").strip()
+        folder_name = str(saved.get("folder_name") or "").strip()
+        source = "state"
+    elif md_dir is not None:
+        from_gem = drive_folder_manager.extract_drive_folder_from_gemini(md_dir)
+        if from_gem.get("folder_id"):
+            folder_id = from_gem["folder_id"]
+            folder_url = from_gem["folder_url"]
+            resource_key = from_gem.get("resource_key", "")
+            source = "gemini_md"
+
+    return {
+        "linked": bool(folder_id and folder_url),
+        "folder_id": folder_id,
+        "folder_url": folder_url,
+        "resource_key": resource_key,
+        "folder_name": folder_name,
+        "source": source,
+    }
+
+
+def save_drive_folder_info(course_code: str, info: dict[str, Any] | None) -> dict[str, Any]:
+    st = load_state()
+    df = dict(st.get("drive_folders", {}))
+    if not info or not info.get("folder_id"):
+        df.pop(course_code, None)
+    else:
+        df[course_code] = {
+            "folder_id": str(info.get("folder_id") or "").strip(),
+            "folder_url": str(info.get("folder_url") or "").strip(),
+            "resource_key": str(info.get("resource_key") or "").strip(),
+            "folder_name": str(info.get("folder_name") or "").strip(),
+            "updated_at": dt.datetime.now(tz=dt.timezone.utc).isoformat(),
+        }
+    st["drive_folders"] = df
+    save_state(st)
+    return df.get(course_code, {})
 
 
 def get_course_map_config(course_code: str, state: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -1894,6 +1957,7 @@ def discover_courses(repo_dir: Path) -> dict[str, Any]:
         open_review_count, resolved_review_count = sync_engine.review_counts(course_reviews)
         gdocs_cfg = parse_gemini_gdocs_config(md_dir) if md_dir else None
         issue_summary = github_publish.get_course_issue_summary(code, entry, md_dir, gdocs_cfg=gdocs_cfg)
+        drive_folder = get_drive_folder_info(code, md_dir=md_dir, state=state)
 
         courses.append(
             {
@@ -1908,6 +1972,8 @@ def discover_courses(repo_dir: Path) -> dict[str, Any]:
                 "has_manifest": (entry / "course_manifest.yaml").exists(),
                 "has_markdown": bool(md_files),
                 "markdown_dir_name": md_dir.name if md_dir else "",
+                "markdown_dir_path": str(md_dir) if md_dir else "",
+                "drive_folder": drive_folder,
                 "markdown_files": md_files,
                 "open_review_count": open_review_count,
                 "resolved_review_count": resolved_review_count,
@@ -2502,6 +2568,45 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
             self.send_json(payload)
             return
 
+        m_df = re.fullmatch(r"/api/courses/([A-Za-z0-9._-]+)/drive-folder", clean_path)
+        if m_df:
+            course_code = m_df.group(1)
+            course_dir, md_dir, err, status = self.resolve_course_markdown_dir(course_code)
+            if course_dir is None:
+                self.send_json({"error": err or "Unknown course"}, status=status)
+                return
+            manifest = parse_manifest(course_dir / "course_manifest.yaml")
+            course_title = manifest.get("title", "")
+            if not course_title:
+                idx_candidates = sorted(course_dir.glob("*_index.html"))
+                if idx_candidates:
+                    course_title = clean_title_suffix(extract_html_meta(idx_candidates[0]).get("title", ""))
+            course_title = course_title or humanize_slug(course_code)
+            drive_info = get_drive_folder_info(course_code, md_dir=md_dir)
+            gdocs_cfg = parse_gemini_gdocs_config(md_dir) if md_dir else {}
+            self.send_json(
+                {
+                    "ok": True,
+                    "course_code": course_code,
+                    "course_title": course_title,
+                    "drive_folder": drive_info,
+                    "local_folder": {
+                        "exists": bool(md_dir and md_dir.is_dir()),
+                        "path": str(md_dir) if md_dir else "",
+                        "name": md_dir.name if md_dir else "",
+                        "has_gemini_md": bool(md_dir and (md_dir / "GEMINI.md").is_file()),
+                    },
+                    "linked_gdoc": {
+                        "doc_id": str(gdocs_cfg.get("doc_id") or ""),
+                        "doc_url": str(gdocs_cfg.get("doc_url") or ""),
+                    },
+                    "available_tracks": drive_folder_manager.list_partner_enablement_tracks(),
+                    "suggested_track": manifest.get("learning_path") or "agent-security",
+                    "gdrive_available": Path(drive_folder_manager.GDRIVE_BIN).is_file(),
+                }
+            )
+            return
+
         m_cmap = re.fullmatch(r"/api/courses/([A-Za-z0-9._-]+)/course-map", clean_path)
         if m_cmap:
             course_code = m_cmap.group(1)
@@ -2894,6 +2999,60 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                     "saved_locally": True,
                     "file": file_payload,
                     "course_map_sync": course_map_sync,
+                }
+            )
+            return
+
+        m_df_put = re.fullmatch(r"/api/courses/([A-Za-z0-9._-]+)/drive-folder", clean_path)
+        if m_df_put:
+            course_code = m_df_put.group(1)
+            course_dir, md_dir, err, status = self.resolve_course_markdown_dir(course_code)
+            if course_dir is None:
+                self.send_json({"error": err or "Unknown course"}, status=status)
+                return
+            body, body_err, body_status = self.read_json_body(16384)
+            if body_err or body is None:
+                self.send_json({"error": body_err or "Invalid request"}, status=body_status)
+                return
+            raw_url = str(body.get("folder_url") or body.get("url") or "").strip()
+            parsed_df = drive_folder_manager.parse_drive_folder_input(raw_url)
+            if parsed_df.get("error"):
+                self.send_json({"error": parsed_df["error"]}, status=HTTPStatus.BAD_REQUEST)
+                return
+
+            manifest = parse_manifest(course_dir / "course_manifest.yaml")
+            course_title = manifest.get("title", "")
+            if not course_title:
+                idx_candidates = sorted(course_dir.glob("*_index.html"))
+                if idx_candidates:
+                    course_title = clean_title_suffix(extract_html_meta(idx_candidates[0]).get("title", ""))
+            course_title = course_title or humanize_slug(course_code)
+
+            if parsed_df.get("folder_id"):
+                save_drive_folder_info(course_code, parsed_df)
+            else:
+                save_drive_folder_info(course_code, None)
+
+            gemini_res: dict[str, Any] = {"updated": False, "created": False, "gemini_path": ""}
+            if md_dir is not None and md_dir.is_dir():
+                gemini_res = drive_folder_manager.sync_drive_folder_to_gemini(
+                    md_dir,
+                    course_code=course_code,
+                    course_title=course_title,
+                    repo_dir=self.repo_dir,
+                    folder_url=parsed_df.get("folder_url", ""),
+                )
+
+            drive_info = get_drive_folder_info(course_code, md_dir=md_dir)
+            self.send_json(
+                {
+                    "ok": True,
+                    "course_code": course_code,
+                    "drive_folder": drive_info,
+                    "gemini_updated": bool(gemini_res.get("updated") or gemini_res.get("created")),
+                    "gemini_created": bool(gemini_res.get("created")),
+                    "gemini_path": gemini_res.get("gemini_path", ""),
+                    "local_folder_exists": bool(md_dir and md_dir.is_dir()),
                 }
             )
             return
@@ -4092,6 +4251,133 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                     "tracker": tracker_resp,
                 }
             )
+            return
+
+        m_df_create = re.fullmatch(r"/api/courses/([A-Za-z0-9._-]+)/drive-folder/create-local", clean_path)
+        if m_df_create:
+            course_code = m_df_create.group(1)
+            course_dir, existing_md_dir, err, status = self.resolve_course_markdown_dir(course_code)
+            if course_dir is None:
+                self.send_json({"error": err or "Unknown course"}, status=status)
+                return
+            body, body_err, body_status = self.read_json_body(16384)
+            if body_err or body is None:
+                self.send_json({"error": body_err or "Invalid request"}, status=body_status)
+                return
+            track = str(body.get("track") or "standalone").strip()
+            raw_url = str(body.get("folder_url") or "").strip()
+            drive_info = get_drive_folder_info(course_code, md_dir=existing_md_dir)
+            folder_url = drive_info.get("folder_url", "")
+            if raw_url:
+                parsed_df = drive_folder_manager.parse_drive_folder_input(raw_url)
+                if parsed_df.get("error"):
+                    self.send_json({"error": parsed_df["error"]}, status=HTTPStatus.BAD_REQUEST)
+                    return
+                if parsed_df.get("folder_id"):
+                    save_drive_folder_info(course_code, parsed_df)
+                    folder_url = parsed_df["folder_url"]
+
+            manifest = parse_manifest(course_dir / "course_manifest.yaml")
+            course_title = manifest.get("title", "")
+            if not course_title:
+                idx_candidates = sorted(course_dir.glob("*_index.html"))
+                if idx_candidates:
+                    course_title = clean_title_suffix(extract_html_meta(idx_candidates[0]).get("title", ""))
+            course_title = course_title or humanize_slug(course_code)
+
+            created = drive_folder_manager.create_local_course_folder(
+                course_code=course_code,
+                course_title=course_title,
+                track=track,
+                repo_dir=self.repo_dir,
+                folder_url=folder_url,
+            )
+            if not created.get("ok"):
+                self.send_json({"error": created.get("error") or "Could not create local folder"}, status=HTTPStatus.BAD_REQUEST)
+                return
+            st = load_state()
+            md_dirs = dict(st.get("markdown_dirs", {}))
+            md_dirs[course_code] = created["path"]
+            st["markdown_dirs"] = md_dirs
+            save_state(st)
+            self.send_json(created)
+            return
+
+        m_df_scan = re.fullmatch(r"/api/courses/([A-Za-z0-9._-]+)/drive-folder/scan", clean_path)
+        if m_df_scan:
+            course_code = m_df_scan.group(1)
+            course_dir, md_dir, err, status = self.resolve_course_markdown_dir(course_code)
+            if course_dir is None:
+                self.send_json({"error": err or "Unknown course"}, status=status)
+                return
+            body, body_err, _ = self.read_json_body(16384)
+            if body_err or body is None:
+                body = {}
+            raw_url = str(body.get("folder_url") or "").strip()
+            if raw_url:
+                parsed_df = drive_folder_manager.parse_drive_folder_input(raw_url)
+                if parsed_df.get("error"):
+                    self.send_json({"error": parsed_df["error"]}, status=HTTPStatus.BAD_REQUEST)
+                    return
+                folder_id = parsed_df.get("folder_id", "")
+            else:
+                drive_info = get_drive_folder_info(course_code, md_dir=md_dir)
+                folder_id = drive_info.get("folder_id", "")
+
+            scan = drive_folder_manager.scan_drive_folder(folder_id)
+            if not scan.get("ok"):
+                self.send_json({"error": scan.get("error") or "Could not scan Drive folder"}, status=HTTPStatus.BAD_GATEWAY)
+                return
+            # Cache discovered folder_name in state if already stored
+            if scan.get("folder_name"):
+                st = load_state()
+                existing_df = st.get("drive_folders", {}).get(course_code)
+                if isinstance(existing_df, dict) and existing_df.get("folder_id") == folder_id:
+                    existing_df["folder_name"] = scan["folder_name"]
+                    save_state(st)
+            self.send_json(scan)
+            return
+
+        m_df_link = re.fullmatch(r"/api/courses/([A-Za-z0-9._-]+)/drive-folder/link-doc", clean_path)
+        if m_df_link:
+            course_code = m_df_link.group(1)
+            course_dir, md_dir, err, status = self.resolve_course_markdown_dir(course_code)
+            if course_dir is None:
+                self.send_json({"error": err or "Unknown course"}, status=status)
+                return
+            if md_dir is None or not md_dir.is_dir():
+                self.send_json(
+                    {"error": "Create a local authoring folder first so GEMINI.md can store the Google Doc link."},
+                    status=HTTPStatus.BAD_REQUEST,
+                )
+                return
+            body, body_err, body_status = self.read_json_body(16384)
+            if body_err or body is None:
+                self.send_json({"error": body_err or "Invalid request"}, status=body_status)
+                return
+            doc_id = str(body.get("doc_id") or "").strip()
+            doc_url = str(body.get("doc_url") or "").strip()
+            manifest = parse_manifest(course_dir / "course_manifest.yaml")
+            course_title = manifest.get("title", "")
+            if not course_title:
+                idx_candidates = sorted(course_dir.glob("*_index.html"))
+                if idx_candidates:
+                    course_title = clean_title_suffix(extract_html_meta(idx_candidates[0]).get("title", ""))
+            course_title = course_title or humanize_slug(course_code)
+            drive_info = get_drive_folder_info(course_code, md_dir=md_dir)
+            res = drive_folder_manager.link_google_doc_to_gemini(
+                md_dir,
+                course_code=course_code,
+                course_title=course_title,
+                repo_dir=self.repo_dir,
+                doc_id=doc_id,
+                doc_url=doc_url,
+                folder_url=drive_info.get("folder_url", ""),
+            )
+            if not res.get("ok"):
+                self.send_json({"error": res.get("error") or "Could not link Google Doc"}, status=HTTPStatus.BAD_REQUEST)
+                return
+            self.send_json(res)
             return
 
         m_sync = re.fullmatch(r"/api/courses/([A-Za-z0-9._-]+)/markdown/sync", clean_path)
