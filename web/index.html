@@ -17,6 +17,7 @@
   />
   <script src="/preload.js"></script>
   <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="/static/jetski_drawer.css" />
 </head>
 <body>
   <div id="app" class="app-root">
@@ -51,6 +52,12 @@
             </svg>
             <span>Open Jetski chat</span>
           </button>
+          <a id="home-jetski-guide-link" class="btn btn-outlined btn-compact" href="/jetski-guide" target="_blank" rel="noopener" title="Open the interactive Jetski Guide for Instructional Designers in a new browser tab">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1Zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5Z"/>
+            </svg>
+            <span>Jetski guide</span>
+          </a>
           <a id="home-catalog-link" class="btn btn-outlined btn-compact" href="/component-catalog" target="_blank" rel="noopener" title="Open your local Component Catalog reference in a new browser tab">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="currentColor" d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/>
@@ -132,6 +139,89 @@
               </div>
             </div>
           </div>
+          <button id="home-check-docs-btn" class="btn btn-outlined btn-compact check-docs-btn" type="button" title="Check linked Google Docs for remote edits across active courses">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M12 4V1L8 5l4 4V6a6 6 0 1 1-5.65 4H4.26A8 8 0 1 0 12 4Z"/>
+            </svg>
+            <span id="home-check-docs-label">Check Docs</span>
+          </button>
+          <div id="home-notif-wrap" class="notif-bell-wrap">
+            <button id="home-notif-bell-btn" class="icon-btn notif-bell-btn" type="button" title="Notifications" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false" aria-controls="home-notif-popover">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2Zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2Zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6Z"/>
+              </svg>
+              <span id="home-notif-bell-badge" class="notif-bell-badge hidden" aria-hidden="true">0</span>
+            </button>
+
+            <div id="home-notif-popover" class="notif-popover hidden" role="dialog" aria-labelledby="home-notif-popover-title">
+              <div class="notif-popover-header">
+                <span id="home-notif-popover-title" class="notif-popover-title">Notifications</span>
+                <button id="home-notif-popover-close" class="icon-btn icon-btn-sm" type="button" aria-label="Close notifications">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="notif-popover-body">
+                <section id="home-notif-courses-card" class="notif-card">
+                  <div class="notif-card-head">
+                    <div class="notif-card-title-wrap">
+                      <span id="home-notif-courses-dot" class="notif-status-dot notif-status-dot--muted" aria-hidden="true"></span>
+                      <span class="notif-card-title">Active courses</span>
+                    </div>
+                    <span id="home-notif-courses-pill" class="notif-count-pill hidden">0</span>
+                  </div>
+                  <p id="home-notif-courses-text" class="notif-card-text">Checking active courses…</p>
+                  <div id="home-notif-courses-list" class="home-notif-list hidden"></div>
+                </section>
+
+                <section id="home-notif-gdocs-card" class="notif-card">
+                  <div class="notif-card-head">
+                    <div class="notif-card-title-wrap">
+                      <span id="home-notif-gdocs-dot" class="notif-status-dot notif-status-dot--muted" aria-hidden="true"></span>
+                      <span class="notif-card-title">Google Doc sync</span>
+                    </div>
+                    <span id="home-notif-gdocs-pill" class="notif-count-pill hidden">0</span>
+                  </div>
+                  <p id="home-notif-gdocs-text" class="notif-card-text">Checking linked Google Doc tabs…</p>
+                  <div id="home-notif-gdocs-list" class="home-notif-list hidden"></div>
+                  <div class="notif-card-actions">
+                    <button id="home-notif-gdocs-check-btn" class="btn btn-outlined btn-xs" type="button">Check Google Docs</button>
+                  </div>
+                </section>
+
+                <section id="home-notif-components-card" class="notif-card">
+                  <div class="notif-card-head">
+                    <div class="notif-card-title-wrap">
+                      <span id="home-notif-components-dot" class="notif-status-dot notif-status-dot--muted" aria-hidden="true"></span>
+                      <span class="notif-card-title">Component library</span>
+                    </div>
+                    <span id="home-notif-components-pill" class="notif-count-pill hidden">0</span>
+                  </div>
+                  <p id="home-notif-components-text" class="notif-card-text">Checking GitHub component library…</p>
+                  <div id="home-notif-components-list" class="home-notif-list hidden"></div>
+                  <div class="notif-card-actions">
+                    <button id="home-notif-components-view-btn" class="btn btn-filled btn-xs hidden" type="button">View changes</button>
+                    <button id="home-notif-components-check-btn" class="btn btn-outlined btn-xs" type="button">Check GitHub</button>
+                  </div>
+                </section>
+
+                <section id="home-notif-system-card" class="notif-card">
+                  <div class="notif-card-head">
+                    <div class="notif-card-title-wrap">
+                      <span id="home-notif-system-dot" class="notif-status-dot notif-status-dot--muted" aria-hidden="true"></span>
+                      <span class="notif-card-title">System and backup</span>
+                    </div>
+                  </div>
+                  <p id="home-notif-system-text" class="notif-card-text">Checking server and GitHub backup status…</p>
+                  <div class="notif-card-actions">
+                    <button id="home-notif-system-open-btn" class="btn btn-outlined btn-xs" type="button">Open system and backup</button>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
           <a id="home-newtab-link" class="btn btn-outlined btn-compact" href="/" target="_blank" rel="noopener" title="Open CLS ID Hub in a new browser tab">
             <span>Open in new tab</span>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -143,10 +233,34 @@
               <path fill="currentColor" d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.1a6 6 0 1 1-1.45-6.2L13 11h7V4l-2.35 2.35Z"/>
             </svg>
           </button>
+          <button class="jd-trigger-btn" type="button" data-jetski-drawer-trigger aria-haspopup="dialog" aria-expanded="false" title="Ask Jetski" aria-label="Ask Jetski">
+            <svg class="jd-trigger-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M12 2c.7 4.4 2.6 6.3 7 7-4.4.7-6.3 2.6-7 7-.7-4.4-2.6-6.3-7-7 4.4-.7 6.3-2.6 7-7Z"/>
+              <path fill="#34A853" d="M18.5 14.5c.35 2.1 1.3 3.05 3.5 3.4-2.2.35-3.15 1.3-3.5 3.4-.35-2.1-1.3-3.05-3.5-3.4 2.2-.35 3.15-1.3 3.5-3.4Z"/>
+              <path fill="#FBBC04" d="M5.5 15.5c.25 1.5.9 2.15 2.5 2.4-1.6.25-2.25.9-2.5 2.4-.25-1.5-.9-2.15-2.5-2.4 1.6-.25 2.25-.9 2.5-2.4Z"/>
+            </svg>
+            <span class="jd-trigger-label">Ask Jetski</span>
+          </button>
         </div>
       </header>
 
       <main class="home-main">
+        <!-- GitHub Component Library Update Alert Banner (shown only when remote updates exist) -->
+        <section id="home-components-update-banner" class="home-comp-banner hidden" role="status" aria-live="polite" aria-label="Component library update alert">
+          <div class="home-comp-banner-copy">
+            <div class="home-comp-banner-head">
+              <span class="notif-status-dot notif-status-dot--amber" aria-hidden="true"></span>
+              <h2 id="home-comp-banner-title" class="home-comp-banner-title">Component library updated on GitHub</h2>
+            </div>
+            <p id="home-comp-banner-text" class="home-comp-banner-text"></p>
+          </div>
+          <div class="home-comp-banner-actions">
+            <button id="home-comp-banner-view-btn" class="btn btn-filled btn-compact" type="button">View changes</button>
+            <button id="home-comp-banner-copy-btn" class="btn btn-outlined btn-compact" type="button">Copy sync prompt</button>
+            <button id="home-comp-banner-dismiss-btn" class="btn btn-text btn-compact" type="button">Dismiss</button>
+          </div>
+        </section>
+
         <!-- Top Active Course Summary Card -->
         <section id="feature-banner" class="gc-hero-banner hidden" aria-label="Active course highlight">
           <div class="gc-hero-copy">
@@ -513,6 +627,13 @@
             </button>
           </div>
 
+          <button id="viewer-check-docs-btn" class="btn btn-outlined btn-compact check-docs-btn" type="button" title="Check linked Google Doc tabs for remote edits">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M12 4V1L8 5l4 4V6a6 6 0 1 1-5.65 4H4.26A8 8 0 1 0 12 4Z"/>
+            </svg>
+            <span id="viewer-check-docs-label">Check Docs</span>
+          </button>
+
           <div class="notif-bell-wrap">
             <button id="notif-bell-btn" class="icon-btn notif-bell-btn" type="button" title="Notifications: Google Doc edits &amp; Blueprint gap review" aria-label="Notifications" aria-haspopup="dialog" aria-expanded="false">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -542,6 +663,7 @@
                   </div>
                   <p id="notif-gdocs-text" class="notif-card-text">Checking Google Doc status…</p>
                   <p id="notif-gdocs-baseline-note" class="notif-baseline-note hidden"></p>
+                  <div id="notif-gdocs-other-list" class="home-notif-list hidden"></div>
                   <div class="notif-card-actions">
                     <button id="notif-gdocs-check-btn" class="btn btn-outlined btn-xs" type="button">Check</button>
                     <button id="notif-gdocs-sync-btn" class="btn btn-filled btn-xs" type="button">Sync</button>
@@ -629,6 +751,14 @@
               </a>
             </div>
           </div>
+          <button class="jd-trigger-btn" type="button" data-jetski-drawer-trigger aria-haspopup="dialog" aria-expanded="false" title="Ask Jetski" aria-label="Ask Jetski">
+            <svg class="jd-trigger-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M12 2c.7 4.4 2.6 6.3 7 7-4.4.7-6.3 2.6-7 7-.7-4.4-2.6-6.3-7-7 4.4-.7 6.3-2.6 7-7Z"/>
+              <path fill="#34A853" d="M18.5 14.5c.35 2.1 1.3 3.05 3.5 3.4-2.2.35-3.15 1.3-3.5 3.4-.35-2.1-1.3-3.05-3.5-3.4 2.2-.35 3.15-1.3 3.5-3.4Z"/>
+              <path fill="#FBBC04" d="M5.5 15.5c.25 1.5.9 2.15 2.5 2.4-1.6.25-2.25.9-2.5 2.4-.25-1.5-.9-2.15-2.5-2.4 1.6-.25 2.25-.9 2.5-2.4Z"/>
+            </svg>
+            <span class="jd-trigger-label">Ask Jetski</span>
+          </button>
         </div>
       </header>
 
@@ -997,6 +1127,14 @@
               <path fill="currentColor" d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7Zm5 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7Z"/>
             </svg>
           </a>
+          <button class="jd-trigger-btn" type="button" data-jetski-drawer-trigger aria-haspopup="dialog" aria-expanded="false" title="Ask Jetski" aria-label="Ask Jetski">
+            <svg class="jd-trigger-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M12 2c.7 4.4 2.6 6.3 7 7-4.4.7-6.3 2.6-7 7-.7-4.4-2.6-6.3-7-7 4.4-.7 6.3-2.6 7-7Z"/>
+              <path fill="#34A853" d="M18.5 14.5c.35 2.1 1.3 3.05 3.5 3.4-2.2.35-3.15 1.3-3.5 3.4-.35-2.1-1.3-3.05-3.5-3.4 2.2-.35 3.15-1.3 3.5-3.4Z"/>
+              <path fill="#FBBC04" d="M5.5 15.5c.25 1.5.9 2.15 2.5 2.4-1.6.25-2.25.9-2.5 2.4-.25-1.5-.9-2.15-2.5-2.4 1.6-.25 2.25-.9 2.5-2.4Z"/>
+            </svg>
+            <span class="jd-trigger-label">Ask Jetski</span>
+          </button>
         </div>
       </header>
 
@@ -1824,8 +1962,69 @@
     </div>
   </div>
 
+  <!-- GitHub Component Library Updates Modal -->
+  <div id="comp-updates-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="comp-upd-modal-title">
+    <div class="modal-card modal-card--comp-updates">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="comp-upd-modal-title" class="modal-title">Component library updates on GitHub</h2>
+          <p id="comp-upd-modal-subtitle" class="modal-subtitle">Comparing local checkout against watched GitHub branches under skills/pls_course_skills.</p>
+        </div>
+        <div class="modal-header-right">
+          <button id="comp-upd-recheck-btn" class="btn btn-outlined btn-xs" type="button">Check GitHub</button>
+          <a class="btn btn-outlined btn-xs" href="/component-catalog" target="_blank" rel="noopener">Open Component catalog</a>
+          <button id="comp-upd-close-btn" class="icon-btn icon-btn-sm" type="button" aria-label="Close component library updates dialog">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body comp-upd-body">
+        <div id="comp-upd-notice" class="comp-upd-notice hidden" role="status"></div>
+        <div id="comp-upd-branch-tabs" class="comp-upd-tabs hidden" role="tablist" aria-label="Watched GitHub branches"></div>
+
+        <section class="comp-upd-section" aria-label="New commits on GitHub">
+          <div class="comp-upd-section-head">
+            <h3 class="comp-upd-section-title">New commits</h3>
+            <span id="comp-upd-commits-count" class="comp-upd-meta"></span>
+          </div>
+          <div id="comp-upd-commits-list" class="comp-upd-commits-list"></div>
+        </section>
+
+        <section class="comp-upd-section" aria-label="Changed files">
+          <div class="comp-upd-section-head">
+            <h3 class="comp-upd-section-title">Changed files</h3>
+            <span id="comp-upd-files-count" class="comp-upd-meta"></span>
+          </div>
+          <ul id="comp-upd-files-list" class="comp-upd-files-list"></ul>
+        </section>
+
+        <section class="comp-upd-section" aria-label="Git diff preview">
+          <div class="comp-upd-section-head">
+            <h3 class="comp-upd-section-title">Diff preview (read-only)</h3>
+            <button id="comp-upd-load-diff-btn" class="btn btn-outlined btn-xs" type="button">Show full diff</button>
+          </div>
+          <pre id="comp-upd-diff-pre" class="comp-upd-diff-pre hidden"></pre>
+        </section>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-footer-left">
+          <button id="comp-upd-dismiss-btn" class="btn btn-text btn-compact" type="button">Dismiss until next update</button>
+        </div>
+        <div class="modal-footer-actions">
+          <button id="comp-upd-copy-prompt-btn" class="btn btn-filled btn-compact" type="button">Copy sync prompt</button>
+          <button id="comp-upd-done-btn" class="btn btn-outlined btn-compact" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="/static/app.js" defer></script>
+  <script src="/static/jetski_drawer.js" defer></script>
 </body>
 </html>

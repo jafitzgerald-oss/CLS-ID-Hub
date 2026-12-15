@@ -68,6 +68,20 @@
     gdocsReview: null, // { courseCode, mdFile, htmlFile, check, markdown, html, changes, activeIdx, applying }
     lastGdocsCheckAt: 0,
     notifOpen: false,
+    gdocsNotif: {
+      checking: false,
+      loaded: false,
+      lastCheckedAt: "",
+      checkedTabsCount: 0,
+      coursesChecked: 0,
+      error: "",
+      items: [],
+      pollTimer: null,
+      manualToastPending: false,
+    },
+    homeNotif: {
+      open: false,
+    },
     autostart: {
       open: false,
       loading: false,
@@ -170,6 +184,17 @@
       scan: null,
       status: null, // { kind: "ok"|"error", text: "" }
     },
+    componentUpdates: {
+      checking: false,
+      data: null,
+      error: "",
+      pollTimer: null,
+      manualToastPending: false,
+      modalOpen: false,
+      selectedRef: "",
+      diffCache: {},
+      loadingDiff: false,
+    },
     diffContext: null,
     conflictContext: null,
     viewerSyncError: null, // { courseCode, mdFile, htmlFile, message, reason, docUrl, tabLabel, sync }
@@ -207,6 +232,58 @@
     backupNotice: document.getElementById("backup-notice"),
     backupTimerDetail: document.getElementById("backup-timer-detail"),
     backupTimerSwitch: document.getElementById("backup-timer-switch"),
+    homeNotifWrap: document.getElementById("home-notif-wrap"),
+    homeCheckDocsBtn: document.getElementById("home-check-docs-btn"),
+    homeCheckDocsLabel: document.getElementById("home-check-docs-label"),
+    viewerCheckDocsBtn: document.getElementById("viewer-check-docs-btn"),
+    viewerCheckDocsLabel: document.getElementById("viewer-check-docs-label"),
+    homeNotifBellBtn: document.getElementById("home-notif-bell-btn"),
+    homeNotifBellBadge: document.getElementById("home-notif-bell-badge"),
+    homeNotifPopover: document.getElementById("home-notif-popover"),
+    homeNotifPopoverClose: document.getElementById("home-notif-popover-close"),
+    homeNotifCoursesCard: document.getElementById("home-notif-courses-card"),
+    homeNotifCoursesDot: document.getElementById("home-notif-courses-dot"),
+    homeNotifCoursesPill: document.getElementById("home-notif-courses-pill"),
+    homeNotifCoursesText: document.getElementById("home-notif-courses-text"),
+    homeNotifCoursesList: document.getElementById("home-notif-courses-list"),
+    homeNotifGdocsCard: document.getElementById("home-notif-gdocs-card"),
+    homeNotifGdocsDot: document.getElementById("home-notif-gdocs-dot"),
+    homeNotifGdocsPill: document.getElementById("home-notif-gdocs-pill"),
+    homeNotifGdocsText: document.getElementById("home-notif-gdocs-text"),
+    homeNotifGdocsList: document.getElementById("home-notif-gdocs-list"),
+    homeNotifGdocsCheckBtn: document.getElementById("home-notif-gdocs-check-btn"),
+    homeNotifComponentsCard: document.getElementById("home-notif-components-card"),
+    homeNotifComponentsDot: document.getElementById("home-notif-components-dot"),
+    homeNotifComponentsPill: document.getElementById("home-notif-components-pill"),
+    homeNotifComponentsText: document.getElementById("home-notif-components-text"),
+    homeNotifComponentsList: document.getElementById("home-notif-components-list"),
+    homeNotifComponentsViewBtn: document.getElementById("home-notif-components-view-btn"),
+    homeNotifComponentsCheckBtn: document.getElementById("home-notif-components-check-btn"),
+    homeNotifSystemCard: document.getElementById("home-notif-system-card"),
+    homeNotifSystemDot: document.getElementById("home-notif-system-dot"),
+    homeNotifSystemText: document.getElementById("home-notif-system-text"),
+    homeNotifSystemOpenBtn: document.getElementById("home-notif-system-open-btn"),
+    homeComponentsUpdateBanner: document.getElementById("home-components-update-banner"),
+    homeCompBannerTitle: document.getElementById("home-comp-banner-title"),
+    homeCompBannerText: document.getElementById("home-comp-banner-text"),
+    homeCompBannerViewBtn: document.getElementById("home-comp-banner-view-btn"),
+    homeCompBannerCopyBtn: document.getElementById("home-comp-banner-copy-btn"),
+    homeCompBannerDismissBtn: document.getElementById("home-comp-banner-dismiss-btn"),
+    compUpdatesModal: document.getElementById("comp-updates-modal"),
+    compUpdModalSubtitle: document.getElementById("comp-upd-modal-subtitle"),
+    compUpdRecheckBtn: document.getElementById("comp-upd-recheck-btn"),
+    compUpdCloseBtn: document.getElementById("comp-upd-close-btn"),
+    compUpdNotice: document.getElementById("comp-upd-notice"),
+    compUpdBranchTabs: document.getElementById("comp-upd-branch-tabs"),
+    compUpdCommitsCount: document.getElementById("comp-upd-commits-count"),
+    compUpdCommitsList: document.getElementById("comp-upd-commits-list"),
+    compUpdFilesCount: document.getElementById("comp-upd-files-count"),
+    compUpdFilesList: document.getElementById("comp-upd-files-list"),
+    compUpdLoadDiffBtn: document.getElementById("comp-upd-load-diff-btn"),
+    compUpdDiffPre: document.getElementById("comp-upd-diff-pre"),
+    compUpdDismissBtn: document.getElementById("comp-upd-dismiss-btn"),
+    compUpdCopyPromptBtn: document.getElementById("comp-upd-copy-prompt-btn"),
+    compUpdDoneBtn: document.getElementById("comp-upd-done-btn"),
     branchPill: document.getElementById("branch-pill"),
     branchName: document.getElementById("branch-name"),
     refreshBtn: document.getElementById("refresh-btn"),
@@ -270,6 +347,7 @@
     notifGdocsOpenLink: document.getElementById("notif-gdocs-open-link"),
     notifGdocsText: document.getElementById("notif-gdocs-text"),
     notifGdocsBaselineNote: document.getElementById("notif-gdocs-baseline-note"),
+    notifGdocsOtherList: document.getElementById("notif-gdocs-other-list"),
     notifGdocsCheckBtn: document.getElementById("notif-gdocs-check-btn"),
     notifGdocsSyncBtn: document.getElementById("notif-gdocs-sync-btn"),
     notifGdocsCancelBtn: document.getElementById("notif-gdocs-cancel-btn"),
@@ -1178,6 +1256,7 @@
       }
 
       if (sync.ok) {
+        clearGlobalGdocsNotifItem(courseCode, mdFile);
         state.viewerSyncError = null;
         state.mdSyncState = {
           kind: "synced",
@@ -2242,6 +2321,7 @@
       }
 
       if (sync.ok) {
+        clearGlobalGdocsNotifItem(courseCode, filename);
         state.viewerSyncError = null;
         state.mdSyncState = {
           kind: "synced",
@@ -2557,14 +2637,32 @@
       state.gdocsCheck.mdFile === target.mdFile
         ? state.gdocsCheck.result
         : null;
-    const hasRemote = Boolean(chk && chk.ok && chk.has_remote_changes);
+    const globalItems = (state.gdocsNotif && Array.isArray(state.gdocsNotif.items)) ? state.gdocsNotif.items : [];
+    const currentGlobalItem = target
+      ? globalItems.find((it) => it.course_code === target.course.code && it.md_file === target.mdFile) || null
+      : null;
+    const otherGdocsItems = globalItems
+      .filter((it) => !(target && it.course_code === target.course.code && it.md_file === target.mdFile))
+      .sort((a, b) => {
+        const aSame = a.course_code === state.currentCourseCode ? 0 : 1;
+        const bSame = b.course_code === state.currentCourseCode ? 0 : 1;
+        if (aSame !== bSame) return aSame - bSame;
+        return String(a.tab_label || a.page_label || "").localeCompare(String(b.tab_label || b.page_label || ""));
+      });
+
+    const hasRemote = Boolean((chk && chk.ok && chk.has_remote_changes) || (!chk && currentGlobalItem));
     const pushFailed = Boolean(chk && !chk.ok && chk.push_failed);
     const timedOut = Boolean(chk && !chk.ok && chk.timed_out);
     const canceled = Boolean(chk && !chk.ok && chk.canceled);
     const isError = pushFailed || timedOut;
     const missingBaseline = Boolean(chk && chk.ok && (chk.missing_baseline || chk.mode === "overwrite"));
-    const direct = Boolean(chk && chk.has_direct_edits);
-    const suggCount = Number((chk && chk.pending_suggestions_count) || 0);
+    const direct = Boolean((chk && chk.has_direct_edits) || (!chk && currentGlobalItem && currentGlobalItem.has_direct_edits));
+    const suggCount = Number((chk && chk.pending_suggestions_count) || (!chk && currentGlobalItem && currentGlobalItem.pending_suggestions_count) || 0);
+    const hasAnyRemoteGdocs = hasRemote || otherGdocsItems.length > 0;
+    const hasAnyGdocsConflicts = Boolean(
+      (chk && Number(chk.conflicts_count || 0) > 0) ||
+      globalItems.some((it) => Number(it.conflicts_count || 0) > 0)
+    );
 
     const bpScan =
       state.blueprint.courseCode === state.currentCourseCode ? state.blueprint.scan : null;
@@ -2574,29 +2672,29 @@
     const bpPending = bpProposals.filter((p) => p.status === "pending");
     const bpPendingHere = bpPending.filter((p) => p.page_filename === state.currentFilename);
 
-    const totalAlerts = (hasRemote || isError ? 1 : 0) + bpPending.length;
+    const totalAlerts = (hasRemote || isError ? 1 : 0) + otherGdocsItems.length + bpPending.length;
     const gdocsBusy = Boolean(state.gdocsChecking || state.gdocsSyncing);
     const canCancelGdocs = Boolean(gdocsBusy && state.gdocsOpController);
     els.notifBellBtn.classList.toggle("is-checking", Boolean(gdocsBusy || state.blueprint.scanning));
     els.notifBellBadge.classList.toggle("hidden", totalAlerts === 0);
-    els.notifBellBadge.classList.toggle("is-amber", hasRemote && !isError);
+    els.notifBellBadge.classList.toggle("is-amber", hasAnyRemoteGdocs && !isError && !hasAnyGdocsConflicts);
     els.notifBellBadge.textContent = totalAlerts > 99 ? "99+" : String(totalAlerts);
     els.notifBellBtn.title = totalAlerts > 0
       ? `Notifications (${totalAlerts} pending)`
       : "Notifications: Google Doc sync & Blueprint gap review";
 
     // Card 1: Google Doc sync
-    els.notifGdocsCard.classList.toggle("is-alert", hasRemote && !isError);
+    els.notifGdocsCard.classList.toggle("is-alert", hasAnyRemoteGdocs && !isError);
     els.notifGdocsCard.classList.toggle("is-error", isError);
     els.notifGdocsDot.className = "notif-status-dot " + (
-      !target
-        ? "notif-status-dot--muted"
-        : isError
-          ? "notif-status-dot--error"
-          : canceled
+      isError
+        ? "notif-status-dot--error"
+        : (hasAnyRemoteGdocs || missingBaseline)
+          ? "notif-status-dot--amber"
+          : !target
             ? "notif-status-dot--muted"
-            : (hasRemote || missingBaseline)
-              ? "notif-status-dot--amber"
+            : canceled
+              ? "notif-status-dot--muted"
               : chk && chk.ok
                 ? "notif-status-dot--ok"
                 : "notif-status-dot--muted"
@@ -2663,9 +2761,10 @@
       } else if (pushFailed) {
         els.notifGdocsText.textContent = `Last Google Docs push failed: ${chk.error || "Unknown error"}${pushedSuffix}`;
       } else if (hasRemote) {
-        const byName = (chk.last_modified_by || "").trim();
+        const eff = chk || currentGlobalItem || {};
+        const byName = (eff.last_modified_by || "").trim();
         const bySuffix = byName ? ` (last edited by ${byName})` : "";
-        const editCount = Number(chk.remote_changes_count || 0) + Number(chk.conflicts_count || 0);
+        const editCount = Number(eff.remote_changes_count || 0) + Number(eff.conflicts_count || 0);
         const editLabel = editCount > 0
           ? `${editCount} edited section${editCount === 1 ? "" : "s"}`
           : "Edits";
@@ -2694,6 +2793,45 @@
         } else {
           els.notifGdocsBaselineNote.classList.add("hidden");
         }
+      }
+    }
+
+    if (els.notifGdocsOtherList) {
+      els.notifGdocsOtherList.innerHTML = "";
+      if (otherGdocsItems.length > 0) {
+        otherGdocsItems.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "home-notif-row";
+          const main = document.createElement("div");
+          main.className = "home-notif-row-main";
+          const titleEl = document.createElement("span");
+          titleEl.className = "home-notif-row-title";
+          const tabName = item.tab_label || item.page_label || item.md_file;
+          titleEl.textContent = item.course_code === state.currentCourseCode
+            ? tabName
+            : `${item.course_code}: ${tabName}`;
+          titleEl.title = titleEl.textContent;
+          const metaEl = document.createElement("span");
+          metaEl.className = "home-notif-row-meta";
+          metaEl.textContent = formatGdocsNotifMeta(item);
+          main.append(titleEl, metaEl);
+
+          const actions = document.createElement("div");
+          actions.className = "home-notif-row-actions";
+          const reviewBtn = document.createElement("button");
+          reviewBtn.type = "button";
+          reviewBtn.className = "btn btn-filled btn-xs";
+          reviewBtn.textContent = "Review & sync";
+          reviewBtn.addEventListener("click", () => {
+            openGdocsNotificationItem(item);
+          });
+          actions.appendChild(reviewBtn);
+          row.append(main, actions);
+          els.notifGdocsOtherList.appendChild(row);
+        });
+        els.notifGdocsOtherList.classList.remove("hidden");
+      } else {
+        els.notifGdocsOtherList.classList.add("hidden");
       }
     }
 
@@ -2839,6 +2977,7 @@
         htmlFile: target.htmlFile,
         result: normalizedData,
       };
+      syncLocalGdocsNotifItem(target.course.code, target.mdFile, target.htmlFile, normalizedData);
       if (manual || normalizedData.timed_out) {
         if (!normalizedData.ok) {
           showToast(normalizedData.error || "Could not check Google Doc", { duration: 5000, dismissible: true });
@@ -3165,6 +3304,7 @@
               checked_at: new Date().toISOString(),
             },
           };
+          clearGlobalGdocsNotifItem(rev.courseCode, rev.markdown.filename);
           renderMdSyncUi();
           renderNotificationBell();
           savedParts.push("Markdown");
@@ -7505,6 +7645,7 @@
         els.branchPill.classList.add("hidden");
       }
       els.homeError.classList.add("hidden");
+      renderHomeNotificationBell();
       return true;
     } catch (err) {
       if (!silent) {
@@ -7833,6 +7974,7 @@
     els.allCoursesCta.classList.toggle("hidden", !showExpandCta);
 
     renderWorkTracker();
+    renderHomeNotificationBell();
   }
 
   /* ==================== MY JOBS & TASKS WORK TRACKER ==================== */
@@ -7914,6 +8056,7 @@
     state.workTracker.summary = payload.summary || state.workTracker.summary;
     state.workTracker.loaded = true;
     renderWorkTracker();
+    renderHomeNotificationBell();
     if (state.workTracker.activeDrawer) {
       renderTaskDrawer({ preserveInputs: true });
     }
@@ -9313,6 +9456,7 @@
         throw new Error(errMsg);
       }
       if (data.tracker) applyWorkTrackerPayload(data.tracker);
+      clearGlobalGdocsNotifItem(ctx.courseCode, ctx.markdownFile);
       const resolvedCourseCode = ctx.courseCode;
       closeGdocsCompareModal();
       if (state.githubPublish.open && state.githubPublish.courseCode === resolvedCourseCode) {
@@ -10749,7 +10893,7 @@
     });
   }
 
-  function selectPage(courseCode, filename, { pushHash = true, forceReload = false } = {}) {
+  function selectPage(courseCode, filename, { pushHash = true, forceReload = false, skipGdocsCheck = false } = {}) {
     const course = getCourse(courseCode);
     if (!course) {
       navigateHome();
@@ -10814,7 +10958,9 @@
 
     renderViewerChrome();
     syncSplitScreenView(course, { forceReloadMd: forceReload, resetOverride: !forceReload });
-    checkGdocsForCurrentPage({ manual: false, force: pageChanged || forceReload });
+    if (!skipGdocsCheck) {
+      checkGdocsForCurrentPage({ manual: false, force: pageChanged || forceReload });
+    }
 
     if (courseChanged || state.blueprint.courseCode !== course.code) {
       fetchBlueprintReview(course.code);
@@ -10842,6 +10988,8 @@
   }
 
   function openCourse(courseCode, filename) {
+    setHomeNotifPopoverOpen(false);
+    setAutostartPopoverOpen(false);
     selectPage(courseCode, filename, { pushHash: true });
   }
 
@@ -12372,6 +12520,10 @@
 
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
+      if (!state.gdocsReview && !state.gdocsSyncing && !state.mdSyncing) {
+        fetchGlobalGdocsNotifications({ auto: true });
+      }
+      fetchComponentLibraryUpdates({ auto: true });
       if (
         state.currentCourseCode &&
         !state.diffContext &&
@@ -12387,6 +12539,10 @@
     }
   });
   window.addEventListener("focus", () => {
+    if (!state.gdocsReview && !state.gdocsSyncing && !state.mdSyncing) {
+      fetchGlobalGdocsNotifications({ auto: true });
+    }
+    fetchComponentLibraryUpdates({ auto: true });
     if (
       state.currentCourseCode &&
       !state.diffContext &&
@@ -12433,6 +12589,11 @@
 
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
+      if (state.homeNotif.open) {
+        e.preventDefault();
+        setHomeNotifPopoverOpen(false);
+        return;
+      }
       if (state.autostart.open) {
         e.preventDefault();
         setAutostartPopoverOpen(false);
@@ -12713,6 +12874,7 @@
         }
       }
     }
+    renderHomeNotificationBell();
   }
 
   function formatBackupTimestamp(isoStr) {
@@ -12902,11 +13064,1059 @@
   function setAutostartPopoverOpen(open) {
     if (!els.autostartPopover || !els.autostartBtn) return;
     state.autostart.open = Boolean(open);
+    if (state.autostart.open) {
+      setHomeNotifPopoverOpen(false);
+    }
     els.autostartPopover.classList.toggle("hidden", !state.autostart.open);
     els.autostartBtn.setAttribute("aria-expanded", String(state.autostart.open));
     if (state.autostart.open) {
       fetchAutostartStatus({ silent: true });
       fetchBackupStatus({ silent: true });
+    }
+  }
+
+  function setHomeNotifPopoverOpen(open) {
+    if (!els.homeNotifPopover || !els.homeNotifBellBtn) return;
+    state.homeNotif.open = Boolean(open);
+    if (state.homeNotif.open) {
+      setAutostartPopoverOpen(false);
+    }
+    els.homeNotifPopover.classList.toggle("hidden", !state.homeNotif.open);
+    els.homeNotifBellBtn.classList.toggle("is-open", state.homeNotif.open);
+    els.homeNotifBellBtn.setAttribute("aria-expanded", String(state.homeNotif.open));
+    if (state.homeNotif.open) {
+      renderHomeNotificationBell();
+    }
+  }
+
+  function renderHomeNotificationBell() {
+    if (!els.homeNotifBellBtn) return;
+    const hn = state.homeNotif;
+
+    // 1. Aggregate live course signals (Review Queue, Blueprint gaps, uncommitted local edits)
+    const courseByCode = new Map();
+    (state.courses || []).forEach((c) => {
+      if (c && c.code) courseByCode.set(c.code, c);
+    });
+
+    const jobSignalsByCourse = new Map();
+    const jobs = (state.workTracker && Array.isArray(state.workTracker.jobs)) ? state.workTracker.jobs : [];
+    jobs.forEach((job) => {
+      if (!job || job.status === "closed" || !job.course_code || !job.live_signals) return;
+      const code = job.course_code;
+      const prev = jobSignalsByCourse.get(code) || { reviewOpen: 0, bpPending: 0, title: job.title || code };
+      prev.reviewOpen = Math.max(prev.reviewOpen, Number(job.live_signals.review_open || 0));
+      prev.bpPending = Math.max(prev.bpPending, Number(job.live_signals.blueprint_pending || 0));
+      jobSignalsByCourse.set(code, prev);
+    });
+
+    const candidateCodes = new Set();
+    (state.courses || []).forEach((c) => {
+      if (c && c.code && (c.active || Number(c.modified_count || 0) > 0)) {
+        candidateCodes.add(c.code);
+      }
+    });
+    jobSignalsByCourse.forEach((sig, code) => {
+      if (sig.reviewOpen > 0 || sig.bpPending > 0) {
+        candidateCodes.add(code);
+      }
+    });
+
+    const courseItems = [];
+    candidateCodes.forEach((code) => {
+      const course = courseByCode.get(code) || null;
+      const sig = jobSignalsByCourse.get(code) || { reviewOpen: 0, bpPending: 0, title: code };
+      const modifiedCount = course ? Number(course.modified_count || 0) : 0;
+      const reviewOpen = Number(sig.reviewOpen || 0);
+      const bpPending = Number(sig.bpPending || 0);
+      if (reviewOpen === 0 && bpPending === 0 && modifiedCount === 0) return;
+      courseItems.push({
+        courseCode: code,
+        title: (course && course.title) || sig.title || code,
+        defaultPage: (course && course.default_page) || "",
+        reviewOpen,
+        bpPending,
+        modifiedCount,
+        hasCourse: Boolean(course),
+      });
+    });
+    courseItems.sort((a, b) => {
+      const aUrg = (a.reviewOpen + a.bpPending > 0 ? 1 : 0);
+      const bUrg = (b.reviewOpen + b.bpPending > 0 ? 1 : 0);
+      if (aUrg !== bUrg) return bUrg - aUrg;
+      if (a.modifiedCount !== b.modifiedCount) return b.modifiedCount - a.modifiedCount;
+      return a.title.localeCompare(b.title);
+    });
+
+    const reviewOpenTotal = courseItems.reduce((sum, item) => sum + item.reviewOpen, 0);
+    const bpPendingTotal = courseItems.reduce((sum, item) => sum + item.bpPending, 0);
+    const uncommittedCoursesCount = courseItems.filter((item) => item.modifiedCount > 0).length;
+    const courseBadgeCount = reviewOpenTotal + bpPendingTotal + uncommittedCoursesCount;
+
+    if (els.homeNotifCoursesCard && els.homeNotifCoursesDot && els.homeNotifCoursesText && els.homeNotifCoursesList) {
+      els.homeNotifCoursesCard.classList.toggle("is-info-alert", reviewOpenTotal > 0 || bpPendingTotal > 0);
+      els.homeNotifCoursesCard.classList.toggle("is-alert", reviewOpenTotal === 0 && bpPendingTotal === 0 && uncommittedCoursesCount > 0);
+      els.homeNotifCoursesDot.className = "notif-status-dot " + (
+        (reviewOpenTotal > 0 || bpPendingTotal > 0)
+          ? "notif-status-dot--blue"
+          : uncommittedCoursesCount > 0
+            ? "notif-status-dot--amber"
+            : "notif-status-dot--ok"
+      );
+      if (els.homeNotifCoursesPill) {
+        els.homeNotifCoursesPill.classList.toggle("hidden", courseBadgeCount === 0);
+        els.homeNotifCoursesPill.textContent = `${courseBadgeCount} open`;
+      }
+
+      els.homeNotifCoursesList.innerHTML = "";
+      if (courseItems.length === 0) {
+        els.homeNotifCoursesText.textContent = "0 open review items, 0 pending Blueprint gaps, and 0 uncommitted local edits across active courses.";
+        els.homeNotifCoursesList.classList.add("hidden");
+      } else {
+        const summaryParts = [];
+        if (reviewOpenTotal > 0) {
+          summaryParts.push(`${reviewOpenTotal} open review item${reviewOpenTotal === 1 ? "" : "s"}`);
+        }
+        if (bpPendingTotal > 0) {
+          summaryParts.push(`${bpPendingTotal} pending Blueprint gap${bpPendingTotal === 1 ? "" : "s"}`);
+        }
+        if (uncommittedCoursesCount > 0) {
+          summaryParts.push(`${uncommittedCoursesCount} course${uncommittedCoursesCount === 1 ? "" : "s"} with uncommitted local edits`);
+        }
+        els.homeNotifCoursesText.textContent = `${summaryParts.join(" · ")}.`;
+
+        courseItems.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "home-notif-row";
+
+          const main = document.createElement("div");
+          main.className = "home-notif-row-main";
+          const titleEl = document.createElement("span");
+          titleEl.className = "home-notif-row-title";
+          titleEl.textContent = item.title;
+          titleEl.title = item.title;
+
+          const metaParts = [];
+          if (item.reviewOpen > 0) metaParts.push(`${item.reviewOpen} review`);
+          if (item.bpPending > 0) metaParts.push(`${item.bpPending} Blueprint`);
+          if (item.modifiedCount > 0) metaParts.push(`${item.modifiedCount} local edit${item.modifiedCount === 1 ? "" : "s"}`);
+          const metaEl = document.createElement("span");
+          metaEl.className = "home-notif-row-meta";
+          metaEl.textContent = metaParts.join(" · ");
+          main.append(titleEl, metaEl);
+
+          const actions = document.createElement("div");
+          actions.className = "home-notif-row-actions";
+          if (item.bpPending > 0 && item.hasCourse) {
+            const bpBtn = document.createElement("button");
+            bpBtn.type = "button";
+            bpBtn.className = "btn btn-outlined btn-xs";
+            bpBtn.textContent = "Blueprint";
+            bpBtn.addEventListener("click", () => {
+              setHomeNotifPopoverOpen(false);
+              openBlueprintPage(item.courseCode, { pushHash: true });
+            });
+            actions.appendChild(bpBtn);
+          }
+          if (item.modifiedCount > 0 && item.hasCourse) {
+            const pushBtn = document.createElement("button");
+            pushBtn.type = "button";
+            pushBtn.className = "btn btn-outlined btn-xs";
+            pushBtn.textContent = "Push";
+            pushBtn.addEventListener("click", () => {
+              setHomeNotifPopoverOpen(false);
+              openGithubPublishPanel(item.courseCode);
+            });
+            actions.appendChild(pushBtn);
+          }
+          if (item.hasCourse) {
+            const openBtn = document.createElement("button");
+            openBtn.type = "button";
+            openBtn.className = "btn btn-filled btn-xs";
+            openBtn.textContent = "Open";
+            openBtn.addEventListener("click", () => {
+              openCourse(item.courseCode, item.defaultPage);
+            });
+            actions.appendChild(openBtn);
+          }
+
+          row.append(main, actions);
+          els.homeNotifCoursesList.appendChild(row);
+        });
+        els.homeNotifCoursesList.classList.remove("hidden");
+      }
+    }
+
+    // 2. Global Google Doc sync card across active courses (auto-checked + manual Check Docs)
+    const gn = state.gdocsNotif || {};
+    const gdocsItems = Array.isArray(gn.items) ? gn.items : [];
+    const totalCheckedTabs = Number(gn.checkedTabsCount || 0);
+    const totalGdocsConflicts = gdocsItems.reduce((sum, r) => sum + Number(r.conflicts_count || 0), 0);
+    const hasGdocsErr = Boolean(gn.error);
+    const gdocsAlerts = gdocsItems.length + (hasGdocsErr ? 1 : 0);
+
+    if (els.homeNotifGdocsCard && els.homeNotifGdocsDot && els.homeNotifGdocsText && els.homeNotifGdocsList) {
+      const hasGdocsUpdates = gdocsItems.length > 0;
+      els.homeNotifGdocsCard.classList.toggle("is-error", hasGdocsErr || totalGdocsConflicts > 0);
+      els.homeNotifGdocsCard.classList.toggle("is-alert", !hasGdocsErr && totalGdocsConflicts === 0 && hasGdocsUpdates);
+      els.homeNotifGdocsDot.className = "notif-status-dot " + (
+        (hasGdocsErr || totalGdocsConflicts > 0)
+          ? "notif-status-dot--error"
+          : hasGdocsUpdates
+            ? "notif-status-dot--amber"
+            : gn.lastCheckedAt
+              ? "notif-status-dot--ok"
+              : "notif-status-dot--muted"
+      );
+      if (els.homeNotifGdocsPill) {
+        els.homeNotifGdocsPill.classList.toggle("hidden", gdocsAlerts === 0);
+        els.homeNotifGdocsPill.textContent = hasGdocsUpdates
+          ? `${gdocsItems.length} updated`
+          : "Error";
+      }
+      if (els.homeNotifGdocsCheckBtn) {
+        els.homeNotifGdocsCheckBtn.disabled = Boolean(gn.checking);
+        els.homeNotifGdocsCheckBtn.textContent = gn.checking
+          ? "Checking…"
+          : (gn.lastCheckedAt ? "Check again" : "Check Google Docs");
+      }
+
+      els.homeNotifGdocsList.innerHTML = "";
+      if (gn.checking && gdocsItems.length === 0) {
+        els.homeNotifGdocsText.textContent = "Checking linked Google Doc tabs across active courses…";
+        els.homeNotifGdocsList.classList.add("hidden");
+      } else if (hasGdocsUpdates) {
+        const checkedTime = (() => {
+          if (!gn.lastCheckedAt) return "";
+          const d = new Date(gn.lastCheckedAt);
+          if (Number.isNaN(d.getTime())) return "";
+          return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+        })();
+        const timeSuffix = gn.checking
+          ? " · Still scanning remaining tabs…"
+          : (checkedTime ? ` · Checked ${checkedTime}` : "");
+        els.homeNotifGdocsText.textContent = `${gdocsItems.length} Google Doc tab${gdocsItems.length === 1 ? "" : "s"} ha${gdocsItems.length === 1 ? "s" : "ve"} edits to review and sync${timeSuffix}.`;
+
+        gdocsItems.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "home-notif-row";
+          const main = document.createElement("div");
+          main.className = "home-notif-row-main";
+          const titleEl = document.createElement("span");
+          titleEl.className = "home-notif-row-title";
+          titleEl.textContent = item.tab_label || item.page_label || item.md_file;
+          titleEl.title = `${item.course_title || item.course_code} — ${titleEl.textContent}`;
+          const metaEl = document.createElement("span");
+          metaEl.className = "home-notif-row-meta";
+          const coursePrefix = item.course_title ? `${item.course_title} · ` : "";
+          metaEl.textContent = `${coursePrefix}${formatGdocsNotifMeta(item)}`;
+          main.append(titleEl, metaEl);
+
+          const actions = document.createElement("div");
+          actions.className = "home-notif-row-actions";
+          const reviewBtn = document.createElement("button");
+          reviewBtn.type = "button";
+          reviewBtn.className = "btn btn-filled btn-xs";
+          reviewBtn.textContent = "Review & sync";
+          reviewBtn.addEventListener("click", () => {
+            openGdocsNotificationItem(item);
+          });
+          actions.appendChild(reviewBtn);
+          row.append(main, actions);
+          els.homeNotifGdocsList.appendChild(row);
+        });
+        els.homeNotifGdocsList.classList.remove("hidden");
+      } else if (hasGdocsErr) {
+        els.homeNotifGdocsText.textContent = gn.error;
+        els.homeNotifGdocsList.classList.add("hidden");
+      } else if (gn.lastCheckedAt) {
+        const checkedTime = (() => {
+          const d = new Date(gn.lastCheckedAt);
+          if (Number.isNaN(d.getTime())) return "";
+          return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+        })();
+        const timeSuffix = checkedTime ? ` · Checked ${checkedTime}` : "";
+        if (totalCheckedTabs === 0) {
+          els.homeNotifGdocsText.textContent = `No linked Google Doc tabs found on active courses${timeSuffix}.`;
+        } else {
+          els.homeNotifGdocsText.textContent = `Checked ${totalCheckedTabs} Google Doc tab${totalCheckedTabs === 1 ? "" : "s"}: all up to date${timeSuffix}.`;
+        }
+        els.homeNotifGdocsList.classList.add("hidden");
+      } else {
+        els.homeNotifGdocsText.textContent = "Checking linked Google Doc tabs…";
+        els.homeNotifGdocsList.classList.add("hidden");
+      }
+    }
+
+    // 2b. GitHub Component library card
+    const cu = state.componentUpdates || {};
+    const cuData = cu.data || null;
+    const cuBranches = Array.isArray(cuData && cuData.branches) ? cuData.branches : [];
+    const cuUpdatedBranches = cuBranches.filter((b) => b && b.has_updates);
+    const cuHasUpdates = Boolean(cuData && cuData.has_updates);
+    const cuDismissed = Boolean(cuData && cuData.dismissed);
+    const cuActiveAlert = Boolean(cuData && cuData.active_alert);
+    const cuErr = String(cu.error || (cuData && cuData.error) || "").trim();
+    const cuAlertCount = cuActiveAlert ? 1 : (cuErr ? 1 : 0);
+
+    if (els.homeNotifComponentsCard && els.homeNotifComponentsDot && els.homeNotifComponentsText && els.homeNotifComponentsList) {
+      els.homeNotifComponentsCard.classList.toggle("is-error", Boolean(cuErr));
+      els.homeNotifComponentsCard.classList.toggle("is-alert", !cuErr && cuActiveAlert);
+      els.homeNotifComponentsDot.className = "notif-status-dot " + (
+        cuErr
+          ? "notif-status-dot--error"
+          : cuActiveAlert
+            ? "notif-status-dot--amber"
+            : (cuData && cuData.last_checked_at)
+              ? "notif-status-dot--ok"
+              : "notif-status-dot--muted"
+      );
+      if (els.homeNotifComponentsPill) {
+        const showPill = Boolean(cuErr) || cuHasUpdates;
+        els.homeNotifComponentsPill.classList.toggle("hidden", !showPill);
+        if (cuErr) {
+          els.homeNotifComponentsPill.textContent = "Error";
+        } else if (cuDismissed) {
+          els.homeNotifComponentsPill.textContent = "Dismissed";
+        } else if (cuHasUpdates) {
+          const n = Number(cuData.total_commits || 0);
+          els.homeNotifComponentsPill.textContent = n > 0
+            ? `${n} new`
+            : `${Number(cuData.total_files || 0)} files`;
+        }
+      }
+      if (els.homeNotifComponentsViewBtn) {
+        els.homeNotifComponentsViewBtn.classList.toggle("hidden", !cuHasUpdates);
+      }
+      if (els.homeNotifComponentsCheckBtn) {
+        els.homeNotifComponentsCheckBtn.disabled = Boolean(cu.checking);
+        els.homeNotifComponentsCheckBtn.textContent = cu.checking ? "Checking…" : "Check GitHub";
+      }
+
+      els.homeNotifComponentsList.innerHTML = "";
+      if (cu.checking && !cuData) {
+        els.homeNotifComponentsText.textContent = "Checking GitHub component library…";
+        els.homeNotifComponentsList.classList.add("hidden");
+      } else if (cuErr) {
+        els.homeNotifComponentsText.textContent = cuErr;
+        els.homeNotifComponentsList.classList.add("hidden");
+      } else if (cuHasUpdates) {
+        const checkedTime = formatShortClockTime(cuData.last_checked_at);
+        const suffix = cu.checking
+          ? " · Checking GitHub…"
+          : (checkedTime ? ` · Checked ${checkedTime}` : "");
+        els.homeNotifComponentsText.textContent = buildComponentLibrarySummaryText(cuData) +
+          (cuDismissed ? " (Dismissed until next update.)" : "") +
+          (suffix ? ` ${suffix.replace(/^ · /, "")}.` : "");
+
+        cuUpdatedBranches.forEach((b) => {
+          const row = document.createElement("div");
+          row.className = "home-notif-row";
+          const main = document.createElement("div");
+          main.className = "home-notif-row-main";
+          const titleEl = document.createElement("span");
+          titleEl.className = "home-notif-row-title";
+          titleEl.textContent = b.ref;
+          const metaEl = document.createElement("span");
+          metaEl.className = "home-notif-row-meta";
+          const parts = [];
+          if (b.commit_count > 0) parts.push(`${b.commit_count} commit${b.commit_count === 1 ? "" : "s"}`);
+          if (b.file_count > 0) parts.push(`${b.file_count} file${b.file_count === 1 ? "" : "s"}`);
+          if (b.catalog_changed) parts.push("component_catalog.html");
+          metaEl.textContent = parts.join(" · ");
+          main.append(titleEl, metaEl);
+
+          const actions = document.createElement("div");
+          actions.className = "home-notif-row-actions";
+          const viewBtn = document.createElement("button");
+          viewBtn.type = "button";
+          viewBtn.className = "btn btn-outlined btn-xs";
+          viewBtn.textContent = "View";
+          viewBtn.addEventListener("click", () => {
+            setHomeNotifPopoverOpen(false);
+            openCompUpdatesModal(b.ref);
+          });
+          actions.appendChild(viewBtn);
+          row.append(main, actions);
+          els.homeNotifComponentsList.appendChild(row);
+        });
+        els.homeNotifComponentsList.classList.toggle("hidden", cuUpdatedBranches.length === 0);
+      } else if (cuData && cuData.last_checked_at) {
+        const refs = Array.isArray(cuData.watched_refs) && cuData.watched_refs.length > 0
+          ? cuData.watched_refs.join(" and ")
+          : "origin/main";
+        const checkedTime = formatShortClockTime(cuData.last_checked_at);
+        const timePart = checkedTime ? ` Checked ${checkedTime}.` : "";
+        const fetchWarn = cuData.fetch_ok === false && cuData.fetch_error
+          ? ` (${cuData.fetch_error})`
+          : "";
+        els.homeNotifComponentsText.textContent = `Local component library matches ${refs}.${timePart}${fetchWarn}`;
+        els.homeNotifComponentsList.classList.add("hidden");
+      } else {
+        els.homeNotifComponentsText.textContent = "Checking GitHub component library…";
+        els.homeNotifComponentsList.classList.add("hidden");
+      }
+    }
+
+    renderHomeComponentsUpdateBanner();
+
+    // 3. System and GitHub backup card
+    const as = state.autostart;
+    const asData = as && as.data;
+    const bkState = state.backup;
+    const bkData = bkState && bkState.data;
+    const autostartErr = Boolean(as && as.error);
+    const backupErr = Boolean((bkState && bkState.error) || (bkData && bkData.last_error));
+    const backupWarn = Boolean(bkData && (bkData.overall_state === "warn" || bkData.repo_missing));
+    const autostartWarn = Boolean(asData && (asData.overall_state === "partial" || asData.overall_state === "off"));
+    const systemError = autostartErr || backupErr;
+    const systemWarning = !systemError && (backupWarn || autostartWarn);
+    const systemAlertCount = (systemError || systemWarning) ? 1 : 0;
+
+    if (els.homeNotifSystemCard && els.homeNotifSystemDot && els.homeNotifSystemText) {
+      els.homeNotifSystemCard.classList.toggle("is-error", systemError);
+      els.homeNotifSystemCard.classList.toggle("is-alert", systemWarning);
+      els.homeNotifSystemDot.className = "notif-status-dot " + (
+        systemError
+          ? "notif-status-dot--error"
+          : systemWarning
+            ? "notif-status-dot--amber"
+            : (asData || bkData)
+              ? "notif-status-dot--ok"
+              : "notif-status-dot--muted"
+      );
+
+      if (systemError) {
+        els.homeNotifSystemText.textContent = (as && as.error) || (bkState && bkState.error) || (bkData && bkData.last_error) || "System or backup error detected.";
+      } else if (bkData && bkData.repo_missing) {
+        els.homeNotifSystemText.textContent = `GitHub backup repository ${bkData.remote_slug || "jafitzgerald-oss/cls-id-hub"} needs setup.`;
+      } else {
+        const sysParts = [];
+        if (asData && asData.summary) sysParts.push(asData.summary);
+        if (bkData && bkData.summary) sysParts.push(`Backup: ${bkData.summary}`);
+        els.homeNotifSystemText.textContent = sysParts.length > 0
+          ? `${sysParts.join(" · ")}.`
+          : "Checking server and GitHub backup status…";
+      }
+    }
+
+    // 4. Unified bell badge
+    const totalAlerts = courseBadgeCount + gdocsAlerts + cuAlertCount + systemAlertCount;
+    const hasRed = systemError || hasGdocsErr || totalGdocsConflicts > 0 || Boolean(cuErr);
+    const hasAmber = !hasRed && (gdocsItems.length > 0 || cuActiveAlert || systemWarning || uncommittedCoursesCount > 0);
+    const hasBlue = !hasRed && !hasAmber && (reviewOpenTotal > 0 || bpPendingTotal > 0);
+
+    if (els.homeNotifBellBadge) {
+      els.homeNotifBellBadge.classList.toggle("hidden", totalAlerts === 0);
+      els.homeNotifBellBadge.classList.toggle("is-amber", hasAmber);
+      els.homeNotifBellBadge.classList.toggle("is-blue", hasBlue);
+      els.homeNotifBellBadge.textContent = totalAlerts > 99 ? "99+" : String(totalAlerts);
+    }
+    els.homeNotifBellBtn.title = totalAlerts > 0
+      ? `Notifications (${totalAlerts} item${totalAlerts === 1 ? "" : "s"} needing attention)`
+      : "Notifications: all clear";
+    els.homeNotifBellBtn.setAttribute(
+      "aria-label",
+      totalAlerts > 0 ? `Notifications, ${totalAlerts} items needing attention` : "Notifications"
+    );
+  }
+
+  function formatGdocsNotifMeta(item) {
+    const parts = [];
+    const edits = Number(item.remote_changes_count || 0);
+    const conflicts = Number(item.conflicts_count || 0);
+    const sugg = Number(item.pending_suggestions_count || 0);
+    if (conflicts > 0) {
+      parts.push(`${conflicts} conflict${conflicts === 1 ? "" : "s"}`);
+    }
+    if (edits > 0) {
+      parts.push(`${edits} edited section${edits === 1 ? "" : "s"}`);
+    }
+    if (sugg > 0) {
+      parts.push(`${sugg} suggestion${sugg === 1 ? "" : "s"}`);
+    }
+    if (parts.length === 0) {
+      parts.push("Edits detected");
+    }
+    const by = String(item.last_modified_by || "").trim();
+    if (by) {
+      parts.push(`by ${by}`);
+    }
+    return parts.join(" · ");
+  }
+
+  function updateCheckDocsButtons() {
+    const busy = Boolean(state.gdocsNotif && state.gdocsNotif.checking);
+    const pairs = [
+      [els.homeCheckDocsBtn, els.homeCheckDocsLabel],
+      [els.viewerCheckDocsBtn, els.viewerCheckDocsLabel],
+    ];
+    pairs.forEach(([btn, lbl]) => {
+      if (!btn) return;
+      btn.disabled = busy;
+      btn.classList.toggle("is-checking", busy);
+      if (lbl) lbl.textContent = busy ? "Checking…" : "Check Docs";
+    });
+  }
+
+  function clearGlobalGdocsNotifItem(courseCode, mdFile) {
+    if (!courseCode || !mdFile || !state.gdocsNotif) return;
+    const prev = Array.isArray(state.gdocsNotif.items) ? state.gdocsNotif.items : [];
+    const next = prev.filter((it) => !(it.course_code === courseCode && it.md_file === mdFile));
+    if (next.length !== prev.length) {
+      state.gdocsNotif.items = next;
+      renderHomeNotificationBell();
+      renderNotificationBell();
+    }
+  }
+
+  function syncLocalGdocsNotifItem(courseCode, mdFile, htmlFile, result) {
+    if (!courseCode || !mdFile || !result || !result.ok || !state.gdocsNotif) return;
+    if (!result.has_remote_changes) {
+      clearGlobalGdocsNotifItem(courseCode, mdFile);
+      return;
+    }
+    const course = getCourse(courseCode);
+    const page = course && Array.isArray(course.pages)
+      ? course.pages.find((p) => p.filename === htmlFile || p.markdown_file === mdFile)
+      : null;
+    const entry = {
+      course_code: courseCode,
+      course_title: (course && course.title) || courseCode,
+      md_file: mdFile,
+      html_file: htmlFile || (page && page.filename) || "",
+      page_label: (page && page.label) || result.tab_label || mdFile,
+      tab_id: result.tab_id || "",
+      tab_label: result.tab_label || (page && page.label) || mdFile,
+      doc_id: result.doc_id || "",
+      doc_url: result.doc_url || "",
+      has_remote_changes: true,
+      has_direct_edits: Boolean(result.has_direct_edits),
+      has_pending_suggestions: Boolean(result.has_pending_suggestions),
+      remote_changes_count: Number(result.remote_changes_count || 0),
+      conflicts_count: Number(result.conflicts_count || 0),
+      pending_suggestions_count: Number(result.pending_suggestions_count || 0),
+      missing_baseline: Boolean(result.missing_baseline),
+      last_modified_by: result.last_modified_by || "",
+      last_modified_time: result.last_modified_time || "",
+      checked_at: result.checked_at || new Date().toISOString(),
+    };
+    const prev = Array.isArray(state.gdocsNotif.items) ? state.gdocsNotif.items : [];
+    const idx = prev.findIndex((it) => it.course_code === courseCode && it.md_file === mdFile);
+    if (idx >= 0) {
+      prev[idx] = { ...prev[idx], ...entry };
+    } else {
+      prev.push(entry);
+    }
+    state.gdocsNotif.items = prev;
+    renderHomeNotificationBell();
+    renderNotificationBell();
+  }
+
+  function openGdocsNotificationItem(item) {
+    if (!item || !item.course_code) return;
+    const course = getCourse(item.course_code);
+    if (!course) {
+      showToast(`Course ${item.course_code} is not loaded`);
+      return;
+    }
+    const matchedPage = (course.pages || []).find(
+      (p) => (item.html_file && p.filename === item.html_file) || (item.md_file && p.markdown_file === item.md_file)
+    );
+    const targetHtml = (matchedPage && matchedPage.filename) || item.html_file || course.default_page;
+    setHomeNotifPopoverOpen(false);
+    setNotifPopoverOpen(false);
+
+    const alreadyThere = state.currentCourseCode === course.code && state.currentFilename === targetHtml;
+    if (!alreadyThere) {
+      selectPage(course.code, targetHtml, { pushHash: true, skipGdocsCheck: true });
+    }
+    window.setTimeout(() => {
+      syncGdocsFromNotifications();
+    }, alreadyThere ? 0 : 80);
+  }
+
+  function applyGlobalGdocsNotificationsPayload(data) {
+    if (!data || typeof data !== "object") return;
+    const gn = state.gdocsNotif;
+    const wasChecking = gn.checking;
+    gn.checking = Boolean(data.checking);
+    gn.loaded = true;
+    gn.lastCheckedAt = data.last_checked_at || gn.lastCheckedAt;
+    gn.checkedTabsCount = Number(data.checked_tabs_count || 0);
+    gn.coursesChecked = Number(data.courses_checked || 0);
+    gn.error = data.error || "";
+    gn.items = Array.isArray(data.items) ? data.items : [];
+
+    if (gn.pollTimer) {
+      window.clearTimeout(gn.pollTimer);
+      gn.pollTimer = null;
+    }
+    if (gn.checking) {
+      gn.pollTimer = window.setTimeout(() => {
+        fetchGlobalGdocsNotifications({ auto: false });
+      }, 1500);
+    } else if (wasChecking && gn.manualToastPending) {
+      gn.manualToastPending = false;
+      if (gn.error) {
+        showToast(gn.error, { duration: 5000, dismissible: true });
+      } else if (gn.items.length > 0) {
+        showToast(
+          `Found Google Doc edits on ${gn.items.length} tab${gn.items.length === 1 ? "" : "s"} (checked ${gn.checkedTabsCount} tab${gn.checkedTabsCount === 1 ? "" : "s"}).`
+        );
+      } else {
+        showToast(
+          gn.checkedTabsCount > 0
+            ? `Checked ${gn.checkedTabsCount} Google Doc tab${gn.checkedTabsCount === 1 ? "" : "s"}: all up to date.`
+            : "No linked Google Doc tabs found on active courses."
+        );
+      }
+    }
+
+    updateCheckDocsButtons();
+    renderHomeNotificationBell();
+    renderNotificationBell();
+  }
+
+  async function fetchGlobalGdocsNotifications({ auto = true } = {}) {
+    try {
+      const qs = new URLSearchParams({ auto: auto ? "1" : "0" });
+      const res = await fetch(`/api/gdocs/notifications?${qs.toString()}`, { cache: "no-store" });
+      if (!res.ok) return null;
+      const data = await res.json();
+      applyGlobalGdocsNotificationsPayload(data);
+      return data;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function triggerGlobalGdocsCheck({ force = true, courseCode = "", showFeedback = true } = {}) {
+    const gn = state.gdocsNotif;
+    if (gn.checking) {
+      if (showFeedback) showToast("Already checking Google Docs…");
+      return;
+    }
+    gn.checking = true;
+    gn.error = "";
+    gn.manualToastPending = Boolean(showFeedback);
+    updateCheckDocsButtons();
+    renderHomeNotificationBell();
+    renderNotificationBell();
+    try {
+      const res = await fetch("/api/gdocs/notifications/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ force: Boolean(force), course_code: courseCode || "" }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      applyGlobalGdocsNotificationsPayload(data);
+    } catch (err) {
+      gn.checking = false;
+      gn.manualToastPending = false;
+      gn.error = `Google Docs check failed: ${err.message}`;
+      updateCheckDocsButtons();
+      renderHomeNotificationBell();
+      renderNotificationBell();
+      if (showFeedback) showToast(gn.error, { duration: 5000, dismissible: true });
+    }
+  }
+
+  function formatShortClockTime(isoStr) {
+    if (!isoStr) return "";
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  }
+
+  function formatShortDate(isoStr) {
+    if (!isoStr) return "";
+    const d = new Date(isoStr);
+    if (Number.isNaN(d.getTime())) return "";
+    return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  }
+
+  function buildComponentLibrarySummaryText(data) {
+    if (!data || !data.has_updates) return "";
+    const updatedBranches = (data.branches || []).filter((b) => b && b.has_updates);
+    const refsLabel = updatedBranches.map((b) => b.ref).join(" and ") || "origin/main";
+    const totalCommits = Number(data.total_commits || 0);
+    const totalFiles = Number(data.total_files || 0);
+    const targetDesc = data.catalog_changed
+      ? "component_catalog.html and skills/pls_course_skills"
+      : "skills/pls_course_skills";
+    if (totalCommits > 0) {
+      return `${totalCommits} new commit${totalCommits === 1 ? "" : "s"} updated ${targetDesc} on ${refsLabel}. Your local branch does not have these changes yet.`;
+    }
+    return `${totalFiles} file${totalFiles === 1 ? "" : "s"} changed in ${targetDesc} on ${refsLabel}. Your local branch does not have these changes yet.`;
+  }
+
+  function renderHomeComponentsUpdateBanner() {
+    if (!els.homeComponentsUpdateBanner) return;
+    const data = state.componentUpdates && state.componentUpdates.data;
+    const show = Boolean(data && data.active_alert);
+    els.homeComponentsUpdateBanner.classList.toggle("hidden", !show);
+    if (!show) return;
+    if (els.homeCompBannerTitle) {
+      els.homeCompBannerTitle.textContent = "Component library updated on GitHub";
+    }
+    if (els.homeCompBannerText) {
+      els.homeCompBannerText.textContent = buildComponentLibrarySummaryText(data);
+    }
+  }
+
+  function buildComponentSyncPrompt(preferredRef = "") {
+    const data = state.componentUpdates && state.componentUpdates.data;
+    const branches = (data && data.branches ? data.branches : []).filter((b) => b && b.has_updates);
+    const targetBranch = branches.find((b) => b.ref === preferredRef) || branches[0];
+    const ref = (targetBranch && targetBranch.ref) || "origin/main";
+    const fileCount = (targetBranch && targetBranch.file_count) || (data && data.total_files) || 0;
+    const commitCount = (targetBranch && targetBranch.commit_count) || (data && data.total_commits) || 0;
+    const localBr = (data && data.local_branch) || "my active branch";
+    return [
+      `Review the component library updates on ${ref} (${commitCount} commits, ${fileCount} files under skills/pls_course_skills/) compared to my local branch (${localBr}) in Partner enablement github.`,
+      "1. Summarize what changed in component_catalog.html, lesson-shell.css, and course skills.",
+      "2. Ask for my confirmation before pulling or merging anything into my local branch.",
+      "3. Once approved, also update CLS ID Hub's Component Catalog (web/catalog.js) and Swap Component picker (component_swapper.py) to match any new or changed components.",
+    ].join("\n");
+  }
+
+  async function copyComponentSyncPrompt(preferredRef = "") {
+    const text = buildComponentSyncPrompt(preferredRef);
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    showToast("Copied Jetski sync prompt to clipboard");
+  }
+
+  function applyComponentUpdatesPayload(payload) {
+    if (!payload || typeof payload !== "object") return;
+    const cu = state.componentUpdates;
+    const wasChecking = Boolean(cu.checking);
+    cu.checking = Boolean(payload.checking);
+    cu.error = String(payload.error || "").trim();
+    cu.data = payload;
+
+    if (cu.pollTimer) {
+      window.clearTimeout(cu.pollTimer);
+      cu.pollTimer = null;
+    }
+    if (cu.checking) {
+      cu.pollTimer = window.setTimeout(() => {
+        fetchComponentLibraryUpdates({ auto: false });
+      }, 1500);
+    } else if (wasChecking && cu.manualToastPending) {
+      cu.manualToastPending = false;
+      if (cu.error) {
+        showToast(cu.error, { duration: 5000, dismissible: true });
+      } else if (payload.has_updates) {
+        const n = Number(payload.total_commits || 0);
+        showToast(
+          n > 0
+            ? `Found ${n} new component library commit${n === 1 ? "" : "s"} on GitHub.`
+            : `Found ${Number(payload.total_files || 0)} updated component library files on GitHub.`
+        );
+      } else {
+        const refs = Array.isArray(payload.watched_refs) && payload.watched_refs.length
+          ? payload.watched_refs.join(" and ")
+          : "origin/main";
+        showToast(`Local component library matches ${refs}.`);
+      }
+    }
+
+    renderHomeNotificationBell();
+    if (cu.modalOpen) {
+      renderCompUpdatesModal();
+    }
+  }
+
+  async function fetchComponentLibraryUpdates({ auto = true } = {}) {
+    try {
+      const qs = new URLSearchParams({ auto: auto ? "1" : "0" });
+      const res = await fetch(`/api/components/updates?${qs.toString()}`, { cache: "no-store" });
+      if (!res.ok) return null;
+      const data = await res.json();
+      applyComponentUpdatesPayload(data);
+      return data;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function triggerComponentLibraryCheck({ force = true, showFeedback = true } = {}) {
+    const cu = state.componentUpdates;
+    if (cu.checking) {
+      if (showFeedback) showToast("Already checking GitHub component library…");
+      return;
+    }
+    cu.checking = true;
+    cu.error = "";
+    cu.diffCache = {};
+    cu.manualToastPending = Boolean(showFeedback);
+    renderHomeNotificationBell();
+    if (cu.modalOpen) renderCompUpdatesModal();
+    try {
+      const res = await fetch("/api/components/updates/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ force: Boolean(force) }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      applyComponentUpdatesPayload(data);
+    } catch (err) {
+      cu.checking = false;
+      cu.manualToastPending = false;
+      cu.error = `GitHub component check failed: ${err.message}`;
+      renderHomeNotificationBell();
+      if (cu.modalOpen) renderCompUpdatesModal();
+      if (showFeedback) showToast(cu.error, { duration: 5000, dismissible: true });
+    }
+  }
+
+  async function dismissComponentUpdates({ undo = false } = {}) {
+    const data = state.componentUpdates && state.componentUpdates.data;
+    const fp = (data && data.fingerprint) || "";
+    try {
+      const res = await fetch("/api/components/updates/dismiss", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fingerprint: fp, undo: Boolean(undo) }),
+      });
+      const next = await res.json();
+      if (!res.ok || !next.ok) {
+        throw new Error(next.error || `HTTP ${res.status}`);
+      }
+      applyComponentUpdatesPayload(next);
+      showToast(undo ? "Component library alert restored" : "Alert dismissed until the next GitHub update");
+    } catch (err) {
+      showToast(`Could not update alert status: ${err.message}`);
+    }
+  }
+
+  function openCompUpdatesModal(preferredRef = "") {
+    const cu = state.componentUpdates;
+    cu.modalOpen = true;
+    const branches = (cu.data && cu.data.branches ? cu.data.branches : []);
+    const updated = branches.filter((b) => b && b.has_updates);
+    if (preferredRef && branches.some((b) => b.ref === preferredRef)) {
+      cu.selectedRef = preferredRef;
+    } else if (updated.length > 0) {
+      cu.selectedRef = updated[0].ref;
+    } else if (branches.length > 0) {
+      cu.selectedRef = branches[0].ref;
+    } else {
+      cu.selectedRef = "origin/main";
+    }
+    if (els.compUpdatesModal) {
+      els.compUpdatesModal.classList.remove("hidden");
+    }
+    renderCompUpdatesModal();
+  }
+
+  function closeCompUpdatesModal() {
+    state.componentUpdates.modalOpen = false;
+    if (els.compUpdatesModal) {
+      els.compUpdatesModal.classList.add("hidden");
+    }
+  }
+
+  function renderCompUpdatesModal() {
+    if (!els.compUpdatesModal || !state.componentUpdates.modalOpen) return;
+    const cu = state.componentUpdates;
+    const data = cu.data || {};
+    const branches = Array.isArray(data.branches) ? data.branches : [];
+    const activeBranch = branches.find((b) => b.ref === cu.selectedRef) || branches.find((b) => b.has_updates) || branches[0] || null;
+    if (activeBranch) {
+      cu.selectedRef = activeBranch.ref;
+    }
+
+    if (els.compUpdModalSubtitle) {
+      const localBr = data.local_branch || "current branch";
+      const checkedTime = formatShortClockTime(data.last_checked_at);
+      els.compUpdModalSubtitle.textContent = `Local branch: ${localBr}${checkedTime ? ` · Checked ${checkedTime}` : ""}`;
+    }
+
+    if (els.compUpdRecheckBtn) {
+      els.compUpdRecheckBtn.disabled = Boolean(cu.checking);
+      els.compUpdRecheckBtn.textContent = cu.checking ? "Checking…" : "Check GitHub";
+    }
+
+    if (els.compUpdNotice) {
+      const warnText = cu.error || (data.fetch_ok === false && data.fetch_error ? `Could not fetch latest refs from GitHub (${data.fetch_error}). Showing last locally fetched refs.` : "");
+      els.compUpdNotice.classList.toggle("hidden", !warnText);
+      els.compUpdNotice.textContent = warnText;
+    }
+
+    if (els.compUpdBranchTabs) {
+      els.compUpdBranchTabs.innerHTML = "";
+      els.compUpdBranchTabs.classList.toggle("hidden", branches.length <= 1);
+      branches.forEach((b) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.role = "tab";
+        btn.className = "comp-upd-tab" + (activeBranch && b.ref === activeBranch.ref ? " is-active" : "");
+        btn.setAttribute("aria-selected", String(Boolean(activeBranch && b.ref === activeBranch.ref)));
+        btn.textContent = b.has_updates
+          ? `${b.ref} (${b.commit_count || b.file_count})`
+          : `${b.ref} (up to date)`;
+        btn.addEventListener("click", () => {
+          cu.selectedRef = b.ref;
+          renderCompUpdatesModal();
+        });
+        els.compUpdBranchTabs.appendChild(btn);
+      });
+    }
+
+    // Commits list
+    const commits = (activeBranch && Array.isArray(activeBranch.commits)) ? activeBranch.commits : [];
+    if (els.compUpdCommitsCount) {
+      els.compUpdCommitsCount.textContent = `${commits.length} commit${commits.length === 1 ? "" : "s"}`;
+    }
+    if (els.compUpdCommitsList) {
+      els.compUpdCommitsList.innerHTML = "";
+      if (commits.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "notif-card-text";
+        empty.textContent = activeBranch && !activeBranch.has_updates
+          ? `No unmerged component library commits on ${activeBranch.ref}.`
+          : "No individual commits listed.";
+        els.compUpdCommitsList.appendChild(empty);
+      } else {
+        const ghBase = data.github_https_url || "";
+        commits.forEach((c) => {
+          const row = document.createElement("div");
+          row.className = "comp-upd-commit-row";
+
+          const main = document.createElement("div");
+          main.className = "comp-upd-commit-main";
+          if (ghBase && c.sha) {
+            const link = document.createElement("a");
+            link.className = "comp-upd-sha";
+            link.href = `${ghBase}/commit/${c.sha}`;
+            link.target = "_blank";
+            link.rel = "noopener";
+            link.textContent = c.short_sha || c.sha.slice(0, 7);
+            main.appendChild(link);
+          } else {
+            const sha = document.createElement("span");
+            sha.className = "comp-upd-sha";
+            sha.textContent = c.short_sha || "";
+            main.appendChild(sha);
+          }
+          const subj = document.createElement("span");
+          subj.className = "comp-upd-subject";
+          subj.textContent = c.subject || "";
+          main.appendChild(subj);
+
+          const meta = document.createElement("span");
+          meta.className = "comp-upd-commit-meta";
+          const dtStr = formatShortDate(c.date);
+          meta.textContent = [c.author, dtStr].filter(Boolean).join(" · ");
+
+          row.append(main, meta);
+          els.compUpdCommitsList.appendChild(row);
+        });
+      }
+    }
+
+    // Files list
+    const files = (activeBranch && Array.isArray(activeBranch.files)) ? activeBranch.files : [];
+    if (els.compUpdFilesCount) {
+      els.compUpdFilesCount.textContent = `${files.length} file${files.length === 1 ? "" : "s"}`;
+    }
+    if (els.compUpdFilesList) {
+      els.compUpdFilesList.innerHTML = "";
+      if (files.length === 0) {
+        const li = document.createElement("li");
+        li.className = "comp-upd-file-row";
+        li.textContent = "0 changed files under skills/pls_course_skills.";
+        els.compUpdFilesList.appendChild(li);
+      } else {
+        files.forEach((f) => {
+          const li = document.createElement("li");
+          const isCat = f.path === data.catalog_rel_path || String(f.path || "").endsWith("/component_catalog.html");
+          li.className = "comp-upd-file-row" + (isCat ? " is-catalog" : "");
+          const st = String(f.status || "M").charAt(0).toUpperCase();
+          const stBadge = document.createElement("span");
+          stBadge.className = `comp-upd-file-status comp-upd-file-status--${st}`;
+          stBadge.textContent = f.status || "M";
+          const pathEl = document.createElement("span");
+          pathEl.className = "comp-upd-file-path";
+          pathEl.textContent = f.path;
+          li.append(stBadge, pathEl);
+          els.compUpdFilesList.appendChild(li);
+        });
+      }
+    }
+
+    // Diff preview area
+    const refKey = activeBranch ? activeBranch.ref : "";
+    const cachedDiff = refKey ? cu.diffCache[refKey] : null;
+    if (els.compUpdDiffPre) {
+      if (cachedDiff) {
+        const header = cachedDiff.stat ? `${cachedDiff.stat}\n\n` : "";
+        const footer = cachedDiff.truncated ? "\n\n... (Diff truncated for preview)" : "";
+        els.compUpdDiffPre.textContent = `${header}${cachedDiff.diff || "No textual diff available."}${footer}`;
+        els.compUpdDiffPre.classList.remove("hidden");
+      } else {
+        els.compUpdDiffPre.textContent = "";
+        els.compUpdDiffPre.classList.add("hidden");
+      }
+    }
+    if (els.compUpdLoadDiffBtn) {
+      els.compUpdLoadDiffBtn.classList.toggle("hidden", !activeBranch || !activeBranch.has_updates);
+      els.compUpdLoadDiffBtn.disabled = Boolean(cu.loadingDiff);
+      els.compUpdLoadDiffBtn.textContent = cu.loadingDiff
+        ? "Loading diff…"
+        : (cachedDiff ? "Hide full diff" : "Show full diff");
+    }
+
+    // Dismiss button
+    if (els.compUpdDismissBtn) {
+      els.compUpdDismissBtn.classList.toggle("hidden", !data.has_updates);
+      els.compUpdDismissBtn.textContent = data.dismissed ? "Restore dashboard alert" : "Dismiss until next update";
+    }
+  }
+
+  async function toggleCompUpdatesDiff() {
+    const cu = state.componentUpdates;
+    const ref = cu.selectedRef;
+    if (!ref || cu.loadingDiff) return;
+    if (cu.diffCache[ref]) {
+      delete cu.diffCache[ref];
+      renderCompUpdatesModal();
+      return;
+    }
+    cu.loadingDiff = true;
+    renderCompUpdatesModal();
+    try {
+      const qs = new URLSearchParams({ ref });
+      const res = await fetch(`/api/components/updates/diff?${qs.toString()}`, { cache: "no-store" });
+      const payload = await res.json();
+      if (!res.ok || !payload.ok) {
+        throw new Error(payload.error || `HTTP ${res.status}`);
+      }
+      cu.diffCache[ref] = payload;
+    } catch (err) {
+      showToast(`Could not load diff: ${err.message}`);
+    } finally {
+      cu.loadingDiff = false;
+      renderCompUpdatesModal();
     }
   }
 
@@ -13017,7 +14227,109 @@
       toggleDailyBackupTimer();
     });
   }
+  if (els.homeNotifBellBtn) {
+    els.homeNotifBellBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setHomeNotifPopoverOpen(!state.homeNotif.open);
+    });
+  }
+  if (els.homeNotifPopoverClose) {
+    els.homeNotifPopoverClose.addEventListener("click", () => {
+      setHomeNotifPopoverOpen(false);
+    });
+  }
+  if (els.homeNotifGdocsCheckBtn) {
+    els.homeNotifGdocsCheckBtn.addEventListener("click", () => {
+      triggerGlobalGdocsCheck({ force: true, showFeedback: true });
+    });
+  }
+  if (els.homeNotifComponentsCheckBtn) {
+    els.homeNotifComponentsCheckBtn.addEventListener("click", () => {
+      triggerComponentLibraryCheck({ force: true, showFeedback: true });
+    });
+  }
+  if (els.homeNotifComponentsViewBtn) {
+    els.homeNotifComponentsViewBtn.addEventListener("click", () => {
+      setHomeNotifPopoverOpen(false);
+      openCompUpdatesModal();
+    });
+  }
+  if (els.homeCompBannerViewBtn) {
+    els.homeCompBannerViewBtn.addEventListener("click", () => {
+      openCompUpdatesModal();
+    });
+  }
+  if (els.homeCompBannerCopyBtn) {
+    els.homeCompBannerCopyBtn.addEventListener("click", () => {
+      copyComponentSyncPrompt();
+    });
+  }
+  if (els.homeCompBannerDismissBtn) {
+    els.homeCompBannerDismissBtn.addEventListener("click", () => {
+      dismissComponentUpdates({ undo: false });
+    });
+  }
+  if (els.compUpdCloseBtn) {
+    els.compUpdCloseBtn.addEventListener("click", closeCompUpdatesModal);
+  }
+  if (els.compUpdDoneBtn) {
+    els.compUpdDoneBtn.addEventListener("click", closeCompUpdatesModal);
+  }
+  if (els.compUpdatesModal) {
+    els.compUpdatesModal.addEventListener("click", (e) => {
+      if (e.target === els.compUpdatesModal) closeCompUpdatesModal();
+    });
+  }
+  if (els.compUpdRecheckBtn) {
+    els.compUpdRecheckBtn.addEventListener("click", () => {
+      triggerComponentLibraryCheck({ force: true, showFeedback: true });
+    });
+  }
+  if (els.compUpdLoadDiffBtn) {
+    els.compUpdLoadDiffBtn.addEventListener("click", () => {
+      toggleCompUpdatesDiff();
+    });
+  }
+  if (els.compUpdCopyPromptBtn) {
+    els.compUpdCopyPromptBtn.addEventListener("click", () => {
+      copyComponentSyncPrompt(state.componentUpdates.selectedRef);
+    });
+  }
+  if (els.compUpdDismissBtn) {
+    els.compUpdDismissBtn.addEventListener("click", () => {
+      const isDismissed = Boolean(state.componentUpdates.data && state.componentUpdates.data.dismissed);
+      dismissComponentUpdates({ undo: isDismissed });
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && state.componentUpdates.modalOpen) {
+      closeCompUpdatesModal();
+    }
+  });
+  if (els.homeCheckDocsBtn) {
+    els.homeCheckDocsBtn.addEventListener("click", () => {
+      triggerGlobalGdocsCheck({ force: true, showFeedback: true });
+    });
+  }
+  if (els.viewerCheckDocsBtn) {
+    els.viewerCheckDocsBtn.addEventListener("click", () => {
+      triggerGlobalGdocsCheck({ force: true, courseCode: state.currentCourseCode || "", showFeedback: true });
+      if (getLinkedGdocsTarget() && !state.gdocsChecking && !state.gdocsSyncing) {
+        checkGdocsForCurrentPage({ manual: false, force: true });
+      }
+    });
+  }
+  if (els.homeNotifSystemOpenBtn) {
+    els.homeNotifSystemOpenBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setHomeNotifPopoverOpen(false);
+      setAutostartPopoverOpen(true);
+    });
+  }
   document.addEventListener("click", (e) => {
+    if (state.homeNotif.open && els.homeNotifWrap && !els.homeNotifWrap.contains(e.target)) {
+      setHomeNotifPopoverOpen(false);
+    }
     if (state.autostart.open && els.autostartWrap && !els.autostartWrap.contains(e.target)) {
       setAutostartPopoverOpen(false);
     }
@@ -13070,5 +14382,7 @@
   fetchBackupStatus({ silent: true });
   Promise.all([fetchCourses(), fetchWorkTracker({ silent: true })]).then(() => {
     applyRouteFromHash();
+    fetchGlobalGdocsNotifications({ auto: true });
+    fetchComponentLibraryUpdates({ auto: true });
   });
 })();

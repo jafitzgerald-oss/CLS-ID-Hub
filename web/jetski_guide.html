@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    (() => {
+      const pref = window.localStorage.getItem("crh-theme");
+      document.documentElement.classList.toggle("dark-mode", pref === "dark");
+    })();
+  </script>
+  <title>Jetski Guide for Instructional Designers | CLS ID Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Google+Sans+Text:ital,wght@0,400;0,500;0,700;1,400&family=Roboto+Mono:wght@400;500;600&display=swap"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2097.75%2078.62%22%3E%3Cpath%20d%3D%22M64.34%2C32.34l3.13.06L76%2C23.89l.42-3.6a38.2%2C38.2%2C0%2C0%2C0-62.3%2C18.57C15%2C38.22%2C17%2C38.7%2C17%2C38.7l17-2.8s.88-1.44%2C1.31-1.35a21.19%2C21.19%2C0%2C0%2C1%2C29-2.21Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%23ea4335%22/%3E%3Cpath%20d%3D%22M87.92%2C38.88a38.32%2C38.32%2C0%2C0%2C0-11.54-18.6l-12%2C12a21.2%2C21.2%2C0%2C0%2C1%2C7.92%2C16.53V51a10.63%2C10.63%2C0%2C1%2C1%2C0%2C21.25H51l-2.12%2C2.14V87.12L51%2C89.24H72.25A27.61%2C27.61%2C0%2C0%2C0%2C87.92%2C38.88Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%234285f4%22/%3E%3Cpath%20d%3D%22M29.75%2C89.24H51v-17H29.75a10.54%2C10.54%2C0%2C0%2C1-4.38-1l-3.06.94L13.8%2C80.73l-.74%2C2.88A27.47%2C27.47%2C0%2C0%2C0%2C29.75%2C89.24Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%2334a853%22/%3E%3Cpath%20d%3D%22M29.75%2C34A27.61%2C27.61%2C0%2C0%2C0%2C13.07%2C83.61L25.39%2C71.29a10.62%2C10.62%2C0%2C1%2C1%2C14-14L51.75%2C44.93A27.6%2C27.6%2C0%2C0%2C0%2C29.75%2C34Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%23fbbc04%22/%3E%3C/svg%3E"
+  />
+  <script src="/preload.js"></script>
+  <link rel="stylesheet" href="/static/jetski_guide.css" />
+  <link rel="stylesheet" href="/static/jetski_drawer.css" />
+</head>
+<body>
+  <header class="jg-topbar">
+    <div class="jg-topbar-left">
+      <a class="jg-back-link" href="/" title="Return to CLS ID Hub">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2Z"/>
+        </svg>
+        <span>CLS ID Hub</span>
+      </a>
+      <span class="jg-topbar-divider" aria-hidden="true"></span>
+      <div class="jg-brand-wrap">
+        <svg class="jg-brand-glyph" viewBox="0 0 97.75 78.62" aria-hidden="true">
+          <path d="M64.34,32.34l3.13.06L76,23.89l.42-3.6a38.2,38.2,0,0,0-62.3,18.57C15,38.22,17,38.7,17,38.7l17-2.8s.88-1.44,1.31-1.35a21.19,21.19,0,0,1,29-2.21Z" transform="translate(-2.13 -10.61)" fill="#ea4335"/>
+          <path d="M87.92,38.88a38.32,38.32,0,0,0-11.54-18.6l-12,12a21.2,21.2,0,0,1,7.92,16.53V51a10.63,10.63,0,1,1,0,21.25H51l-2.12,2.14V87.12L51,89.24H72.25A27.61,27.61,0,0,0,87.92,38.88Z" transform="translate(-2.13 -10.61)" fill="#4285f4"/>
+          <path d="M29.75,89.24H51v-17H29.75a10.54,10.54,0,0,1-4.38-1l-3.06.94L13.8,80.73l-.74,2.88A27.47,27.47,0,0,0,29.75,89.24Z" transform="translate(-2.13 -10.61)" fill="#34a853"/>
+          <path d="M29.75,34A27.61,27.61,0,0,0,13.07,83.61L25.39,71.29a10.62,10.62,0,1,1,14-14L51.75,44.93A27.6,27.6,0,0,0,29.75,34Z" transform="translate(-2.13 -10.61)" fill="#fbbc04"/>
+        </svg>
+        <span class="jg-brand-title">Jetski Guide</span>
+      </div>
+    </div>
+
+    <div class="jg-search-wrap">
+      <svg class="icon jg-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 5 1.5-1.5-5-5Zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14Z"/>
+      </svg>
+      <input
+        id="jg-search"
+        class="jg-search-input"
+        type="search"
+        placeholder="Search Jetski features, CLS tools, skills, or glossary terms"
+        aria-label="Search Jetski features, CLS tools, skills, or glossary terms"
+      />
+      <button id="jg-search-clear" class="jg-search-clear hidden" type="button" aria-label="Clear search">&times;</button>
+    </div>
+
+    <div class="jg-topbar-right">
+      <a class="jg-btn" href="/jetski-guide" target="_blank" rel="noopener" title="Open Jetski Guide in a new browser tab">
+        <span>Open in new tab</span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7Zm5 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7Z"/>
+        </svg>
+      </a>
+      <button id="jg-theme-btn" class="jg-icon-btn" type="button" title="Switch light or dark theme" aria-label="Toggle dark mode">
+        <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1Zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1ZM4.93 4.93a1 1 0 0 1 1.41 0l1.42 1.41a1 1 0 1 1-1.42 1.42L4.93 6.34a1 1 0 0 1 0-1.41Zm11.31 11.31a1 1 0 0 1 1.42 0l1.41 1.42a1 1 0 1 1-1.41 1.41l-1.42-1.41a1 1 0 0 1 0-1.42ZM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1Zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1ZM6.34 19.07a1 1 0 0 1 0-1.41l1.42-1.42a1 1 0 1 1 1.41 1.42l-1.41 1.41a1 1 0 0 1-1.42 0Zm11.32-11.31a1 1 0 0 1 0-1.42l1.41-1.41a1 1 0 1 1 1.42 1.41l-1.42 1.42a1 1 0 0 1-1.41 0Z"/>
+        </svg>
+        <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M12.3 3.1a1 1 0 0 1 .95 1.32A7 7 0 0 0 19.6 13.7a1 1 0 0 1 1.24 1.26A9 9 0 1 1 11.35 3.16a1 1 0 0 1 .95-.06Z"/>
+        </svg>
+      </button>
+      <button class="jd-trigger-btn" type="button" data-jetski-drawer-trigger aria-haspopup="dialog" aria-expanded="false" title="Ask Jetski" aria-label="Ask Jetski">
+        <svg class="jd-trigger-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M12 2c.7 4.4 2.6 6.3 7 7-4.4.7-6.3 2.6-7 7-.7-4.4-2.6-6.3-7-7 4.4-.7 6.3-2.6 7-7Z"/>
+          <path fill="#34A853" d="M18.5 14.5c.35 2.1 1.3 3.05 3.5 3.4-2.2.35-3.15 1.3-3.5 3.4-.35-2.1-1.3-3.05-3.5-3.4 2.2-.35 3.15-1.3 3.5-3.4Z"/>
+          <path fill="#FBBC04" d="M5.5 15.5c.25 1.5.9 2.15 2.5 2.4-1.6.25-2.25.9-2.5 2.4-.25-1.5-.9-2.15-2.5-2.4 1.6-.25 2.25-.9 2.5-2.4Z"/>
+        </svg>
+        <span class="jd-trigger-label">Ask Jetski</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="jg-shell">
+    <aside class="jg-sidebar" aria-label="Guide sections">
+      <div class="jg-sidebar-header">
+        <span class="jg-sidebar-heading">Contents</span>
+        <span id="jg-section-count" class="jg-sidebar-count">10</span>
+      </div>
+      <nav id="jg-toc" class="jg-toc">
+        <div class="jg-toc-group">
+          <span class="jg-toc-group-label">1. Help me decide</span>
+          <a class="jg-toc-link is-active" href="#help-me-decide">Choose setup, skills, and prompts</a>
+        </div>
+
+        <div class="jg-toc-group">
+          <span class="jg-toc-group-label">2. Jetski features and terms</span>
+          <a class="jg-toc-link" href="#projects-versus-workspaces">Projects, Workspaces, and No Project</a>
+          <a class="jg-toc-link" href="#how-jetski-remembers">How Jetski remembers your work</a>
+          <a class="jg-toc-link" href="#rules-skills-plugins">Rules, Skills, Plugins, and Agents</a>
+          <a class="jg-toc-link" href="#slash-commands">Helpful Jetski slash commands</a>
+          <a class="jg-toc-link" href="#safety-and-sandbox">Safety, Sandbox, and Capsules</a>
+          <a class="jg-toc-link" href="#jetski-glossary">Glossary of Jetski terms</a>
+        </div>
+
+        <div class="jg-toc-group">
+          <span class="jg-toc-group-label">3. CLS tools, skills, and terms</span>
+          <a class="jg-toc-link" href="#gss-versus-github">Google Skills Studio versus HTML5</a>
+          <a class="jg-toc-link" href="#cls-skills-and-hub">CLS skills, subagent, and Hub</a>
+          <a class="jg-toc-link" href="#cls-glossary">Glossary of CLS terms</a>
+        </div>
+      </nav>
+      <div class="jg-sidebar-footer">
+        <a class="jg-sidebar-md-link" href="/api/jetski-guide/markdown" target="_blank" rel="noopener">Open Markdown file</a>
+      </div>
+    </aside>
+
+    <main id="jg-main" class="jg-main">
+      <!-- Intro -->
+      <header class="jg-hero">
+        <h1 class="jg-page-title">Jetski Guide for Instructional Designers</h1>
+        <p class="jg-page-desc">
+          Jetski is an AI assistant that helps you plan, write, review, and organize learning content. You don't need to be a software engineer to use it. Use this guide to understand how Jetski works, choose the right setup for your task, and copy ready-to-use prompts.
+        </p>
+        <p class="jg-hero-split-note">
+          This guide keeps <strong>Jetski features and terms</strong> (built into Google's Jetski app for every user) separate from <strong>CLS tools, skills, and terms</strong> (custom tools and workflows added by Cloud Learning Services).
+        </p>
+        <div id="jg-search-status" class="jg-search-status hidden" role="status" aria-live="polite"></div>
+      </header>
+
+      <!-- ========================================================= -->
+      <!-- PART 1: HELP ME DECIDE                                    -->
+      <!-- ========================================================= -->
+      <section id="help-me-decide" class="jg-section jg-wizard-section" data-part="decide" data-searchable="help me decide setup project workspace google drive link prompts skills categories">
+        <div class="jg-section-head">
+          <h2>Help me decide: Choose your setup, skills, and prompts</h2>
+          <p class="jg-section-lead">
+            Select your starting point and task type to get a custom setup plan, a list of helpful skills, and copy-ready prompts.
+          </p>
+        </div>
+
+        <div class="jg-wizard-grid">
+          <!-- Step 1: Starting point & context -->
+          <div class="jg-wizard-step">
+            <div class="jg-step-header">
+              <h3>1. Choose your starting point</h3>
+            </div>
+            <div id="jg-start-options" class="jg-option-row" role="radiogroup" aria-label="Starting point">
+              <button class="jg-choice-card is-selected" type="button" role="radio" aria-checked="true" data-start="new">
+                <span class="jg-choice-title">New task or course</span>
+                <span class="jg-choice-desc">Start a new deliverable, outline, or course folder.</span>
+              </button>
+              <button class="jg-choice-card" type="button" role="radio" aria-checked="false" data-start="existing">
+                <span class="jg-choice-title">Existing project</span>
+                <span class="jg-choice-desc">Continue editing an active course, deck, or folder.</span>
+              </button>
+              <button class="jg-choice-card" type="button" role="radio" aria-checked="false" data-start="drive">
+                <span class="jg-choice-title">Google Drive folder link</span>
+                <span class="jg-choice-desc">Work from files inside a shared or personal Drive folder.</span>
+              </button>
+            </div>
+
+            <div class="jg-context-fields">
+              <div class="jg-field">
+                <label class="jg-label" for="jg-drive-input">Google Drive folder link (optional)</label>
+                <input
+                  id="jg-drive-input"
+                  class="jg-input"
+                  type="url"
+                  placeholder="https://drive.google.com/drive/folders/..."
+                />
+                <span class="jg-field-hint">Paste your course Drive folder link to insert it into your starter prompts automatically.</span>
+              </div>
+              <div class="jg-field-pair">
+                <div class="jg-field">
+                  <label class="jg-label" for="jg-name-input">Course or project name (optional)</label>
+                  <input
+                    id="jg-name-input"
+                    class="jg-input"
+                    type="text"
+                    placeholder="For example: Mitigate the Risks of Agentic Systems"
+                  />
+                </div>
+                <div class="jg-field">
+                  <label class="jg-label" for="jg-goal-input">Specific goal for today (optional)</label>
+                  <input
+                    id="jg-goal-input"
+                    class="jg-input"
+                    type="text"
+                    placeholder="For example: Rewrite Lesson 2 script for a 4-minute video"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 2: Publishing platform -->
+          <div class="jg-wizard-step">
+            <div class="jg-step-header">
+              <h3>2. Choose where learners view the course</h3>
+            </div>
+            <div id="jg-platform-options" class="jg-option-row" role="radiogroup" aria-label="Publishing platform">
+              <button class="jg-choice-card is-selected" type="button" role="radio" aria-checked="true" data-platform="gss">
+                <span class="jg-choice-title">Google Skills Studio (GSS)</span>
+                <span class="jg-choice-desc">CLS authoring tool similar to Articulate Rise, drafted in your Google Drive project folder.</span>
+              </button>
+              <button class="jg-choice-card" type="button" role="radio" aria-checked="false" data-platform="pls">
+                <span class="jg-choice-title">HTML5 lessons on GitHub (PLS)</span>
+                <span class="jg-choice-desc">Interactive HTML webpages in your local GitHub repo, paired with your Google Drive project folder.</span>
+              </button>
+              <button class="jg-choice-card" type="button" role="radio" aria-checked="false" data-platform="workspace">
+                <span class="jg-choice-title">Google Workspace only</span>
+                <span class="jg-choice-desc">Standalone Docs, Slides, Sheets, or Google Vids deliverables that stay in Google Drive.</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 3: Task categories (editable!) -->
+          <div class="jg-wizard-step">
+            <div class="jg-step-header jg-step-header--split">
+              <div>
+                <h3>3. Select your task category</h3>
+                <p class="jg-step-sub">Select a category to update your plan, or add and edit categories while testing.</p>
+              </div>
+              <div class="jg-category-actions">
+                <span id="jg-save-status" class="jg-save-status" role="status" aria-live="polite"></span>
+                <button id="jg-add-cat-btn" class="jg-btn jg-btn-primary" type="button">Add category</button>
+                <button id="jg-reset-cats-btn" class="jg-btn hidden" type="button">Reset 6 defaults</button>
+              </div>
+            </div>
+
+            <!-- Inline Add / Edit Category Form -->
+            <form id="jg-cat-editor" class="jg-cat-editor hidden" novalidate>
+              <div class="jg-cat-editor-head">
+                <h4 id="jg-cat-editor-title">Add custom category</h4>
+                <button id="jg-cat-editor-cancel" class="jg-btn jg-btn-sm" type="button">Cancel</button>
+              </div>
+              <div class="jg-editor-grid">
+                <div class="jg-field">
+                  <label class="jg-label" for="jg-ed-name">Category name</label>
+                  <input id="jg-ed-name" class="jg-input" type="text" required placeholder="For example: Lab simulations" />
+                </div>
+                <div class="jg-field">
+                  <label class="jg-label" for="jg-ed-setup">Recommended Jetski setup</label>
+                  <select id="jg-ed-setup" class="jg-input">
+                    <option value="platform">Depends on publishing platform (GSS versus GitHub)</option>
+                    <option value="no_project">No Project (Google Drive and Google Workspace)</option>
+                    <option value="project">Create Project (Local folder or GitHub repo)</option>
+                    <option value="workspace">CitC Workspace (Inside google3)</option>
+                  </select>
+                </div>
+                <div class="jg-field jg-field-full">
+                  <label class="jg-label" for="jg-ed-summary">Short description</label>
+                  <input id="jg-ed-summary" class="jg-input" type="text" required placeholder="One plain sentence describing what an instructional designer does in this category." />
+                </div>
+                <div class="jg-field jg-field-full">
+                  <label class="jg-label" for="jg-ed-why">Setup advice (optional)</label>
+                  <input id="jg-ed-why" class="jg-input" type="text" placeholder="Explain in 1 or 2 short sentences why this setup fits best." />
+                </div>
+                <div class="jg-field">
+                  <label class="jg-label" for="jg-ed-skills">Helpful skills (comma-separated)</label>
+                  <input id="jg-ed-skills" class="jg-input jg-input-mono" type="text" placeholder="gdrive, gdocs, cls-master-style-guide" />
+                </div>
+                <div class="jg-field">
+                  <label class="jg-label" for="jg-ed-commands">Jetski slash commands (comma-separated)</label>
+                  <input id="jg-ed-commands" class="jg-input jg-input-mono" type="text" placeholder="/plan, /compact, /btw" />
+                </div>
+                <div class="jg-field jg-field-full">
+                  <label class="jg-label" for="jg-ed-prompts">Starter prompts (1 prompt per line)</label>
+                  <textarea
+                    id="jg-ed-prompts"
+                    class="jg-textarea"
+                    rows="3"
+                    placeholder="Read {drive_link} and review {project_name}. Focus on: {goal}."
+                  ></textarea>
+                  <span class="jg-field-hint">Optional placeholders: <code>{drive_link}</code>, <code>{project_name}</code>, and <code>{goal}</code>.</span>
+                </div>
+                <div class="jg-field jg-field-full">
+                  <label class="jg-label" for="jg-ed-tips">Good habits or tips (optional, 1 per line)</label>
+                  <textarea id="jg-ed-tips" class="jg-textarea" rows="2" placeholder="Ask Jetski to list open questions before editing shared documents."></textarea>
+                </div>
+              </div>
+              <div class="jg-cat-editor-foot">
+                <span id="jg-cat-editor-error" class="jg-editor-error hidden" role="alert"></span>
+                <div class="jg-cat-editor-btns">
+                  <button id="jg-cat-delete-btn" class="jg-btn jg-btn-danger hidden" type="button">Delete category</button>
+                  <button class="jg-btn jg-btn-primary" type="submit">Save category</button>
+                </div>
+              </div>
+            </form>
+
+            <div id="jg-category-grid" class="jg-category-grid" role="radiogroup" aria-label="Task category"></div>
+          </div>
+        </div>
+
+        <!-- Output: Custom recommendation -->
+        <div id="jg-result" class="jg-result" aria-live="polite">
+          <div class="jg-result-head">
+            <div>
+              <h3 id="jg-result-title">Your Jetski plan</h3>
+              <p id="jg-result-subtitle" class="jg-result-subtitle"></p>
+            </div>
+            <button id="jg-copy-brief-btn" class="jg-btn" type="button">Copy full kickoff brief</button>
+          </div>
+
+          <div class="jg-result-blocks">
+            <!-- Block 1: Setup advice -->
+            <div class="jg-result-block">
+              <div class="jg-verdict-row">
+                <span class="jg-block-label">Recommended Jetski setup</span>
+                <span id="jg-verdict-pill" class="jg-verdict-pill"></span>
+              </div>
+              <p id="jg-verdict-reason" class="jg-verdict-reason"></p>
+              <ol id="jg-verdict-steps" class="jg-ordered-list"></ol>
+            </div>
+
+            <!-- Block 2: Skills split into Built-in Jetski vs CLS custom skills -->
+            <div class="jg-result-block">
+              <span class="jg-block-label">Skills and slash commands to use</span>
+              <div class="jg-skill-groups">
+                <div id="jg-builtin-skills-wrap" class="jg-skill-group">
+                  <h4 class="jg-skill-group-title">Built-in Jetski and Google Workspace skills</h4>
+                  <div id="jg-builtin-skills-list" class="jg-skills-list"></div>
+                </div>
+                <div id="jg-cls-skills-wrap" class="jg-skill-group">
+                  <h4 class="jg-skill-group-title">CLS and custom skills</h4>
+                  <div id="jg-cls-skills-list" class="jg-skills-list"></div>
+                </div>
+              </div>
+              <div id="jg-commands-row" class="jg-commands-row"></div>
+            </div>
+
+            <!-- Block 3: Copy-ready starter prompts -->
+            <div class="jg-result-block">
+              <span class="jg-block-label">Ready-to-copy starter prompts</span>
+              <div id="jg-prompts-list" class="jg-prompts-list"></div>
+            </div>
+
+            <!-- Block 4: Good habits -->
+            <div class="jg-result-block">
+              <span class="jg-block-label">Good habits for this task</span>
+              <ul id="jg-tips-list" class="jg-bullet-list"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PART 2: JETSKI FEATURES AND TERMS (BUILT INTO JETSKI)     -->
+      <!-- ========================================================= -->
+      <div class="jg-part-divider" data-part-header="jetski">
+        <h2 class="jg-part-title">Part 2: Jetski features and terms</h2>
+        <p class="jg-part-desc">Built into Google's Jetski app for every user, regardless of team or course format.</p>
+      </div>
+
+      <!-- Projects, Workspaces, and No Project -->
+      <section id="projects-versus-workspaces" class="jg-section" data-part="jetski" data-searchable="jetski projects workspaces no project citc cog worktree local folder binder">
+        <div class="jg-section-head">
+          <h2>Choose your setup: Projects, Workspaces, and No Project</h2>
+          <p class="jg-section-lead">
+            Compare these 3 built-in Jetski choices to school folders so you know where to start each chat.
+          </p>
+        </div>
+
+        <div class="jg-three-col">
+          <article class="jg-info-item">
+            <h3>No Project</h3>
+            <p>
+              A clean notebook page with no local folder attached. Choose <strong>No Project</strong> when all your files live in Google Drive, Google Docs, Google Sheets, Google Slides, or other web tools.
+            </p>
+          </article>
+          <article class="jg-info-item">
+            <h3>Project</h3>
+            <p>
+              A binder that groups your chats and a local folder on your computer together. Select <strong>Create Project</strong> when you edit files in local folders or local Git repositories outside <code>google3</code>.
+            </p>
+          </article>
+          <article class="jg-info-item">
+            <h3>Workspace</h3>
+            <p>
+              The real folder of code files on your computer or in a repository. Inside <code>google3</code>, Jetski calls this a <strong>CitC Workspace</strong>. A <strong>Worktree</strong> is a second copy of the same repository so 2 agents can edit without clashing.
+            </p>
+          </article>
+        </div>
+
+        <div class="jg-table-wrap">
+          <table class="jg-table">
+            <thead>
+              <tr>
+                <th>Built-in choice</th>
+                <th>Best for</th>
+                <th>When to select it</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>No Project</strong></td>
+                <td>Files that stay inside Google Drive and Google Workspace</td>
+                <td>You paste Drive or web links and do not edit files saved on your computer</td>
+              </tr>
+              <tr>
+                <td><strong>Create Project</strong></td>
+                <td>Local folders or a local Git checkout outside <code>google3</code></td>
+                <td>You edit files saved on your computer and want related chats grouped together</td>
+              </tr>
+              <tr>
+                <td><strong>CitC Workspace</strong></td>
+                <td>Files stored inside Google's internal <code>google3</code> repository</td>
+                <td>Your task requires editing files stored in Piper (<code>google3</code>)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- How Jetski remembers your work -->
+      <section id="how-jetski-remembers" class="jg-section" data-part="jetski" data-searchable="jetski conversations artifacts brain scratch memory learn compact fork rewind">
+        <div class="jg-section-head">
+          <h2>How Jetski remembers your work</h2>
+          <p class="jg-section-lead">
+            Jetski keeps your chats, review files, and temporary notes separated so your working folders stay clean.
+          </p>
+        </div>
+
+        <div class="jg-two-col">
+          <article class="jg-info-item">
+            <h3>Conversations</h3>
+            <p>
+              Every chat saves your messages, Jetski's replies, and each tool step. You can rewind to an earlier step, fork a chat to test a second direction, or type <code>/compact</code> to shorten a long chat.
+            </p>
+          </article>
+          <article class="jg-info-item">
+            <h3>Artifacts</h3>
+            <p>
+              Reviewable files that Jetski creates for you, such as plans, checklists, summaries, and bookmark cards. Artifacts live outside your folders and repositories so they never mix with published files.
+            </p>
+          </article>
+          <article class="jg-info-item">
+            <h3>Brain and Scratch folders</h3>
+            <p>
+              Your <strong>Brain</strong> folder (<code>~/.gemini/jetski/brain/</code>) stores chat history and artifacts across Jetski web and terminal tools. Your <strong>Scratch</strong> folder holds temporary scripts and downloads.
+            </p>
+          </article>
+          <article class="jg-info-item">
+            <h3>Memory and <code>/learn</code></h3>
+            <p>
+              Turn on the <strong>memory</strong> plugin so Jetski remembers helpful context across chats. Type <code>/learn</code> after correcting Jetski so it saves your preference as a lasting rule or skill.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Rules, Skills, Plugins, and Agents -->
+      <section id="rules-skills-plugins" class="jg-section" data-part="jetski" data-searchable="jetski rules skills plugins custom agents subagents hooks mcp servers mcp apps ui sidecars">
+        <div class="jg-section-head">
+          <h2>Understand Rules, Skills, Plugins, and Agents</h2>
+          <p class="jg-section-lead">
+            Compare these 6 built-in Jetski customization blocks to everyday kitchen tools.
+          </p>
+        </div>
+
+        <div class="jg-table-wrap">
+          <table class="jg-table">
+            <thead>
+              <tr>
+                <th>Jetski feature</th>
+                <th>Everyday comparison</th>
+                <th>How it works</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Rules</strong></td>
+                <td>House rules on the fridge</td>
+                <td>Short guidelines that Jetski follows automatically in every chat.</td>
+              </tr>
+              <tr>
+                <td><strong>Skills</strong></td>
+                <td>Recipe cards in a box</td>
+                <td>Step-by-step instructions that Jetski opens only when your task needs them, keeping chats fast.</td>
+              </tr>
+              <tr>
+                <td><strong>Plugins</strong></td>
+                <td>A packed lunchbox</td>
+                <td>One toggleable bundle that packages skills, rules, agents, and companion tools together.</td>
+              </tr>
+              <tr>
+                <td><strong>Custom Agents and Subagents</strong></td>
+                <td>Specialist teammates</td>
+                <td>Focused helpers with their own instructions and tool limits that complete a job in the background and report back.</td>
+              </tr>
+              <tr>
+                <td><strong>Hooks</strong></td>
+                <td>An automatic checklist</td>
+                <td>Fast scripts that run automatically before or after a Jetski step, such as when a chat starts.</td>
+              </tr>
+              <tr>
+                <td><strong>MCP Servers and UI Sidecars</strong></td>
+                <td>Power adapters and companion screens</td>
+                <td>Connectors that link Jetski to external tools (<strong>MCP Servers</strong>), interactive tool widgets (<strong>MCP Apps</strong>), or companion web panels (<strong>UI Sidecars</strong>).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Built-in Slash commands -->
+      <section id="slash-commands" class="jg-section" data-part="jetski" data-searchable="jetski slash commands plan grill-me compact btw learn schedule automation browser swarm run-workflow">
+        <div class="jg-section-head">
+          <h2>Helpful Jetski slash commands</h2>
+          <p class="jg-section-lead">
+            Type <code>/</code> in the Jetski message box to run built-in shortcuts.
+          </p>
+        </div>
+
+        <div class="jg-table-wrap">
+          <table class="jg-table">
+            <thead>
+              <tr>
+                <th>Command</th>
+                <th>What it does</th>
+                <th>When to use it</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>/plan</code></td>
+                <td>Writes a clear step-by-step plan and waits for your approval</td>
+                <td>Before editing multiple files or running a large rewrite</td>
+              </tr>
+              <tr>
+                <td><code>/grill-me</code></td>
+                <td>Asks focused questions to resolve open design choices</td>
+                <td>When starting a new document or project with open decisions</td>
+              </tr>
+              <tr>
+                <td><code>/compact</code></td>
+                <td>Summarizes a long chat to free memory space</td>
+                <td>When a long session starts feeling slow or crowded</td>
+              </tr>
+              <tr>
+                <td><code>/btw</code></td>
+                <td>Answers a quick side question without stopping the main job</td>
+                <td>When you want to check a term or rule mid-task</td>
+              </tr>
+              <tr>
+                <td><code>/learn</code></td>
+                <td>Saves a correction as a lasting rule or skill</td>
+                <td>After teaching Jetski a preference you want every future chat to follow</td>
+              </tr>
+              <tr>
+                <td><code>/schedule</code></td>
+                <td>Runs a timer or repeating check while the chat stays open</td>
+                <td>For short reminders during an active work session</td>
+              </tr>
+              <tr>
+                <td><code>/automation</code></td>
+                <td>Runs a repeating background check even when chat is closed</td>
+                <td>For daily or weekly inbox, document, or review summaries</td>
+              </tr>
+              <tr>
+                <td><code>/browser</code></td>
+                <td>Connects a helper agent to your Chrome browser</td>
+                <td>When you want Jetski to inspect a live webpage or capture screenshots</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="jg-footnote">
+          For large tasks that span many files at once, Jetski also offers <strong>Workflows</strong> (<code>/run-workflow</code>) for scripted checklists and <strong>Swarms</strong> (<code>/swarm</code>) for a small team of agents that divide big jobs and verify each other's work.
+        </p>
+      </section>
+
+      <!-- Safety, Sandbox, and Capsules -->
+      <section id="safety-and-sandbox" class="jg-section" data-part="jetski" data-searchable="jetski safety permissions sandbox request review auto turbo capsules managed environments">
+        <div class="jg-section-head">
+          <h2>Stay safe: Permissions, Sandbox, and Capsules</h2>
+          <p class="jg-section-lead">
+            Jetski asks before making risky changes so you stay in control of your files and Google Drive documents.
+          </p>
+        </div>
+
+        <div class="jg-three-col">
+          <article class="jg-info-item">
+            <h3>Terminal Sandbox</h3>
+            <p>
+              A fenced play area for safe commands. Inside the sandbox, commands can only read your active folder and temporary files. Any command that connects to Google Drive, Google Docs, or the web asks for your approval first.
+            </p>
+          </article>
+          <article class="jg-info-item">
+            <h3>3 permission presets</h3>
+            <p>
+              <strong>Request Review</strong> (safest default) prompts for actions outside the sandbox. <strong>Auto</strong> runs safe, reversible steps automatically and asks before risky ones. <strong>Turbo</strong> skips most prompts but still blocks denied rules.
+            </p>
+          </article>
+          <article class="jg-info-item">
+            <h3>Capsules</h3>
+            <p>
+              Ready-to-use cloud computers managed by Google so you can run Jetski without installing local tools. Your settings and memory back up automatically when the capsule renews.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Glossary of Jetski terms -->
+      <section id="jetski-glossary" class="jg-section" data-part="jetski" data-searchable="jetski glossary definitions dictionary terms">
+        <div class="jg-section-head">
+          <h2>Glossary of Jetski terms</h2>
+          <p class="jg-section-lead">
+            Plain-English definitions for built-in Jetski concepts and features.
+          </p>
+        </div>
+
+        <dl id="jg-jetski-glossary-list" class="jg-glossary-list"></dl>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PART 3: CLS TOOLS, SKILLS, AND TERMS (TEAM SETUP)         -->
+      <!-- ========================================================= -->
+      <div class="jg-part-divider" data-part-header="cls">
+        <h2 class="jg-part-title">Part 3: CLS tools, skills, and terms</h2>
+        <p class="jg-part-desc">Course authoring tools, custom skills, and terminology added by Cloud Learning Services on top of Jetski.</p>
+      </div>
+
+      <!-- GSS vs HTML5 on GitHub -->
+      <section id="gss-versus-github" class="jg-section" data-part="cls" data-searchable="cls google skills studio gss articulate rise html5 github pls partner learning services course design doc course map lesson design script">
+        <div class="jg-section-head">
+          <h2>Compare CLS course tools: Google Skills Studio versus HTML5 on GitHub</h2>
+          <p class="jg-section-lead">
+            The final publishing tool changes how you build lessons, but your Google Drive planning files stay consistent.
+          </p>
+        </div>
+
+        <div class="jg-two-col">
+          <article class="jg-info-item">
+            <h3>Google Skills Studio (GSS)</h3>
+            <p>
+              Google Cloud's internal authoring tool, similar to Articulate Rise, with a smaller set of interactive blocks. You write, review, and sign off on your content in Google Drive, then transfer approved lessons, images, and quizzes into Google Skills Studio.
+            </p>
+          </article>
+          <article class="jg-info-item">
+            <h3>HTML5 lessons on GitHub (PLS)</h3>
+            <p>
+              Standalone interactive HTML webpages stored in your local GitHub repository (<code>Partner enablement github</code>). Jetski can edit HTML files directly, keep them synchronized with your Google Doc, and preview changes live in CLS ID Hub.
+            </p>
+          </article>
+        </div>
+
+        <div class="jg-shared-strip">
+          <h3>Shared CLS development structure for every course</h3>
+          <p>Both Google Skills Studio and HTML5 GitHub courses start from the same core files inside your project Google Drive folder:</p>
+          <ul class="jg-inline-bullets">
+            <li>Project Google Drive folder</li>
+            <li>Course Design Document</li>
+            <li>Lesson design scripts</li>
+            <li>Course Map spreadsheet</li>
+            <li>Course Quiz and Launch Announcement</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- CLS Custom Skills, Subagent, and CLS ID Hub -->
+      <section id="cls-skills-and-hub" class="jg-section" data-part="cls" data-searchable="cls skills subagent cls-id-hub cls-master-style-guide cls-lesson-authoring-gate cls-id-pedagogical-review cls-id-reviewer google-vids-animation-fix google-illustrator course-builder lesson-editor">
+        <div class="jg-section-head">
+          <h2>CLS custom skills, subagent, and CLS ID Hub</h2>
+          <p class="jg-section-lead">
+            These custom skills, agents, and companion tools are installed on top of Jetski specifically for instructional design work.
+          </p>
+        </div>
+
+        <div class="jg-table-wrap">
+          <table class="jg-table">
+            <thead>
+              <tr>
+                <th>CLS addition</th>
+                <th>Type</th>
+                <th>What it does for you</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>cls-master-style-guide</code></td>
+                <td>CLS skill</td>
+                <td>Audits prose, titles, transcripts, and slides against all 9 CLS writing standards.</td>
+              </tr>
+              <tr>
+                <td><code>cls-lesson-authoring-gate</code></td>
+                <td>CLS skill</td>
+                <td>Checks lesson order, worked examples, knowledge checks, and quiz distractors before publishing.</td>
+              </tr>
+              <tr>
+                <td><code>cls-id-pedagogical-review</code></td>
+                <td>CLS skill</td>
+                <td>Runs a structured instructional design review across all 7 pedagogical and accessibility principles.</td>
+              </tr>
+              <tr>
+                <td><code>cls-id-reviewer</code></td>
+                <td>CLS subagent</td>
+                <td>Performs an unbiased cold-read review of a lesson in the background and returns a formatted issue list.</td>
+              </tr>
+              <tr>
+                <td><code>google-vids-animation-fix</code></td>
+                <td>CLS skill</td>
+                <td>Prepares Google Slides for Google Vids, creates timing cues, and audits exported MP4 videos.</td>
+              </tr>
+              <tr>
+                <td><code>google-illustrator</code>, <code>adk-illustrator</code>, <code>ink-illustrator</code></td>
+                <td>CLS skills</td>
+                <td>Generate Google Cloud illustrations in approved CLS styles with zero embedded text.</td>
+              </tr>
+              <tr>
+                <td><code>course-builder</code>, <code>course-outliner</code>, <code>lesson-researcher</code>, <code>lesson-html-writer</code>, <code>lesson-editor</code>, <code>course-bundler</code></td>
+                <td>PLS course skills</td>
+                <td>Plan, research, author, edit in place, and bundle HTML5 lessons for Partner Learning Services.</td>
+              </tr>
+              <tr>
+                <td><code>preview-html-on-cloudtop</code>, <code>preview-cloud-run-deployer</code></td>
+                <td>PLS preview skills</td>
+                <td>Serve local HTML5 previews or deploy tagged Cloud Run preview links for reviewers.</td>
+              </tr>
+              <tr>
+                <td><code>thread-length-check</code></td>
+                <td>Personal skill</td>
+                <td>Writes a clean handoff note when a long Jetski chat needs a fresh start.</td>
+              </tr>
+              <tr>
+                <td><strong>CLS ID Hub</strong></td>
+                <td>CLS companion app (UI Sidecar)</td>
+                <td>Local web app for previewing HTML5 lessons, comparing Markdown and Google Docs side by side, tracking jobs, and browsing the Component Catalog.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Glossary of CLS terms -->
+      <section id="cls-glossary" class="jg-section" data-part="cls" data-searchable="cls glossary definitions dictionary terms gss course map course design document tlo elo pls">
+        <div class="jg-section-head">
+          <h2>Glossary of CLS terms</h2>
+          <p class="jg-section-lead">
+            Plain-English definitions for Cloud Learning Services tools, files, and instructional design terms.
+          </p>
+        </div>
+
+        <dl id="jg-cls-glossary-list" class="jg-glossary-list"></dl>
+      </section>
+    </main>
+  </div>
+
+  <div id="jg-toast" class="jg-toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/jetski_guide.js"></script>
+  <script src="/static/jetski_drawer.js" defer></script>
+</body>
+</html>

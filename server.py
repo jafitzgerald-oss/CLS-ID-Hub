@@ -18,6 +18,8 @@ import mimetypes
 import os
 import posixpath
 import re
+import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -42,6 +44,11 @@ import work_tracker
 APP_DIR = Path(__file__).resolve().parent
 WEB_DIR = APP_DIR / "web"
 STATE_FILE = APP_DIR / "state.json"
+JETSKI_GUIDE_MD_FILE = APP_DIR / "JETSKI_ID_GUIDE.md"
+JETSKI_GUIDE_CATEGORIES_FILE = APP_DIR / "reviews" / "jetski_guide_categories.json"
+CATALOG_REFS_REL_DIR = "skills/pls_course_skills/lesson-html-writer/references"
+CATALOG_PROPOSAL_DRAFT_FILE = APP_DIR / "reviews" / "component_catalog_draft.html"
+CATALOG_PROPOSAL_META_FILE = APP_DIR / "reviews" / "component_catalog_draft.meta.json"
 
 DEFAULT_REPO_DIR = Path(
     os.environ.get(
@@ -145,14 +152,22 @@ def load_state() -> dict[str, Any]:
             if isinstance(raw_drive, dict)
             else {}
         )
+        comp_dismissed = str(data.get("component_library_dismissed") or "").strip()
         return {
             "starred": sorted({str(c) for c in starred if isinstance(c, str)}),
             "markdown_dirs": md_dirs,
             "course_maps": course_maps,
             "drive_folders": drive_folders,
+            "component_library_dismissed": comp_dismissed,
         }
     except Exception:
-        return {"starred": [], "markdown_dirs": {}, "course_maps": {}, "drive_folders": {}}
+        return {
+            "starred": [],
+            "markdown_dirs": {},
+            "course_maps": {},
+            "drive_folders": {},
+            "component_library_dismissed": "",
+        }
 
 
 def get_drive_folder_info(
@@ -1131,6 +1146,322 @@ def run_gdocs_check(
     }
 
 
+_GDOCS_NOTIF_LOCK = threading.Lock()
+_GDOCS_NOTIF_COOLDOWN_SECONDS = 60.0
+_GDOCS_NOTIF_STATE: dict[str, Any] = {
+    "checking": False,
+    "last_checked_at": "",
+    "last_check_monotonic": 0.0,
+    "last_error": "",
+    "docs_meta": {},  # doc_id -> {"sig": str, "modified_time": str, "last_modified_by": str, "scanned_tabs": int}
+    "items": {},      # (course_code, md_file) -> dict
+    "checked_tabs_count": 0,
+    "courses_checked": 0,
+}
+
+
+def _probe_gdoc_metadata(doc_id: str, timeout_seconds: float = 12.0) -> dict[str, Any]:
+    """Cheap 1-call metadata check for a Google Doc to detect whether any tab changed."""
+    if not doc_id or not Path(GDOCS_BIN).is_file():
+        return {"ok": False, "sig": "", "modified_time": "", "last_modified_by": "", "version": ""}
+    try:
+        proc = subprocess.run(
+            [GDOCS_BIN, "readonly", "info", doc_id, "--json"],
+            capture_output=True,
+            text=True,
+            timeout=timeout_seconds,
+            check=False,
+        )
+    except (subprocess.TimeoutExpired, OSError):
+        return {"ok": False, "sig": "", "modified_time": "", "last_modified_by": "", "version": ""}
+
+    raw = (proc.stdout or "").strip()
+    parsed: Any = None
+    if raw:
+        try:
+            parsed = json.loads(raw)
+        except Exception:
+            parsed = _extract_json_object(raw)
+    name, mod_time = _extract_editor_from_payload(parsed) if parsed is not None else ("", "")
+    version = ""
+    if isinstance(parsed, dict):
+        for k in ("version", "headRevisionId", "revisionId", "revision_id", "revisionNumber"):
+            val = parsed.get(k)
+            if val is not None and str(val).strip():
+                version = str(val).strip()
+                break
+        if not mod_time:
+            mod_time = str(parsed.get("modifiedTime") or parsed.get("modified_time") or "").strip()
+    if not mod_time and raw:
+        m_tm = re.search(r"^(?:Last Modified|Modified(?: Time)?):\s*(.+)$", raw, re.I | re.M)
+        if m_tm:
+            mod_time = m_tm.group(1).strip()
+    if not name and raw:
+        m_by = re.search(r"^(?:Last Modified By|Modified By|Author):\s*(.+)$", raw, re.I | re.M)
+        if m_by:
+            name = m_by.group(1).strip()
+
+    sig_parts = [p for p in (mod_time, version) if p]
+    sig = "|".join(sig_parts)
+    return {
+        "ok": proc.returncode == 0 and bool(sig or name),
+        "sig": sig,
+        "modified_time": mod_time,
+        "last_modified_by": name,
+        "version": version,
+    }
+
+
+def _record_gdocs_notif_tab_result(
+    course_code: str,
+    md_file: str,
+    gdocs_info: dict[str, Any],
+    result: dict[str, Any],
+    *,
+    course_title: str = "",
+    html_file: str = "",
+    page_label: str = "",
+    order_idx: int = 999,
+    fallback_editor: str = "",
+    fallback_mod_time: str = "",
+) -> None:
+    """Update or clear a single tab entry in the shared cross-app Google Docs notifications cache."""
+    if not course_code or not md_file or not isinstance(result, dict) or not result.get("ok"):
+        return
+    key = (course_code, md_file)
+    has_remote = bool(result.get("has_remote_changes"))
+    with _GDOCS_NOTIF_LOCK:
+        if not has_remote:
+            _GDOCS_NOTIF_STATE["items"].pop(key, None)
+            return
+        existing = _GDOCS_NOTIF_STATE["items"].get(key) or {}
+        _GDOCS_NOTIF_STATE["items"][key] = {
+            "course_code": course_code,
+            "course_title": course_title or existing.get("course_title") or course_code,
+            "md_file": md_file,
+            "html_file": html_file or existing.get("html_file") or "",
+            "page_label": page_label or existing.get("page_label") or gdocs_info.get("tab_label") or md_file,
+            "tab_id": gdocs_info.get("tab_id") or result.get("tab_id") or existing.get("tab_id") or "",
+            "tab_label": gdocs_info.get("tab_label") or result.get("tab_label") or existing.get("tab_label") or md_file,
+            "doc_id": gdocs_info.get("doc_id") or result.get("doc_id") or existing.get("doc_id") or "",
+            "doc_url": gdocs_info.get("doc_url") or result.get("doc_url") or existing.get("doc_url") or "",
+            "has_remote_changes": True,
+            "has_direct_edits": bool(result.get("has_direct_edits")),
+            "has_pending_suggestions": bool(result.get("has_pending_suggestions")),
+            "remote_changes_count": int(result.get("remote_changes_count") or 0),
+            "conflicts_count": int(result.get("conflicts_count") or 0),
+            "pending_suggestions_count": int(result.get("pending_suggestions_count") or 0),
+            "missing_baseline": bool(result.get("missing_baseline")),
+            "last_modified_by": str(result.get("last_modified_by") or fallback_editor or existing.get("last_modified_by") or ""),
+            "last_modified_time": str(result.get("last_modified_time") or fallback_mod_time or existing.get("last_modified_time") or ""),
+            "checked_at": str(result.get("checked_at") or dt.datetime.now(tz=dt.timezone.utc).isoformat()),
+            "order_idx": order_idx if order_idx != 999 else int(existing.get("order_idx", 999)),
+        }
+
+
+def _clear_gdocs_notif_tab(course_code: str, md_file: str) -> None:
+    """Immediately clear a synced/resolved tab from the global Google Docs notification cache."""
+    if not course_code or not md_file:
+        return
+    with _GDOCS_NOTIF_LOCK:
+        _GDOCS_NOTIF_STATE["items"].pop((course_code, md_file), None)
+
+
+def _get_gdocs_notifications_snapshot(course_code: str = "") -> dict[str, Any]:
+    with _GDOCS_NOTIF_LOCK:
+        raw_items = list(_GDOCS_NOTIF_STATE["items"].values())
+        if course_code:
+            raw_items = [it for it in raw_items if it.get("course_code") == course_code]
+        raw_items.sort(key=lambda it: (str(it.get("course_title") or "").lower(), int(it.get("order_idx", 999)), str(it.get("md_file") or "")))
+        items_out = [{k: v for k, v in it.items() if k != "order_idx"} for it in raw_items]
+        return {
+            "ok": True,
+            "checking": bool(_GDOCS_NOTIF_STATE["checking"]),
+            "last_checked_at": str(_GDOCS_NOTIF_STATE["last_checked_at"] or ""),
+            "checked_tabs_count": int(_GDOCS_NOTIF_STATE["checked_tabs_count"] or 0),
+            "courses_checked": int(_GDOCS_NOTIF_STATE["courses_checked"] or 0),
+            "error": str(_GDOCS_NOTIF_STATE["last_error"] or ""),
+            "items": items_out,
+            "count": len(items_out),
+        }
+
+
+def _run_gdocs_notifications_scan_worker(
+    repo_dir: Path,
+    *,
+    force: bool = False,
+    target_course_code: str = "",
+) -> None:
+    checked_tabs = 0
+    courses_checked = 0
+    err_msg = ""
+    try:
+        discovered = discover_courses(repo_dir)
+        courses = discovered.get("courses") if isinstance(discovered, dict) else []
+        selected: list[dict[str, Any]] = []
+        for c in courses:
+            if not isinstance(c, dict):
+                continue
+            code = str(c.get("code") or "")
+            if not code or not c.get("markdown_dir_path"):
+                continue
+            if c.get("active") or (target_course_code and code == target_course_code):
+                selected.append(c)
+
+        # Group HTML-mapped tabs by Google Doc ID so each unique Doc gets 1 fast metadata probe
+        docs_work: dict[str, list[dict[str, Any]]] = {}
+        active_keys_seen: set[tuple[str, str]] = set()
+        for course in selected:
+            code = str(course["code"])
+            title = str(course.get("title") or code)
+            md_dir = Path(str(course["markdown_dir_path"]))
+            if not md_dir.is_dir():
+                continue
+            gdocs_cfg = parse_gemini_gdocs_config(md_dir)
+            doc_id = str(gdocs_cfg.get("doc_id") or "")
+            tabs_map = gdocs_cfg.get("tabs") if isinstance(gdocs_cfg, dict) else {}
+            if not doc_id or not isinstance(tabs_map, dict) or not tabs_map:
+                continue
+
+            seen_md: set[str] = set()
+            course_tabs: list[dict[str, Any]] = []
+            for idx, page in enumerate(course.get("pages") or []):
+                if not isinstance(page, dict):
+                    continue
+                md_name = str(page.get("markdown_file") or "").strip()
+                if not md_name or md_name in seen_md or md_name not in tabs_map:
+                    continue
+                md_path = md_dir / md_name
+                if not md_path.is_file():
+                    continue
+                gdocs_info = build_gdocs_file_info(gdocs_cfg, md_name)
+                if not gdocs_info.get("linked"):
+                    continue
+                seen_md.add(md_name)
+                active_keys_seen.add((code, md_name))
+                course_tabs.append(
+                    {
+                        "order_idx": idx,
+                        "course_code": code,
+                        "course_title": title,
+                        "md_name": md_name,
+                        "md_path": md_path,
+                        "html_file": str(page.get("filename") or ""),
+                        "page_label": str(page.get("label") or gdocs_info.get("tab_label") or md_name),
+                        "gdocs_info": gdocs_info,
+                    }
+                )
+            if course_tabs:
+                courses_checked += 1
+                docs_work.setdefault(doc_id, []).extend(course_tabs)
+
+        for doc_id, entries in docs_work.items():
+            probe = _probe_gdoc_metadata(doc_id)
+            with _GDOCS_NOTIF_LOCK:
+                prev_meta = dict(_GDOCS_NOTIF_STATE["docs_meta"].get(doc_id) or {})
+
+            if (
+                not force
+                and probe.get("ok")
+                and probe.get("sig")
+                and prev_meta.get("sig") == probe.get("sig")
+                and int(prev_meta.get("scanned_tabs") or 0) == len(entries)
+            ):
+                checked_tabs += len(entries)
+                continue
+
+            doc_all_ok = True
+            for entry in entries:
+                checked_tabs += 1
+                md_path = entry["md_path"]
+                gdocs_info = entry["gdocs_info"]
+                with get_file_lock(md_path):
+                    res = run_gdocs_check(
+                        md_path,
+                        gdocs_info,
+                        include_editor=False,
+                        timeout_seconds=25.0,
+                    )
+                if res.get("ok"):
+                    _record_gdocs_notif_tab_result(
+                        entry["course_code"],
+                        entry["md_name"],
+                        gdocs_info,
+                        res,
+                        course_title=entry["course_title"],
+                        html_file=entry["html_file"],
+                        page_label=entry["page_label"],
+                        order_idx=entry["order_idx"],
+                        fallback_editor=str(probe.get("last_modified_by") or ""),
+                        fallback_mod_time=str(probe.get("modified_time") or ""),
+                    )
+                    github_publish.record_gdocs_conflict_state(
+                        entry["course_code"],
+                        entry["md_name"],
+                        conflicts_count=int(res.get("conflicts_count") or 0),
+                        tab_label=gdocs_info.get("tab_label") or entry["md_name"],
+                        doc_url=gdocs_info.get("doc_url") or "",
+                    )
+                else:
+                    doc_all_ok = False
+                    if not err_msg:
+                        err_msg = str(res.get("error") or f"Could not check {entry['page_label']}")
+
+            if doc_all_ok and probe.get("sig"):
+                with _GDOCS_NOTIF_LOCK:
+                    _GDOCS_NOTIF_STATE["docs_meta"][doc_id] = {
+                        "sig": probe["sig"],
+                        "modified_time": probe.get("modified_time") or "",
+                        "last_modified_by": probe.get("last_modified_by") or "",
+                        "scanned_tabs": len(entries),
+                    }
+
+        # Prune stale entries for courses/tabs that are no longer active
+        if not target_course_code and active_keys_seen:
+            with _GDOCS_NOTIF_LOCK:
+                for key in list(_GDOCS_NOTIF_STATE["items"].keys()):
+                    if key not in active_keys_seen:
+                        _GDOCS_NOTIF_STATE["items"].pop(key, None)
+    except Exception as exc:
+        err_msg = f"Google Docs check failed: {exc}"
+    finally:
+        with _GDOCS_NOTIF_LOCK:
+            _GDOCS_NOTIF_STATE["checking"] = False
+            _GDOCS_NOTIF_STATE["last_checked_at"] = dt.datetime.now(tz=dt.timezone.utc).isoformat()
+            _GDOCS_NOTIF_STATE["last_check_monotonic"] = time.monotonic()
+            _GDOCS_NOTIF_STATE["checked_tabs_count"] = checked_tabs
+            _GDOCS_NOTIF_STATE["courses_checked"] = courses_checked
+            _GDOCS_NOTIF_STATE["last_error"] = err_msg
+
+
+def _start_gdocs_notifications_scan(
+    repo_dir: Path,
+    *,
+    force: bool = False,
+    course_code: str = "",
+) -> bool:
+    """Kick off a background Google Docs scan if idle (and past cooldown unless force=True)."""
+    if not Path(GDOCS_BIN).is_file():
+        return False
+    now = time.monotonic()
+    with _GDOCS_NOTIF_LOCK:
+        if _GDOCS_NOTIF_STATE["checking"]:
+            return False
+        last_m = float(_GDOCS_NOTIF_STATE["last_check_monotonic"] or 0.0)
+        if not force and last_m > 0.0 and (now - last_m) < _GDOCS_NOTIF_COOLDOWN_SECONDS:
+            return False
+        _GDOCS_NOTIF_STATE["checking"] = True
+        _GDOCS_NOTIF_STATE["last_error"] = ""
+    t = threading.Thread(
+        target=_run_gdocs_notifications_scan_worker,
+        args=(repo_dir,),
+        kwargs={"force": force, "target_course_code": course_code},
+        daemon=True,
+    )
+    t.start()
+    return True
+
+
 def discover_git_compare_refs(repo_dir: Path) -> list[dict[str, str]]:
     """Return safe, user-friendly Git baseline refs (upstream GitHub branch, HEAD, main)."""
     refs: list[dict[str, str]] = []
@@ -1209,6 +1540,811 @@ def read_git_blob(repo_dir: Path, git_ref: str, rel_posix: str) -> bytes | None:
     if proc.returncode != 0:
         return None
     return proc.stdout
+
+
+COMPONENT_LIB_WATCH_DIR = "skills/pls_course_skills"
+COMPONENT_LIB_CATALOG_REL = (
+    "skills/pls_course_skills/lesson-html-writer/references/component_catalog.html"
+)
+COMPONENT_UPDATES_AUTO_COOLDOWN_SECONDS = 600
+COMPONENT_UPDATES_FETCH_TIMEOUT_SECONDS = 25
+_COMP_UPDATES_LOCK = threading.Lock()
+_COMP_UPDATES_STATE: dict[str, Any] = {
+    "checking": False,
+    "last_checked_at": "",
+    "last_checked_monotonic": 0.0,
+    "fetch_ok": None,
+    "fetch_error": "",
+    "local_branch": "",
+    "github_https_url": "",
+    "watched_refs": [],
+    "branches": [],
+    "has_updates": False,
+    "total_commits": 0,
+    "total_files": 0,
+    "catalog_changed": False,
+    "fingerprint": "",
+    "error": "",
+}
+_SAFE_GIT_BRANCH_RE = re.compile(r"^[A-Za-z0-9._/-]+$")
+
+
+def _discover_component_watch_branches(repo_dir: Path) -> tuple[str, list[str]]:
+    """Return (current_branch, list_of_origin_branch_names_to_watch)."""
+    local_branch = ""
+    try:
+        br = subprocess.run(
+            ["git", "-C", str(repo_dir), "rev-parse", "--abbrev-ref", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=6,
+            check=False,
+        )
+        if br.returncode == 0:
+            local_branch = (br.stdout or "").strip()
+    except Exception:
+        local_branch = ""
+
+    watched: list[str] = ["main"]
+    try:
+        up = subprocess.run(
+            ["git", "-C", str(repo_dir), "rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"],
+            capture_output=True,
+            text=True,
+            timeout=6,
+            check=False,
+        )
+        if up.returncode == 0:
+            upstream = (up.stdout or "").strip()
+            if upstream.startswith("origin/"):
+                up_branch = upstream[len("origin/"):].strip()
+                if (
+                    up_branch
+                    and up_branch not in watched
+                    and up_branch != local_branch
+                    and _SAFE_GIT_BRANCH_RE.fullmatch(up_branch)
+                    and not up_branch.startswith("-")
+                ):
+                    watched.append(up_branch)
+    except Exception:
+        pass
+
+    return local_branch, watched
+
+
+def _get_origin_https_url(repo_dir: Path) -> str:
+    try:
+        rem = subprocess.run(
+            ["git", "-C", str(repo_dir), "remote", "get-url", "origin"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+        if rem.returncode == 0:
+            parsed = github_publish.parse_github_remote_url(rem.stdout.strip())
+            return parsed.get("https_url", "")
+    except Exception:
+        pass
+    return ""
+
+
+def _scan_component_library_updates_sync(repo_dir: Path, *, do_fetch: bool = True) -> dict[str, Any]:
+    """Read-only Git fetch and comparison for skills/pls_course_skills on watched origin branches."""
+    local_branch, branch_names = _discover_component_watch_branches(repo_dir)
+    watched_refs = [f"origin/{b}" for b in branch_names]
+    https_url = _get_origin_https_url(repo_dir)
+
+    fetch_ok: bool | None = None
+    fetch_error = ""
+    if do_fetch and branch_names:
+        env = os.environ.copy()
+        env["GIT_TERMINAL_PROMPT"] = "0"
+        try:
+            proc = subprocess.run(
+                ["git", "-C", str(repo_dir), "fetch", "--no-tags", "--quiet", "origin", *branch_names],
+                capture_output=True,
+                text=True,
+                env=env,
+                timeout=COMPONENT_UPDATES_FETCH_TIMEOUT_SECONDS,
+                check=False,
+            )
+            if proc.returncode == 0:
+                fetch_ok = True
+            else:
+                fetch_ok = False
+                err_txt = (proc.stderr or proc.stdout or "").strip()
+                fetch_error = err_txt.splitlines()[0][:240] if err_txt else f"git fetch exited {proc.returncode}"
+        except subprocess.TimeoutExpired:
+            fetch_ok = False
+            fetch_error = "GitHub fetch timed out; comparing against last locally fetched refs."
+        except Exception as exc:
+            fetch_ok = False
+            fetch_error = f"Could not reach GitHub ({exc}); comparing against last locally fetched refs."
+
+    branches_out: list[dict[str, Any]] = []
+    fp_parts: list[str] = []
+    seen_commit_shas: set[str] = set()
+    seen_file_paths: set[str] = set()
+    any_catalog_changed = False
+
+    for branch in branch_names:
+        ref = f"origin/{branch}"
+        ver = subprocess.run(
+            ["git", "-C", str(repo_dir), "rev-parse", "--verify", "--quiet", ref],
+            capture_output=True,
+            text=True,
+            timeout=6,
+            check=False,
+        )
+        if ver.returncode != 0:
+            branches_out.append(
+                {
+                    "branch": branch,
+                    "ref": ref,
+                    "available": False,
+                    "has_updates": False,
+                    "commit_count": 0,
+                    "commits": [],
+                    "file_count": 0,
+                    "files": [],
+                    "catalog_changed": False,
+                    "latest_sha": "",
+                    "latest_short_sha": "",
+                    "latest_date": "",
+                    "latest_subject": "",
+                }
+            )
+            continue
+
+        # 1. Files changed on remote ref since merge-base with HEAD
+        diff_mb = subprocess.run(
+            [
+                "git", "-C", str(repo_dir), "diff", "--name-status",
+                f"HEAD...{ref}", "--", COMPONENT_LIB_WATCH_DIR,
+            ],
+            capture_output=True,
+            text=True,
+            timeout=12,
+            check=False,
+        )
+        # 2. Files whose content actually differs between HEAD and remote ref
+        diff_raw = subprocess.run(
+            [
+                "git", "-C", str(repo_dir), "diff", "--name-only",
+                "HEAD", ref, "--", COMPONENT_LIB_WATCH_DIR,
+            ],
+            capture_output=True,
+            text=True,
+            timeout=12,
+            check=False,
+        )
+        actually_diff = {
+            line.strip()
+            for line in (diff_raw.stdout or "").splitlines()
+            if line.strip()
+        }
+
+        files_changed: list[dict[str, str]] = []
+        if diff_mb.returncode == 0:
+            for line in (diff_mb.stdout or "").splitlines():
+                parts = line.split("\t")
+                if len(parts) < 2:
+                    continue
+                status_code = parts[0].strip()
+                rel_path = parts[-1].strip()
+                if not rel_path:
+                    continue
+                if actually_diff and rel_path not in actually_diff:
+                    continue
+                if not actually_diff:
+                    continue
+                files_changed.append({"status": status_code, "path": rel_path})
+
+        # 3. Commits on remote ref not in HEAD that touch skills/pls_course_skills
+        commits: list[dict[str, str]] = []
+        if files_changed:
+            log_proc = subprocess.run(
+                [
+                    "git", "-C", str(repo_dir), "log", "--no-merges", "-n", "25",
+                    "--format=%H%x1f%h%x1f%an%x1f%aI%x1f%s",
+                    f"HEAD..{ref}", "--", COMPONENT_LIB_WATCH_DIR,
+                ],
+                capture_output=True,
+                text=True,
+                timeout=12,
+                check=False,
+            )
+            if log_proc.returncode == 0:
+                for row in (log_proc.stdout or "").splitlines():
+                    cols = row.split("\x1f")
+                    if len(cols) < 5:
+                        continue
+                    commits.append(
+                        {
+                            "sha": cols[0].strip(),
+                            "short_sha": cols[1].strip(),
+                            "author": cols[2].strip(),
+                            "date": cols[3].strip(),
+                            "subject": cols[4].strip(),
+                        }
+                    )
+
+        catalog_changed = any(f["path"] == COMPONENT_LIB_CATALOG_REL for f in files_changed)
+        branch_has_updates = bool(files_changed)
+        latest = commits[0] if commits else {}
+
+        if branch_has_updates:
+            latest_sha = latest.get("sha") or ver.stdout.strip()
+            fp_parts.append(f"{ref}:{latest_sha}:{len(files_changed)}")
+            for c in commits:
+                seen_commit_shas.add(c["sha"])
+            for f in files_changed:
+                seen_file_paths.add(f["path"])
+            if catalog_changed:
+                any_catalog_changed = True
+
+        branches_out.append(
+            {
+                "branch": branch,
+                "ref": ref,
+                "available": True,
+                "has_updates": branch_has_updates,
+                "commit_count": len(commits),
+                "commits": commits,
+                "file_count": len(files_changed),
+                "files": files_changed,
+                "catalog_changed": catalog_changed,
+                "latest_sha": latest.get("sha", ""),
+                "latest_short_sha": latest.get("short_sha", ""),
+                "latest_date": latest.get("date", ""),
+                "latest_subject": latest.get("subject", ""),
+            }
+        )
+
+    fingerprint = (
+        hashlib.sha256("|".join(sorted(fp_parts)).encode("utf-8")).hexdigest()[:16]
+        if fp_parts
+        else ""
+    )
+    now_iso = dt.datetime.now(tz=dt.timezone.utc).isoformat()
+    now_mono = time.monotonic()
+
+    return {
+        "checking": False,
+        "last_checked_at": now_iso,
+        "last_checked_monotonic": now_mono,
+        "fetch_ok": fetch_ok,
+        "fetch_error": fetch_error,
+        "local_branch": local_branch,
+        "github_https_url": https_url,
+        "watched_refs": watched_refs,
+        "branches": branches_out,
+        "has_updates": bool(fp_parts),
+        "total_commits": len(seen_commit_shas),
+        "total_files": len(seen_file_paths),
+        "catalog_changed": any_catalog_changed,
+        "fingerprint": fingerprint,
+        "error": "",
+    }
+
+
+def _get_component_updates_snapshot() -> dict[str, Any]:
+    with _COMP_UPDATES_LOCK:
+        snap = {k: v for k, v in _COMP_UPDATES_STATE.items() if k != "last_checked_monotonic"}
+    dismissed_fp = str(load_state().get("component_library_dismissed") or "").strip()
+    fp = str(snap.get("fingerprint") or "").strip()
+    has_updates = bool(snap.get("has_updates"))
+    dismissed = bool(has_updates and fp and dismissed_fp == fp)
+    snap["ok"] = True
+    snap["dismissed"] = dismissed
+    snap["active_alert"] = bool(has_updates and not dismissed)
+    snap["watch_dir"] = COMPONENT_LIB_WATCH_DIR
+    snap["catalog_rel_path"] = COMPONENT_LIB_CATALOG_REL
+    return snap
+
+
+def _start_component_updates_scan(repo_dir: Path, *, force: bool = False) -> bool:
+    now_mono = time.monotonic()
+    with _COMP_UPDATES_LOCK:
+        if _COMP_UPDATES_STATE.get("checking"):
+            return False
+        last_mono = float(_COMP_UPDATES_STATE.get("last_checked_monotonic") or 0.0)
+        if not force and last_mono > 0 and (now_mono - last_mono) < COMPONENT_UPDATES_AUTO_COOLDOWN_SECONDS:
+            return False
+        _COMP_UPDATES_STATE["checking"] = True
+        _COMP_UPDATES_STATE["error"] = ""
+
+    def _worker() -> None:
+        try:
+            res = _scan_component_library_updates_sync(repo_dir, do_fetch=True)
+            with _COMP_UPDATES_LOCK:
+                _COMP_UPDATES_STATE.update(res)
+        except Exception as exc:
+            with _COMP_UPDATES_LOCK:
+                _COMP_UPDATES_STATE["checking"] = False
+                _COMP_UPDATES_STATE["error"] = f"Component library check failed: {exc}"
+                _COMP_UPDATES_STATE["last_checked_at"] = dt.datetime.now(tz=dt.timezone.utc).isoformat()
+                _COMP_UPDATES_STATE["last_checked_monotonic"] = time.monotonic()
+
+    t = threading.Thread(target=_worker, name="component-lib-updates-scan", daemon=True)
+    t.start()
+    return True
+
+
+def _get_component_updates_diff(repo_dir: Path, requested_ref: str) -> tuple[dict[str, Any] | None, str, HTTPStatus]:
+    _, branch_names = _discover_component_watch_branches(repo_dir)
+    allowed_refs = [f"origin/{b}" for b in branch_names]
+    ref = requested_ref.strip() if requested_ref else ""
+    if not ref:
+        # Pick the first watched ref that has updates, or origin/main
+        snap = _get_component_updates_snapshot()
+        for b in snap.get("branches") or []:
+            if b.get("has_updates"):
+                ref = b.get("ref", "")
+                break
+        if not ref and allowed_refs:
+            ref = allowed_refs[0]
+    if ref not in allowed_refs:
+        return None, f"Unsupported ref '{ref}'. Allowed: {', '.join(allowed_refs)}", HTTPStatus.BAD_REQUEST
+
+    stat_proc = subprocess.run(
+        [
+            "git", "-C", str(repo_dir), "diff", "--stat=100",
+            f"HEAD...{ref}", "--", COMPONENT_LIB_WATCH_DIR,
+        ],
+        capture_output=True,
+        text=True,
+        timeout=15,
+        check=False,
+    )
+    diff_proc = subprocess.run(
+        [
+            "git", "-C", str(repo_dir), "diff", "--no-color",
+            f"HEAD...{ref}", "--", COMPONENT_LIB_WATCH_DIR,
+        ],
+        capture_output=True,
+        text=True,
+        timeout=20,
+        check=False,
+    )
+    if diff_proc.returncode != 0:
+        err_msg = (diff_proc.stderr or "").strip() or f"Could not compute diff for {ref}"
+        return None, err_msg, HTTPStatus.INTERNAL_SERVER_ERROR
+
+    raw_diff = diff_proc.stdout or ""
+    max_chars = 140000
+    truncated = len(raw_diff) > max_chars
+    diff_text = raw_diff[:max_chars] if truncated else raw_diff
+
+    return (
+        {
+            "ok": True,
+            "ref": ref,
+            "stat": (stat_proc.stdout or "").strip(),
+            "diff": diff_text,
+            "truncated": truncated,
+        },
+        "",
+        HTTPStatus.OK,
+    )
+
+
+def _resolve_catalog_base_ref(repo_dir: Path) -> tuple[str, str]:
+    """Return (git_ref, full_sha) for the official GitHub component catalog baseline."""
+    for ref in ("origin/main", "main", "HEAD"):
+        proc = subprocess.run(
+            ["git", "-C", str(repo_dir), "rev-parse", "--verify", "--quiet", ref],
+            capture_output=True,
+            text=True,
+            timeout=6,
+            check=False,
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            return ref, proc.stdout.strip()
+    return "HEAD", ""
+
+
+def _read_catalog_ref_blob(repo_dir: Path, git_ref: str, rel_subpath: str) -> bytes | None:
+    """Safely read a blob under skills/pls_course_skills/lesson-html-writer/references/ from a Git ref."""
+    clean = rel_subpath.lstrip("/").strip()
+    if not clean:
+        clean = "component_catalog.html"
+    parts = Path(clean).parts
+    if any(p in ("", ".", "..") for p in parts):
+        return None
+    full_rel = f"{CATALOG_REFS_REL_DIR}/{clean}"
+    proc = subprocess.run(
+        ["git", "-C", str(repo_dir), "show", f"{git_ref}:{full_rel}"],
+        capture_output=True,
+        timeout=15,
+        check=False,
+    )
+    if proc.returncode != 0:
+        return None
+    return proc.stdout
+
+
+def _load_catalog_draft_meta() -> dict[str, Any]:
+    if not CATALOG_PROPOSAL_META_FILE.is_file():
+        return {}
+    try:
+        raw = json.loads(CATALOG_PROPOSAL_META_FILE.read_text(encoding="utf-8"))
+        return raw if isinstance(raw, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def _save_catalog_draft_meta(meta: dict[str, Any]) -> None:
+    CATALOG_PROPOSAL_META_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with get_file_lock(CATALOG_PROPOSAL_META_FILE):
+        tmp = CATALOG_PROPOSAL_META_FILE.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp.replace(CATALOG_PROPOSAL_META_FILE)
+
+
+def _get_catalog_draft_and_base_texts(repo_dir: Path) -> tuple[str, str, str, str, bool]:
+    """Return (base_ref, base_sha, base_html, draft_html, draft_file_exists)."""
+    base_ref, base_sha = _resolve_catalog_base_ref(repo_dir)
+    base_bytes = _read_catalog_ref_blob(repo_dir, base_ref, "component_catalog.html")
+    if base_bytes is None:
+        local_cat = component_swapper.get_catalog_path(repo_dir)
+        base_text = local_cat.read_text(encoding="utf-8", errors="replace") if local_cat else ""
+    else:
+        base_text = base_bytes.decode("utf-8", errors="replace")
+
+    if CATALOG_PROPOSAL_DRAFT_FILE.is_file():
+        draft_text = CATALOG_PROPOSAL_DRAFT_FILE.read_text(encoding="utf-8", errors="replace")
+        return base_ref, base_sha, base_text, draft_text, True
+    return base_ref, base_sha, base_text, base_text, False
+
+
+def _get_catalog_draft_status(repo_dir: Path) -> dict[str, Any]:
+    local_branch, _ = _discover_component_watch_branches(repo_dir)
+    base_ref, base_sha, base_text, draft_text, draft_exists = _get_catalog_draft_and_base_texts(repo_dir)
+    base_hash = content_sha256(base_text)
+    draft_hash = content_sha256(draft_text)
+    has_local_edits = bool(draft_exists and draft_hash != base_hash)
+
+    added_lines = 0
+    removed_lines = 0
+    if has_local_edits:
+        for line in difflib.unified_diff(
+            base_text.splitlines(),
+            draft_text.splitlines(),
+            n=0,
+            lineterm="",
+        ):
+            if line.startswith("+++") or line.startswith("---") or line.startswith("@@"):
+                continue
+            if line.startswith("+"):
+                added_lines += 1
+            elif line.startswith("-"):
+                removed_lines += 1
+
+    meta = _load_catalog_draft_meta()
+    meta_base_sha = str(meta.get("base_sha") or "").strip()
+    base_drifted = bool(has_local_edits and meta_base_sha and base_sha and meta_base_sha != base_sha)
+    is_course_branch = bool(
+        local_branch
+        and local_branch not in ("main", "master")
+        and not local_branch.startswith("catalog-proposal-")
+    )
+
+    return {
+        "ok": True,
+        "base_ref": base_ref,
+        "base_sha": base_sha,
+        "base_short_sha": base_sha[:10] if base_sha else "",
+        "local_branch": local_branch,
+        "is_course_branch": is_course_branch,
+        "has_local_edits": has_local_edits,
+        "draft_bytes": len(draft_text.encode("utf-8")),
+        "base_bytes": len(base_text.encode("utf-8")),
+        "added_lines": added_lines,
+        "removed_lines": removed_lines,
+        "base_drifted": base_drifted,
+        "github_https_url": _get_origin_https_url(repo_dir),
+        "can_push_remote": not IS_SIDECAR_MODE,
+        "updated_at": str(meta.get("updated_at") or ""),
+        "last_pushed_branch": str(meta.get("last_pushed_branch") or ""),
+        "last_pr_url": str(meta.get("last_pr_url") or ""),
+    }
+
+
+def _compute_catalog_draft_diff(repo_dir: Path) -> dict[str, Any]:
+    base_ref, base_sha, base_text, draft_text, draft_exists = _get_catalog_draft_and_base_texts(repo_dir)
+    if not draft_exists or content_sha256(base_text) == content_sha256(draft_text):
+        return {
+            "ok": True,
+            "base_ref": base_ref,
+            "base_short_sha": base_sha[:10] if base_sha else "",
+            "has_changes": False,
+            "added_lines": 0,
+            "removed_lines": 0,
+            "diff": "",
+            "truncated": False,
+        }
+    diff_lines = list(
+        difflib.unified_diff(
+            base_text.splitlines(),
+            draft_text.splitlines(),
+            fromfile=f"{base_ref}:component_catalog.html",
+            tofile="my-working-draft:component_catalog.html",
+            n=3,
+            lineterm="",
+        )
+    )
+    added = sum(1 for ln in diff_lines if ln.startswith("+") and not ln.startswith("+++"))
+    removed = sum(1 for ln in diff_lines if ln.startswith("-") and not ln.startswith("---"))
+    raw = "\n".join(diff_lines)
+    max_chars = 160000
+    truncated = len(raw) > max_chars
+    return {
+        "ok": True,
+        "base_ref": base_ref,
+        "base_short_sha": base_sha[:10] if base_sha else "",
+        "has_changes": True,
+        "added_lines": added,
+        "removed_lines": removed,
+        "diff": raw[:max_chars] if truncated else raw,
+        "truncated": truncated,
+    }
+
+
+def _propose_catalog_draft_to_github(
+    repo_dir: Path,
+    *,
+    branch_name: str,
+    commit_message: str,
+    pr_title: str,
+) -> tuple[dict[str, Any], HTTPStatus]:
+    if IS_SIDECAR_MODE:
+        return (
+            {
+                "ok": False,
+                "error": (
+                    "Pushing a proposal branch to GitHub cannot run inside the Jetski sidecar sandbox. "
+                    "Open http://127.0.0.1:8780/component-catalog in your browser to push."
+                ),
+            },
+            HTTPStatus.FORBIDDEN,
+        )
+
+    base_ref, base_sha, base_text, draft_text, draft_exists = _get_catalog_draft_and_base_texts(repo_dir)
+    if not draft_exists or content_sha256(base_text) == content_sha256(draft_text):
+        return (
+            {"ok": False, "error": "Your working draft has no changes compared to origin/main yet."},
+            HTTPStatus.BAD_REQUEST,
+        )
+
+    raw_br = re.sub(r"[^A-Za-z0-9._/-]+", "-", (branch_name or "").strip()).strip("-/")
+    if not raw_br:
+        stamp = dt.datetime.now(tz=dt.timezone.utc).strftime("%Y%m%d-%H%M")
+        raw_br = f"catalog-proposal-{stamp}"
+    if raw_br in ("main", "master", "HEAD"):
+        return (
+            {"ok": False, "error": "Choose a new branch name rather than main or master."},
+            HTTPStatus.BAD_REQUEST,
+        )
+    local_branch, _ = _discover_component_watch_branches(repo_dir)
+    if raw_br == local_branch:
+        raw_br = f"catalog-proposal-{raw_br}"
+
+    msg = (commit_message or "").strip() or "Propose component catalog updates"
+    title = (pr_title or "").strip() or msg.splitlines()[0][:100]
+
+    env = os.environ.copy()
+    env["GIT_TERMINAL_PROMPT"] = "0"
+
+    # Best-effort fetch of origin/main before creating isolated worktree
+    subprocess.run(
+        ["git", "-C", str(repo_dir), "fetch", "--no-tags", "--quiet", "origin", "main"],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=25,
+        check=False,
+    )
+    base_ref, base_sha = _resolve_catalog_base_ref(repo_dir)
+
+    tmp_dir = Path(tempfile.mkdtemp(prefix="crh-cat-worktree-"))
+    try:
+        wt_add = subprocess.run(
+            ["git", "-C", str(repo_dir), "worktree", "add", "--detach", str(tmp_dir), base_ref],
+            capture_output=True,
+            text=True,
+            env=env,
+            timeout=30,
+            check=False,
+        )
+        if wt_add.returncode != 0:
+            err_txt = (wt_add.stderr or wt_add.stdout or "").strip()
+            return ({"ok": False, "error": f"Could not create isolated worktree: {err_txt}"}, HTTPStatus.INTERNAL_SERVER_ERROR)
+
+        co = subprocess.run(
+            ["git", "-C", str(tmp_dir), "checkout", "-B", raw_br],
+            capture_output=True,
+            text=True,
+            env=env,
+            timeout=15,
+            check=False,
+        )
+        if co.returncode != 0:
+            err_txt = (co.stderr or co.stdout or "").strip()
+            return ({"ok": False, "error": f"Could not create branch {raw_br}: {err_txt}"}, HTTPStatus.INTERNAL_SERVER_ERROR)
+
+        target_file = tmp_dir / COMPONENT_LIB_CATALOG_REL
+        target_file.parent.mkdir(parents=True, exist_ok=True)
+        target_file.write_text(draft_text, encoding="utf-8")
+
+        add_p = subprocess.run(
+            ["git", "-C", str(tmp_dir), "add", COMPONENT_LIB_CATALOG_REL],
+            capture_output=True,
+            text=True,
+            env=env,
+            timeout=15,
+            check=False,
+        )
+        if add_p.returncode != 0:
+            return ({"ok": False, "error": (add_p.stderr or "git add failed").strip()}, HTTPStatus.INTERNAL_SERVER_ERROR)
+
+        commit_p = subprocess.run(
+            ["git", "-C", str(tmp_dir), "commit", "-m", msg],
+            capture_output=True,
+            text=True,
+            env=env,
+            timeout=20,
+            check=False,
+        )
+        if commit_p.returncode != 0:
+            err_txt = (commit_p.stderr or commit_p.stdout or "").strip()
+            return ({"ok": False, "error": f"Commit failed: {err_txt}"}, HTTPStatus.INTERNAL_SERVER_ERROR)
+
+        sha_p = subprocess.run(
+            ["git", "-C", str(tmp_dir), "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        commit_sha = (sha_p.stdout or "").strip()
+
+        push_p = subprocess.run(
+            ["git", "-C", str(tmp_dir), "push", "-u", "origin", raw_br],
+            capture_output=True,
+            text=True,
+            env=env,
+            timeout=45,
+            check=False,
+        )
+        if push_p.returncode != 0:
+            err_txt = (push_p.stderr or push_p.stdout or "").strip()
+            return ({"ok": False, "error": f"Git push failed: {err_txt}"}, HTTPStatus.BAD_GATEWAY)
+
+        https_url = _get_origin_https_url(repo_dir)
+        pr_url = github_publish.build_github_pr_url(
+            https_url,
+            "main",
+            raw_br,
+            title=title,
+            body="Proposed updates to `skills/pls_course_skills/lesson-html-writer/references/component_catalog.html` created from CLS ID Hub.",
+        )
+
+        meta = _load_catalog_draft_meta()
+        meta["last_pushed_branch"] = raw_br
+        meta["last_pr_url"] = pr_url
+        meta["last_pushed_at"] = dt.datetime.now(tz=dt.timezone.utc).isoformat()
+        _save_catalog_draft_meta(meta)
+
+        return (
+            {
+                "ok": True,
+                "branch": raw_br,
+                "commit_sha": commit_sha,
+                "pr_url": pr_url,
+                "status": _get_catalog_draft_status(repo_dir),
+            },
+            HTTPStatus.OK,
+        )
+    finally:
+        subprocess.run(
+            ["git", "-C", str(repo_dir), "worktree", "remove", "--force", str(tmp_dir)],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        # Clean up the temporary local branch ref so user's local branch list stays tidy
+        subprocess.run(
+            ["git", "-C", str(repo_dir), "branch", "-D", raw_br],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+
+
+def _get_jetski_context(repo_dir: Path) -> dict[str, Any]:
+    """Read local Jetski project configs and linked job conversations for the Ask Jetski drawer."""
+    raw_host = socket.gethostname().strip()
+    short_host = raw_host.split(".")[0] if raw_host else "jadev"
+    box_url = f"https://jetski.corp.google.com/box/{short_host}"
+
+    projects: list[dict[str, Any]] = []
+    projects_dir = Path.home() / ".gemini" / "config" / "projects"
+    if projects_dir.is_dir():
+        for pf in sorted(projects_dir.glob("*.json")):
+            try:
+                data = json.loads(pf.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if not isinstance(data, dict):
+                continue
+            # Skip internal sidecar-managed automation projects
+            if data.get("sidecar"):
+                continue
+            pid = str(data.get("id") or pf.stem).strip()
+            name = str(data.get("name") or "").strip()
+            if not pid or not name:
+                continue
+            folders: list[str] = []
+            res_list = (data.get("projectResources") or {}).get("resources") or []
+            for r in res_list:
+                if not isinstance(r, dict):
+                    continue
+                uri = (
+                    (r.get("gitFolder") or {}).get("folderUri")
+                    or (r.get("localFolder") or {}).get("folderUri")
+                    or r.get("folderUri")
+                    or ""
+                )
+                if uri:
+                    path_str = urllib.parse.unquote(uri.replace("file://", ""))
+                    if path_str not in folders:
+                        folders.append(path_str)
+            projects.append(
+                {
+                    "id": pid,
+                    "name": name,
+                    "folders": folders,
+                    "open_url": f"{box_url}/?project={urllib.parse.quote(pid, safe='')}",
+                }
+            )
+    projects.sort(key=lambda item: item["name"].lower())
+
+    linked_conversations: list[dict[str, str]] = []
+    seen_convs: set[str] = set()
+    try:
+        tracker = work_tracker.get_tracker()
+        for job in tracker.get("jobs") or []:
+            if not isinstance(job, dict) or job.get("status") == "closed":
+                continue
+            cid = str(job.get("conversation_id") or "").strip()
+            if cid and cid not in seen_convs:
+                seen_convs.add(cid)
+                linked_conversations.append(
+                    {
+                        "conversation_id": cid,
+                        "label": str(job.get("title") or job.get("conversation_title") or "Active job"),
+                        "course_code": str(job.get("course_code") or ""),
+                        "open_url": f"{box_url}/c/{urllib.parse.quote(cid, safe='')}",
+                    }
+                )
+    except Exception:
+        pass
+
+    local_branch, _ = _discover_component_watch_branches(repo_dir)
+    return {
+        "ok": True,
+        "host": short_host,
+        "box_url": box_url,
+        "is_sidecar": IS_SIDECAR_MODE,
+        "active_repo_branch": local_branch,
+        "projects": projects,
+        "linked_conversations": linked_conversations,
+    }
 
 
 def _build_side_by_side_rows(local_text: str, remote_text: str) -> tuple[list[dict[str, Any]], dict[str, int]]:
@@ -2456,6 +3592,21 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
             self.send_json(backup_github.get_status(sidecar_mode=IS_SIDECAR_MODE))
             return
 
+        if clean_path == "/api/jetski/context":
+            if not self._require_sidecar_token():
+                return
+            self.send_json(_get_jetski_context(self.repo_dir))
+            return
+
+        if clean_path == "/api/gdocs/notifications":
+            params = urllib.parse.parse_qs(parsed.query)
+            auto_raw = (params.get("auto") or ["1"])[0].strip().lower()
+            req_course = (params.get("course") or [""])[0].strip()
+            if auto_raw not in ("0", "false", "no"):
+                _start_gdocs_notifications_scan(self.repo_dir, force=False, course_code=req_course)
+            self.send_json(_get_gdocs_notifications_snapshot(course_code=req_course))
+            return
+
         if clean_path == "/api/courses":
             self.send_json(discover_courses(self.repo_dir))
             return
@@ -2571,12 +3722,108 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
             self.send_json(component_swapper.get_component_registry(self.repo_dir))
             return
 
+        if clean_path == "/api/components/updates":
+            params = urllib.parse.parse_qs(parsed.query)
+            auto_raw = (params.get("auto") or ["1"])[0].strip().lower()
+            if auto_raw not in ("0", "false", "no"):
+                _start_component_updates_scan(self.repo_dir, force=False)
+            self.send_json(_get_component_updates_snapshot())
+            return
+
+        if clean_path == "/api/components/updates/diff":
+            params = urllib.parse.parse_qs(parsed.query)
+            req_ref = (params.get("ref") or [""])[0].strip()
+            payload, err, status = _get_component_updates_diff(self.repo_dir, req_ref)
+            if err or payload is None:
+                self.send_json({"error": err or "Could not build diff"}, status=status)
+                return
+            self.send_json(payload)
+            return
+
         if clean_path == "/api/component-catalog":
             catalog_path = component_swapper.get_catalog_path(self.repo_dir)
             if catalog_path is None:
                 self.send_error(HTTPStatus.NOT_FOUND, "Component catalog not found")
                 return
             self.send_file(catalog_path, no_cache=True)
+            return
+
+        if clean_path.startswith("/component-catalog-frame/github"):
+            rel_sub = clean_path[len("/component-catalog-frame/github"):].lstrip("/")
+            if not rel_sub:
+                rel_sub = "component_catalog.html"
+            base_ref, _ = _resolve_catalog_base_ref(self.repo_dir)
+            blob = _read_catalog_ref_blob(self.repo_dir, base_ref, rel_sub)
+            if blob is None:
+                self.send_error(HTTPStatus.NOT_FOUND, "GitHub catalog asset not found")
+                return
+            ctype, _ = mimetypes.guess_type(rel_sub)
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", f"{ctype or 'application/octet-stream'}" + ("; charset=utf-8" if (ctype or "").startswith("text/") or ctype in ("application/javascript", "image/svg+xml") else ""))
+            self.send_header("Content-Length", str(len(blob)))
+            self.send_header("Cache-Control", "no-store, must-revalidate")
+            self.end_headers()
+            self.wfile.write(blob)
+            return
+
+        if clean_path.startswith("/component-catalog-frame/draft"):
+            rel_sub = clean_path[len("/component-catalog-frame/draft"):].lstrip("/")
+            if not rel_sub:
+                rel_sub = "component_catalog.html"
+            if rel_sub == "component_catalog.html":
+                _, _, _, draft_text, _ = _get_catalog_draft_and_base_texts(self.repo_dir)
+                data = draft_text.encode("utf-8")
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-store, must-revalidate")
+                self.end_headers()
+                self.wfile.write(data)
+                return
+            base_ref, _ = _resolve_catalog_base_ref(self.repo_dir)
+            blob = _read_catalog_ref_blob(self.repo_dir, base_ref, rel_sub)
+            if blob is None:
+                local_refs_dir = self.repo_dir / CATALOG_REFS_REL_DIR
+                local_target = safe_resolve(local_refs_dir, [p for p in rel_sub.split("/") if p])
+                if local_target is None or not local_target.is_file():
+                    self.send_error(HTTPStatus.NOT_FOUND, "Draft catalog asset not found")
+                    return
+                self.send_file(local_target, no_cache=True)
+                return
+            ctype, _ = mimetypes.guess_type(rel_sub)
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", f"{ctype or 'application/octet-stream'}" + ("; charset=utf-8" if (ctype or "").startswith("text/") or ctype in ("application/javascript", "image/svg+xml") else ""))
+            self.send_header("Content-Length", str(len(blob)))
+            self.send_header("Cache-Control", "no-store, must-revalidate")
+            self.end_headers()
+            self.wfile.write(blob)
+            return
+
+        if clean_path == "/api/component-catalog/draft/status":
+            if not self._require_sidecar_token():
+                return
+            self.send_json(_get_catalog_draft_status(self.repo_dir))
+            return
+
+        if clean_path == "/api/component-catalog/draft/source":
+            if not self._require_sidecar_token():
+                return
+            base_ref, base_sha, base_text, draft_text, draft_exists = _get_catalog_draft_and_base_texts(self.repo_dir)
+            self.send_json(
+                {
+                    "ok": True,
+                    "base_ref": base_ref,
+                    "base_short_sha": base_sha[:10] if base_sha else "",
+                    "has_local_edits": bool(draft_exists and content_sha256(base_text) != content_sha256(draft_text)),
+                    "html": draft_text,
+                }
+            )
+            return
+
+        if clean_path == "/api/component-catalog/draft/diff":
+            if not self._require_sidecar_token():
+                return
+            self.send_json(_compute_catalog_draft_diff(self.repo_dir))
             return
 
         m_gcheck = re.fullmatch(r"/api/courses/([A-Za-z0-9._-]+)/gdocs/check", clean_path)
@@ -2595,6 +3842,12 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                 result = run_gdocs_check(target_md, gdocs_info, include_editor=True)
             check_elapsed = time.monotonic() - t_check
             if result.get("ok") and result.get("linked"):
+                _record_gdocs_notif_tab_result(
+                    course_code,
+                    target_md.name,
+                    gdocs_info,
+                    result,
+                )
                 github_publish.record_gdocs_conflict_state(
                     course_code,
                     target_md.name,
@@ -2771,6 +4024,37 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
             self.send_file(WEB_DIR / "component_catalog.html", no_cache=True)
             return
 
+        if clean_path in ("/jetski-guide", "/id-guide"):
+            self.send_file(WEB_DIR / "jetski_guide.html", no_cache=True)
+            return
+
+        if clean_path == "/api/jetski-guide/markdown":
+            if not JETSKI_GUIDE_MD_FILE.is_file():
+                self.send_error(HTTPStatus.NOT_FOUND, "Guide Markdown file not found")
+                return
+            data = JETSKI_GUIDE_MD_FILE.read_bytes()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "text/markdown; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store, must-revalidate")
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
+        if clean_path == "/api/jetski-guide/categories":
+            if not self._require_sidecar_token():
+                return
+            cats: list[dict[str, Any]] | None = None
+            if JETSKI_GUIDE_CATEGORIES_FILE.is_file():
+                try:
+                    raw_obj = json.loads(JETSKI_GUIDE_CATEGORIES_FILE.read_text(encoding="utf-8"))
+                    if isinstance(raw_obj, dict) and isinstance(raw_obj.get("categories"), list):
+                        cats = raw_obj["categories"]
+                except (OSError, json.JSONDecodeError):
+                    cats = None
+            self.send_json({"ok": True, "categories": cats})
+            return
+
         if clean_path.startswith("/static/"):
             rel = [p for p in clean_path[len("/static/"):].split("/") if p]
             target = safe_resolve(WEB_DIR, rel)
@@ -2895,6 +4179,89 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
             return
         parsed = urllib.parse.urlsplit(self.path)
         clean_path = posixpath.normpath(urllib.parse.unquote(parsed.path))
+
+        if clean_path == "/api/component-catalog/draft/source":
+            body, body_err, body_status = self.read_json_body(MAX_SAVE_BYTES)
+            if body_err or body is None:
+                self.send_json({"error": body_err or "Invalid request"}, status=body_status)
+                return
+            html_content = body.get("html")
+            if not isinstance(html_content, str) or not html_content.strip():
+                self.send_json({"error": "Missing HTML content string"}, status=HTTPStatus.BAD_REQUEST)
+                return
+            base_ref, base_sha = _resolve_catalog_base_ref(self.repo_dir)
+            CATALOG_PROPOSAL_DRAFT_FILE.parent.mkdir(parents=True, exist_ok=True)
+            with get_file_lock(CATALOG_PROPOSAL_DRAFT_FILE):
+                tmp = CATALOG_PROPOSAL_DRAFT_FILE.with_suffix(".html.tmp")
+                tmp.write_text(html_content, encoding="utf-8")
+                tmp.replace(CATALOG_PROPOSAL_DRAFT_FILE)
+            meta = _load_catalog_draft_meta()
+            meta["base_ref"] = base_ref
+            if not meta.get("base_sha"):
+                meta["base_sha"] = base_sha
+            meta["updated_at"] = dt.datetime.now(tz=dt.timezone.utc).isoformat()
+            _save_catalog_draft_meta(meta)
+            self.send_json(_get_catalog_draft_status(self.repo_dir))
+            return
+
+        if clean_path == "/api/jetski-guide/categories":
+            body, body_err, body_status = self.read_json_body(262144)
+            if body_err or body is None:
+                self.send_json({"error": body_err or "Invalid request"}, status=body_status)
+                return
+            raw_cats = body.get("categories")
+            if not isinstance(raw_cats, list) or not raw_cats or len(raw_cats) > 50:
+                self.send_json(
+                    {"error": "Provide between 1 and 50 categories."},
+                    status=HTTPStatus.BAD_REQUEST,
+                )
+                return
+            cleaned: list[dict[str, Any]] = []
+            for entry in raw_cats:
+                if not isinstance(entry, dict):
+                    continue
+                cid = str(entry.get("id") or "").strip()[:80]
+                cname = str(entry.get("name") or "").strip()[:120]
+                if not cid or not cname:
+                    continue
+                item: dict[str, Any] = {
+                    "id": cid,
+                    "name": cname,
+                    "summary": str(entry.get("summary") or "").strip()[:400],
+                    "setupMode": str(entry.get("setupMode") or "platform").strip()[:32],
+                    "setupAdvice": str(entry.get("setupAdvice") or "").strip()[:1000],
+                    "skills": [str(s).strip()[:80] for s in (entry.get("skills") or []) if str(s).strip()][:20],
+                    "commands": [str(c).strip()[:40] for c in (entry.get("commands") or []) if str(c).strip()][:12],
+                    "prompts": [str(p).strip()[:1200] for p in (entry.get("prompts") or []) if str(p).strip()][:10],
+                    "tips": [str(t).strip()[:500] for t in (entry.get("tips") or []) if str(t).strip()][:10],
+                }
+                if isinstance(entry.get("platformSkills"), dict):
+                    item["platformSkills"] = {
+                        str(k).strip()[:32]: [str(s).strip()[:80] for s in v if str(s).strip()][:20]
+                        for k, v in entry["platformSkills"].items()
+                        if isinstance(v, list)
+                    }
+                if isinstance(entry.get("platformPrompts"), dict):
+                    item["platformPrompts"] = {
+                        str(k).strip()[:32]: [str(p).strip()[:1200] for p in v if str(p).strip()][:10]
+                        for k, v in entry["platformPrompts"].items()
+                        if isinstance(v, list)
+                    }
+                cleaned.append(item)
+            if not cleaned:
+                self.send_json({"error": "No valid categories provided."}, status=HTTPStatus.BAD_REQUEST)
+                return
+            JETSKI_GUIDE_CATEGORIES_FILE.parent.mkdir(parents=True, exist_ok=True)
+            payload_out = {
+                "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+                "categories": cleaned,
+            }
+            with get_file_lock(JETSKI_GUIDE_CATEGORIES_FILE):
+                tmp_path = JETSKI_GUIDE_CATEGORIES_FILE.with_suffix(".json.tmp")
+                tmp_path.write_text(json.dumps(payload_out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                tmp_path.replace(JETSKI_GUIDE_CATEGORIES_FILE)
+            self.send_json({"ok": True, "count": len(cleaned), "categories": cleaned})
+            return
 
         m_md = re.fullmatch(r"/api/courses/([A-Za-z0-9._-]+)/markdown", clean_path)
         if m_md:
@@ -3370,6 +4737,67 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
         if clean_path == "/api/autostart/ensure":
             result = autostart_manager.ensure_standalone_running(sidecar_mode=IS_SIDECAR_MODE)
             self.send_json(result)
+            return
+
+        if clean_path == "/api/gdocs/notifications/check":
+            body, body_err, _ = self.read_json_body(8192)
+            if body_err or body is None:
+                body = {}
+            force = bool(body.get("force", True))
+            req_course = str(body.get("course_code") or "").strip()
+            started = _start_gdocs_notifications_scan(self.repo_dir, force=force, course_code=req_course)
+            snap = _get_gdocs_notifications_snapshot(course_code=req_course)
+            snap["started"] = started
+            self.send_json(snap)
+            return
+
+        if clean_path == "/api/components/updates/check":
+            body, body_err, _ = self.read_json_body(8192)
+            if body_err or body is None:
+                body = {}
+            force = bool(body.get("force", True))
+            started = _start_component_updates_scan(self.repo_dir, force=force)
+            snap = _get_component_updates_snapshot()
+            snap["started"] = started
+            self.send_json(snap)
+            return
+
+        if clean_path == "/api/components/updates/dismiss":
+            body, body_err, _ = self.read_json_body(8192)
+            if body_err or body is None:
+                body = {}
+            undo = bool(body.get("undo", False))
+            fp = "" if undo else str(body.get("fingerprint") or "").strip()
+            if not undo and not fp:
+                fp = str(_get_component_updates_snapshot().get("fingerprint") or "").strip()
+            st = load_state()
+            st["component_library_dismissed"] = fp
+            save_state(st)
+            self.send_json(_get_component_updates_snapshot())
+            return
+
+        if clean_path == "/api/component-catalog/draft/reset":
+            with get_file_lock(CATALOG_PROPOSAL_DRAFT_FILE):
+                if CATALOG_PROPOSAL_DRAFT_FILE.is_file():
+                    CATALOG_PROPOSAL_DRAFT_FILE.unlink()
+            meta = _load_catalog_draft_meta()
+            meta["updated_at"] = dt.datetime.now(tz=dt.timezone.utc).isoformat()
+            _save_catalog_draft_meta(meta)
+            self.send_json(_get_catalog_draft_status(self.repo_dir))
+            return
+
+        if clean_path == "/api/component-catalog/draft/propose":
+            body, body_err, body_status = self.read_json_body(32768)
+            if body_err or body is None:
+                self.send_json({"error": body_err or "Invalid request"}, status=body_status)
+                return
+            payload, status = _propose_catalog_draft_to_github(
+                self.repo_dir,
+                branch_name=str(body.get("branch_name") or ""),
+                commit_message=str(body.get("commit_message") or ""),
+                pr_title=str(body.get("pr_title") or ""),
+            )
+            self.send_json(payload, status=status)
             return
 
         if clean_path == "/api/backup/run":
@@ -4266,6 +5694,8 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                     )
                     return
 
+            if reject_result.get("ok"):
+                _clear_gdocs_notif_tab(course_code, target_md.name)
             self.send_json(
                 {
                     "ok": bool(reject_result.get("ok")),
@@ -4364,6 +5794,7 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                 sync_result = run_gdocs_sync(target_md, gdocs_info, prefer=prefer)
                 _log_gdocs_sync("resolve", course_code, target_md, gdocs_info, sync_result)
             if sync_result.get("ok"):
+                _clear_gdocs_notif_tab(course_code, target_md.name)
                 github_publish.clear_gdocs_conflict_state(course_code, target_md.name)
 
             tracker_resp = None
@@ -4545,6 +5976,7 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                 sync_result = run_gdocs_sync(target_md, gdocs_info, prefer=prefer)
                 _log_gdocs_sync("sync", course_code, target_md, gdocs_info, sync_result)
                 if sync_result.get("ok"):
+                    _clear_gdocs_notif_tab(course_code, target_md.name)
                     github_publish.clear_gdocs_conflict_state(course_code, target_md.name)
                 elif sync_result.get("status") == "conflict":
                     github_publish.record_gdocs_conflict_state(
@@ -4635,6 +6067,7 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
             _, md_dir, _, _ = self.resolve_course_markdown_dir(course_code)
             checked_tabs = 0
             conflicts_found = 0
+            remote_changes_found = 0
             errors: list[str] = []
             if md_dir and md_dir.is_dir():
                 gdocs_cfg = parse_gemini_gdocs_config(md_dir)
@@ -4650,7 +6083,15 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                     res = run_gdocs_check(md_path, gdocs_info, include_editor=False)
                     if res.get("ok"):
                         c_count = int(res.get("conflicts_count") or 0)
+                        r_count = int(res.get("remote_changes_count") or 0) + int(res.get("pending_suggestions_count") or 0)
                         conflicts_found += c_count
+                        remote_changes_found += r_count
+                        _record_gdocs_notif_tab_result(
+                            course_code,
+                            md_name,
+                            gdocs_info,
+                            res,
+                        )
                         github_publish.record_gdocs_conflict_state(
                             course_code,
                             md_name,
@@ -4671,6 +6112,7 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                     "ok": True,
                     "checked_tabs": checked_tabs,
                     "conflicts_found": conflicts_found,
+                    "remote_changes_found": remote_changes_found,
                     "errors": errors,
                     "publish": publish_state,
                 }

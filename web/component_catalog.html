@@ -9,7 +9,8 @@
       document.documentElement.classList.toggle("dark-mode", pref === "dark");
     })();
   </script>
-  <title>Component Catalog — CLS ID Hub</title>
+  <title>Component Catalog | CLS ID Hub</title>
+  <script src="/preload.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -22,6 +23,7 @@
     href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2097.75%2078.62%22%3E%3Cpath%20d%3D%22M64.34%2C32.34l3.13.06L76%2C23.89l.42-3.6a38.2%2C38.2%2C0%2C0%2C0-62.3%2C18.57C15%2C38.22%2C17%2C38.7%2C17%2C38.7l17-2.8s.88-1.44%2C1.31-1.35a21.19%2C21.19%2C0%2C0%2C1%2C29-2.21Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%23ea4335%22/%3E%3Cpath%20d%3D%22M87.92%2C38.88a38.32%2C38.32%2C0%2C0%2C0-11.54-18.6l-12%2C12a21.2%2C21.2%2C0%2C0%2C1%2C7.92%2C16.53V51a10.63%2C10.63%2C0%2C1%2C1%2C0%2C21.25H51l-2.12%2C2.14V87.12L51%2C89.24H72.25A27.61%2C27.61%2C0%2C0%2C0%2C87.92%2C38.88Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%234285f4%22/%3E%3Cpath%20d%3D%22M29.75%2C89.24H51v-17H29.75a10.54%2C10.54%2C0%2C0%2C1-4.38-1l-3.06.94L13.8%2C80.73l-.74%2C2.88A27.47%2C27.47%2C0%2C0%2C0%2C29.75%2C89.24Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%2334a853%22/%3E%3Cpath%20d%3D%22M29.75%2C34A27.61%2C27.61%2C0%2C0%2C0%2C13.07%2C83.61L25.39%2C71.29a10.62%2C10.62%2C0%2C1%2C1%2C14-14L51.75%2C44.93A27.6%2C27.6%2C0%2C0%2C0%2C29.75%2C34Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%23fbbc04%22/%3E%3C/svg%3E"
   />
   <link rel="stylesheet" href="/static/catalog.css" />
+  <link rel="stylesheet" href="/static/jetski_drawer.css" />
 </head>
 <body>
   <header class="cat-topbar">
@@ -41,11 +43,10 @@
           <path d="M29.75,34A27.61,27.61,0,0,0,13.07,83.61L25.39,71.29a10.62,10.62,0,1,1,14-14L51.75,44.93A27.6,27.6,0,0,0,29.75,34Z" transform="translate(-2.13 -10.61)" fill="#fbbc04"/>
         </svg>
         <span class="cat-brand-title">Component Catalog</span>
-        <span class="cat-ref-pill">Local Reference Draft</span>
       </div>
     </div>
 
-    <div class="cat-search-wrap">
+    <div class="cat-search-wrap" id="cat-search-wrap">
       <svg class="icon cat-search-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 5 1.5-1.5-5-5Zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14Z"/>
       </svg>
@@ -74,10 +75,60 @@
           <path fill="currentColor" d="M12.3 3.1a1 1 0 0 1 .95 1.32A7 7 0 0 0 19.6 13.7a1 1 0 0 1 1.24 1.26A9 9 0 1 1 11.35 3.16a1 1 0 0 1 .95-.06Z"/>
         </svg>
       </button>
+      <button class="jd-trigger-btn" type="button" data-jetski-drawer-trigger aria-haspopup="dialog" aria-expanded="false" title="Ask Jetski" aria-label="Ask Jetski">
+        <svg class="jd-trigger-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M12 2c.7 4.4 2.6 6.3 7 7-4.4.7-6.3 2.6-7 7-.7-4.4-2.6-6.3-7-7 4.4-.7 6.3-2.6 7-7Z"/>
+          <path fill="#34A853" d="M18.5 14.5c.35 2.1 1.3 3.05 3.5 3.4-2.2.35-3.15 1.3-3.5 3.4-.35-2.1-1.3-3.05-3.5-3.4 2.2-.35 3.15-1.3 3.5-3.4Z"/>
+          <path fill="#FBBC04" d="M5.5 15.5c.25 1.5.9 2.15 2.5 2.4-1.6.25-2.25.9-2.5 2.4-.25-1.5-.9-2.15-2.5-2.4 1.6-.25 2.25-.9 2.5-2.4Z"/>
+        </svg>
+        <span class="jd-trigger-label">Ask Jetski</span>
+      </button>
     </div>
   </header>
 
-  <div class="cat-shell">
+  <!-- 3-View Mode & Split Screen Bar -->
+  <div class="cat-modebar" role="region" aria-label="Component Catalog view controls">
+    <div class="cat-modebar-left">
+      <div id="cat-view-tabs" class="cat-segmented" role="tablist" aria-label="Catalog view">
+        <button id="cat-tab-id-friendly" class="cat-seg-btn is-active" type="button" role="tab" aria-selected="true" data-cat-view="id-friendly">
+          <span>ID-friendly</span>
+        </button>
+        <button id="cat-tab-github" class="cat-seg-btn" type="button" role="tab" aria-selected="false" data-cat-view="github">
+          <span>GitHub official</span>
+        </button>
+        <button id="cat-tab-draft" class="cat-seg-btn" type="button" role="tab" aria-selected="false" data-cat-view="draft">
+          <span>My working draft</span>
+          <span id="cat-draft-dirty-dot" class="cat-dirty-dot hidden" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <button id="cat-split-toggle-btn" class="cat-btn" type="button" aria-pressed="false" title="Compare any 2 catalog views side by side">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Zm2 0v14h6V5H5Zm8 0v14h6V5h-6Z"/>
+        </svg>
+        <span>Split screen</span>
+      </button>
+    </div>
+
+    <div id="cat-draft-toolbar" class="cat-modebar-right hidden">
+      <span id="cat-draft-status-text" class="cat-draft-status-text"></span>
+      <button id="cat-draft-edit-btn" class="cat-btn" type="button">Edit HTML</button>
+      <button id="cat-draft-diff-btn" class="cat-btn" type="button">Diff versus origin/main</button>
+      <button id="cat-draft-propose-btn" class="cat-btn cat-btn-primary" type="button">Propose to GitHub</button>
+      <button id="cat-draft-copy-prompt-btn" class="cat-btn" type="button">Copy Jetski prompt</button>
+      <button id="cat-draft-reset-btn" class="cat-btn cat-btn-danger hidden" type="button">Reset</button>
+    </div>
+  </div>
+
+  <!-- Branch Safety Notice (shown in My working draft when active repo is on a course branch) -->
+  <div id="cat-branch-notice" class="cat-branch-notice hidden" role="status">
+    <span id="cat-branch-notice-text"></span>
+    <a id="cat-last-pr-link" class="cat-branch-pr-link hidden" href="#" target="_blank" rel="noopener">Open last Pull Request</a>
+  </div>
+
+  <!-- Single-Pane Host -->
+  <div id="cat-single-stage" class="cat-single-stage">
+    <div id="cat-id-friendly-shell" class="cat-shell">
     <aside class="cat-sidebar" aria-label="Component categories">
       <div class="cat-sidebar-header">
         <span class="cat-sidebar-heading">Contents</span>
@@ -155,6 +206,182 @@
         <button id="cat-reset-filters-btn" class="cat-btn cat-btn-primary" type="button">Reset filters</button>
       </div>
     </main>
+    </div>
+
+    <!-- GitHub Official Frame Pane (origin/main read-only) -->
+    <section id="cat-github-pane" class="cat-frame-pane hidden" aria-label="GitHub official component catalog">
+      <div class="cat-frame-subbar">
+        <div class="cat-frame-subbar-left">
+          <span class="cat-frame-label">GitHub official</span>
+          <code id="cat-github-ref-code" class="cat-frame-code">origin/main</code>
+          <span class="cat-frame-note">Read-only preview loaded straight from Git</span>
+        </div>
+        <div class="cat-frame-subbar-right">
+          <button id="cat-github-reload-btn" class="cat-btn cat-btn-sm" type="button">Reload</button>
+          <a class="cat-btn cat-btn-sm" href="/component-catalog-frame/github/component_catalog.html" target="_blank" rel="noopener">Open raw page</a>
+        </div>
+      </div>
+      <iframe id="cat-github-iframe" class="cat-frame-iframe" title="GitHub official Component Catalog"></iframe>
+    </section>
+
+    <!-- My Working Draft Frame + Editor Pane -->
+    <section id="cat-draft-pane" class="cat-frame-pane hidden" aria-label="My working draft component catalog">
+      <div class="cat-frame-subbar">
+        <div class="cat-frame-subbar-left">
+          <span class="cat-frame-label">My working draft</span>
+          <span id="cat-draft-pane-meta" class="cat-frame-note">Isolated copy branched from origin/main</span>
+        </div>
+        <div class="cat-frame-subbar-right">
+          <button id="cat-draft-reload-btn" class="cat-btn cat-btn-sm" type="button">Reload</button>
+          <a class="cat-btn cat-btn-sm" href="/component-catalog-frame/draft/component_catalog.html" target="_blank" rel="noopener">Open raw page</a>
+        </div>
+      </div>
+
+      <!-- Collapsible HTML Source Editor -->
+      <div id="cat-html-editor-panel" class="cat-html-editor hidden">
+        <div class="cat-html-editor-bar">
+          <div class="cat-html-editor-find">
+            <input id="cat-editor-find-input" class="cat-editor-find-input" type="search" placeholder="Find text or component marker in HTML (for example: COMPONENT: 4H)" aria-label="Find in HTML source" />
+            <button id="cat-editor-find-next-btn" class="cat-btn cat-btn-sm" type="button">Find next</button>
+            <span id="cat-editor-find-status" class="cat-frame-note"></span>
+          </div>
+          <div class="cat-html-editor-actions">
+            <span id="cat-editor-save-msg" class="cat-frame-note"></span>
+            <button id="cat-editor-cancel-btn" class="cat-btn cat-btn-sm" type="button">Close editor</button>
+            <button id="cat-editor-save-btn" class="cat-btn cat-btn-sm cat-btn-primary" type="button">Save and reload preview</button>
+          </div>
+        </div>
+        <textarea id="cat-html-textarea" class="cat-html-textarea" spellcheck="false" aria-label="Working draft HTML source"></textarea>
+      </div>
+
+      <iframe id="cat-draft-iframe" class="cat-frame-iframe" title="Working draft Component Catalog"></iframe>
+    </section>
+
+    <!-- Dedicated Live 16:9 Slide View Pane (for Split Screen right pane) -->
+    <section id="cat-slide-pane" class="cat-frame-pane cat-slide-pane hidden" aria-label="Live synchronized Slide view">
+      <div class="cat-frame-subbar">
+        <div class="cat-frame-subbar-left">
+          <span class="cat-frame-label">Slide view</span>
+          <span id="cat-slide-counter" class="cat-frame-note">Slide 1</span>
+          <span id="cat-slide-source-note" class="cat-frame-code">Synced to left pane</span>
+        </div>
+        <div class="cat-frame-subbar-right">
+          <button id="cat-slide-prev-btn" class="cat-btn cat-btn-sm" type="button">Previous</button>
+          <button id="cat-slide-next-btn" class="cat-btn cat-btn-sm" type="button">Next</button>
+        </div>
+      </div>
+
+      <div class="cat-slide-pane-body">
+        <div id="cat-slide-item-title" class="cat-slide-item-title">Select or scroll a component in the left HTML view</div>
+        <div class="cat-slide-stage-card">
+          <div id="cat-slide-viewport" class="cat-slide-viewport">
+            <div id="cat-slide-placeholder" class="cat-slide-placeholder">Loading 16:9 Slide view...</div>
+            <iframe id="cat-slide-iframe" class="cat-slide-iframe" title="Synchronized 16:9 Slide view"></iframe>
+          </div>
+        </div>
+        <div id="cat-slide-subslides" class="cat-slide-subslides hidden"></div>
+        <p id="cat-slide-hint" class="cat-slide-hint">
+          Scroll or select any component in the HTML view on the left to inspect its matching 16:9 slide here. Use Previous and Next to step through every slide.
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Split Screen Host -->
+  <div id="cat-split-stage" class="cat-split-stage hidden" aria-label="Split screen comparison">
+    <div id="cat-split-left" class="cat-split-pane">
+      <div class="cat-split-pane-head">
+        <label class="cat-split-select-label">
+          <span>Left screen</span>
+          <select id="cat-split-left-select" class="cat-split-select" aria-label="Select left screen view">
+            <option value="draft" selected>My working draft (HTML)</option>
+            <option value="github">GitHub official (origin/main HTML)</option>
+            <option value="id-friendly">ID-friendly catalog</option>
+          </select>
+        </label>
+      </div>
+      <div id="cat-split-left-body" class="cat-split-pane-body"></div>
+    </div>
+
+    <div id="cat-split-divider" class="cat-split-divider" role="separator" aria-orientation="vertical" aria-label="Resize split panes (double-click to reset)" tabindex="0"></div>
+
+    <div id="cat-split-right" class="cat-split-pane">
+      <div class="cat-split-pane-head">
+        <label class="cat-split-select-label">
+          <span>Right screen</span>
+          <select id="cat-split-right-select" class="cat-split-select" aria-label="Select right screen view">
+            <option value="slide-view" selected>Slide view (live synced)</option>
+            <option value="draft">My working draft (HTML)</option>
+            <option value="github">GitHub official (origin/main HTML)</option>
+            <option value="id-friendly">ID-friendly catalog</option>
+          </select>
+        </label>
+        <button id="cat-split-swap-btn" class="cat-btn cat-btn-sm" type="button">Swap panes</button>
+      </div>
+      <div id="cat-split-right-body" class="cat-split-pane-body"></div>
+    </div>
+  </div>
+
+  <!-- Diff versus origin/main Modal -->
+  <div id="cat-diff-modal" class="cat-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cat-diff-modal-title">
+    <div class="cat-modal-wide">
+      <div class="cat-modal-head">
+        <div>
+          <h3 id="cat-diff-modal-title">Diff versus origin/main</h3>
+          <p id="cat-diff-modal-meta" class="demo-muted" style="margin: 2px 0 0; font-size: 13px;"></p>
+        </div>
+        <button id="cat-diff-close-btn" class="cat-icon-btn" type="button" aria-label="Close diff modal">&times;</button>
+      </div>
+      <div class="cat-modal-body">
+        <pre id="cat-diff-pre" class="cat-diff-pre"></pre>
+      </div>
+      <div class="cat-modal-foot">
+        <button id="cat-diff-copy-prompt-btn" class="cat-btn" type="button">Copy Jetski prompt</button>
+        <div class="cat-modal-foot-right">
+          <button id="cat-diff-propose-btn" class="cat-btn cat-btn-primary" type="button">Propose to GitHub</button>
+          <button id="cat-diff-done-btn" class="cat-btn" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Propose to GitHub Modal -->
+  <div id="cat-propose-modal" class="cat-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cat-propose-modal-title">
+    <div class="cat-modal-wide cat-modal-propose">
+      <div class="cat-modal-head">
+        <div>
+          <h3 id="cat-propose-modal-title">Propose component catalog changes to GitHub</h3>
+          <p class="demo-muted" style="margin: 2px 0 0; font-size: 13px;">
+            Creates a brand-new branch off <code>origin/main</code> in an isolated worktree so your active course branch stays untouched.
+          </p>
+        </div>
+        <button id="cat-propose-close-btn" class="cat-icon-btn" type="button" aria-label="Close propose modal">&times;</button>
+      </div>
+      <form id="cat-propose-form" class="cat-modal-body cat-propose-form" novalidate>
+        <div id="cat-propose-summary" class="cat-propose-summary"></div>
+        <div class="cat-form-field">
+          <label for="cat-propose-branch">New GitHub branch name</label>
+          <input id="cat-propose-branch" class="cat-form-input cat-form-mono" type="text" required placeholder="catalog-proposal-my-update" />
+        </div>
+        <div class="cat-form-field">
+          <label for="cat-propose-commit">Commit message</label>
+          <input id="cat-propose-commit" class="cat-form-input" type="text" required placeholder="Propose component catalog updates" />
+        </div>
+        <div class="cat-form-field">
+          <label for="cat-propose-pr-title">Pull Request title</label>
+          <input id="cat-propose-pr-title" class="cat-form-input" type="text" required placeholder="Component Catalog: proposed updates" />
+        </div>
+        <div id="cat-propose-feedback" class="cat-propose-feedback hidden" role="status"></div>
+        <div class="cat-modal-foot">
+          <button id="cat-propose-copy-btn" class="cat-btn" type="button">Copy Jetski prompt instead</button>
+          <div class="cat-modal-foot-right">
+            <a id="cat-propose-open-pr-link" class="cat-btn cat-btn-primary hidden" href="#" target="_blank" rel="noopener">Open Pull Request on GitHub</a>
+            <button id="cat-propose-submit-btn" class="cat-btn cat-btn-primary" type="submit">Push proposal branch</button>
+            <button id="cat-propose-cancel-btn" class="cat-btn" type="button">Close</button>
+          </div>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- Live GM3 Modal Dialog Demo Host -->
@@ -202,5 +429,7 @@
   </div>
 
   <script src="/static/catalog.js" defer></script>
+  <script src="/static/catalog_views.js" defer></script>
+  <script src="/static/jetski_drawer.js" defer></script>
 </body>
 </html>

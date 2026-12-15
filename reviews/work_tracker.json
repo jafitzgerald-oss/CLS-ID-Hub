@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updated_at": "2026-12-14T14:56:08.303639+00:00",
+  "updated_at": "2026-12-15T17:56:16.415418+00:00",
   "jobs": [
     {
       "id": "job-mrag-course",
@@ -13,10 +13,6 @@
         {
           "label": "Google Doc (11 tabs)",
           "url": "https://docs.google.com/document/d/1IHJd8uXt1NzOtIkrmtyL2BsSfJyOXgjloi_Bul09H0Q/edit"
-        },
-        {
-          "label": "Final quiz preview",
-          "url": "/course_content/P-MRAGSD-A/P-MRAGSD-A_final_quiz.html"
         },
         {
           "label": "Discovery questions",
@@ -70,15 +66,15 @@
         },
         {
           "id": "task-mrag-2",
-          "text": "Publish 15-question Final quiz across HTML, Markdown, and Google Doc tab",
+          "text": "Publish 10-question platform-ready Final quiz in Markdown and Google Doc tab (retired HTML quiz)",
           "done": true,
           "created_at": "2026-12-11T14:04:58.815024+00:00",
-          "completed_at": "2026-12-11T15:20:24.225389+00:00",
+          "completed_at": "2026-12-15T09:33:33.894970+00:00",
           "state": "done",
-          "completed_summary": "Rebuilt the interactive Final quiz to 15 graded questions (12 multiple-choice scenarios and 3 interactive category-matching checks, 80% / 12 of 15 passing target) combining Andrew Larimer's 8 Lesson 2-4 questions with the 7 moved agent-generated checks, wired matching cards into the live score bar, sidebar status dots, and Reset button, and synced HTML, Markdown, and Google Docs.",
-          "outstanding_summary": "Nothing remaining — ready for final visual walkthrough.",
+          "completed_summary": "Replaced the 15-question HTML quiz with the approved 10-question upload-formatted quiz (7 single-choice A–D and 3 multi-select A–E with 2 correct answers each; lesson-title review feedback; exact single/blank/double line spacing) in 07_final_quiz.md and Google Doc Course quiz tab (revision 2318). Deleted local P-MRAGSD-A_final_quiz.html, removed dead HTML quiz links from Index, Discovery Questions, and course_manifest.yaml, and aligned Course Outline and Course Design Document across Markdown and Google Docs.",
+          "outstanding_summary": "Upload the Course quiz tab text to the external quiz platform when ready; commit/push updated Index, Discovery Questions, and course_manifest.yaml to GitHub.",
           "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
-          "updated_at": "2026-12-11T23:54:21.831314+00:00",
+          "updated_at": "2026-12-15T09:33:33.894970+00:00",
           "history": [
             {
               "id": "hist-787a7f16",
@@ -107,6 +103,13 @@
               "author": "jetski",
               "kind": "progress",
               "summary": "Expanded Final quiz from 10 to 15 graded questions (12 MCQs + 3 interactive category-matching cards) with matching-card live score tracking and aligned all course-level references and the Course Design Document."
+            },
+            {
+              "id": "hist-7771802a",
+              "timestamp": "2026-12-15T09:33:33.894970+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Reformatted Course quiz to 10 platform-ready questions (7 single-choice + 3 multi-select), retired P-MRAGSD-A_final_quiz.html and removed its links, and synced Course quiz, Course outline, and Course design document to Google Docs (revision 2318)."
             }
           ],
           "priority": 1,
@@ -391,7 +394,7 @@
         }
       ],
       "created_at": "2026-12-11T14:04:58.815024+00:00",
-      "updated_at": "2026-12-14T14:56:08.303582+00:00",
+      "updated_at": "2026-12-15T09:33:33.901879+00:00",
       "closed_at": "",
       "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
       "conversation_title": "Course Review Hub & Active Jobs",
@@ -1035,10 +1038,200 @@
           "created_at": "2026-12-11T23:11:32.501640+00:00",
           "updated_at": "2026-12-11T23:11:32.501640+00:00",
           "completed_at": "2026-12-11T23:11:32.501640+00:00"
+        },
+        {
+          "id": "task-464bb875",
+          "text": "Clean up CLS ID Hub UI",
+          "done": false,
+          "state": "not_started",
+          "priority": 2,
+          "completed_summary": "",
+          "outstanding_summary": "Identify which parts of the CLS ID Hub UI to declutter and polish, then apply the cleanup.",
+          "actions": [],
+          "conversation_id": "afd16102-19b8-40ec-965f-c6a48133bc76",
+          "history": [
+            {
+              "id": "hist-d643c960",
+              "timestamp": "2026-12-14T21:58:39.406429+00:00",
+              "author": "jetski",
+              "kind": "created",
+              "summary": "Added task: Clean up CLS ID Hub UI"
+            }
+          ],
+          "created_at": "2026-12-14T21:58:39.406429+00:00",
+          "updated_at": "2026-12-14T21:58:39.406429+00:00",
+          "completed_at": ""
+        },
+        {
+          "id": "task-1f137b6b",
+          "text": "Add cross-app Google Docs notifications, Home bell, and manual Check Docs buttons",
+          "done": true,
+          "state": "done",
+          "priority": 2,
+          "completed_summary": "Added a unified Notification bell to the Home screen top bar, a fast 1-call revision-gated background Google Docs scanner across all HTML-mapped tabs of active courses (auto-checking on page load and tab focus with 60s cooldown), cross-app remote-edit notifications visible on Home and every course page with 1-click jump to Review & sync, immediate clearing on sync, and compact manual Check Docs buttons beside both bells.",
+          "outstanding_summary": "Nothing remaining.",
+          "actions": [],
+          "conversation_id": "afd16102-19b8-40ec-965f-c6a48133bc76",
+          "history": [
+            {
+              "id": "hist-cef73d50",
+              "timestamp": "2026-12-14T22:07:54.920994+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Completed: Add unified Notification bell to Home screen top menu bar"
+            },
+            {
+              "id": "hist-303ca0e3",
+              "timestamp": "2026-12-14T22:24:16.564980+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Upgraded notifications to detect remote Google Doc edits across all HTML-mapped lesson tabs from Home and every course page, clear immediately after Review & sync, and added manual Check Docs buttons outside both bells."
+            }
+          ],
+          "created_at": "2026-12-14T22:07:54.920994+00:00",
+          "updated_at": "2026-12-14T22:24:16.564980+00:00",
+          "completed_at": "2026-12-14T22:24:16.564980+00:00"
+        },
+        {
+          "id": "task-6e12c3c1",
+          "text": "Add interactive Jetski Guide for Instructional Designers (/jetski-guide and JETSKI_ID_GUIDE.md)",
+          "done": true,
+          "state": "done",
+          "priority": 2,
+          "completed_summary": "Created and refined JETSKI_ID_GUIDE.md and /jetski-guide in CLS ID Hub at a 12-year-old reading level under CLS writing guidelines. Clearly separated into 3 parts: (1) Help me decide (with 6 editable categories and skills split into Built-in Jetski/Google Workspace skills versus CLS custom skills), (2) Jetski features and terms (pure Jetski built-ins + Jetski-only glossary), and (3) CLS tools, skills, and terms (GSS versus HTML5 on GitHub, shared Google Drive folder structure, CLS skills/subagent/Hub table, and CLS-only glossary).",
+          "outstanding_summary": "Test custom categories in Help me decide and share any refinements.",
+          "actions": [
+            {
+              "kind": "url",
+              "label": "Open Jetski Guide",
+              "url": "/jetski-guide"
+            },
+            {
+              "kind": "doc_preview",
+              "label": "View Markdown README",
+              "file_path": "/usr/local/google/home/jafitzgerald/course-review-app/JETSKI_ID_GUIDE.md",
+              "copyable": true
+            }
+          ],
+          "conversation_id": "82bda7a7-be6f-4287-9e45-f0632bdb8a17",
+          "history": [
+            {
+              "id": "hist-6c628108",
+              "timestamp": "2026-12-15T11:12:35.692596+00:00",
+              "author": "user",
+              "kind": "completed",
+              "summary": "Completed: Add interactive Jetski Guide for Instructional Designers (/jetski-guide and JETSKI_ID_GUIDE.md)"
+            }
+          ],
+          "created_at": "2026-12-15T11:12:35.692596+00:00",
+          "updated_at": "2026-12-15T12:03:43.722748+00:00",
+          "completed_at": "2026-12-15T11:12:35.692596+00:00"
+        },
+        {
+          "id": "task-ec7f2a83",
+          "text": "Add GitHub Component Library update notification and dashboard alert banner",
+          "done": true,
+          "state": "done",
+          "priority": 2,
+          "completed_summary": "Added read-only GitHub component library watcher in server.py (GET /api/components/updates, POST /api/components/updates/check, GET /api/components/updates/diff, POST /api/components/updates/dismiss) monitoring origin/main and active branch upstream under skills/pls_course_skills/ with a 10-minute background cooldown. Added the Component library card in the Home Notifications bell, a clean dashboard alert banner shown only when remote updates exist, and a View changes modal with commit list, changed files, read-only diff preview, Copy sync prompt, and Dismiss until next update.",
+          "outstanding_summary": "Review the detected updates on origin/main in the View changes modal and decide when to sync them into your local branch and Component Catalog.",
+          "actions": [
+            {
+              "kind": "url",
+              "label": "Open CLS ID Hub",
+              "url": "/"
+            },
+            {
+              "kind": "url",
+              "label": "Open Component Catalog",
+              "url": "/component-catalog"
+            }
+          ],
+          "conversation_id": "82bda7a7-be6f-4287-9e45-f0632bdb8a17",
+          "history": [
+            {
+              "id": "hist-cfa3ab1f",
+              "timestamp": "2026-12-15T15:47:36.813949+00:00",
+              "author": "user",
+              "kind": "completed",
+              "summary": "Completed: Add GitHub Component Library update notification and dashboard alert banner"
+            }
+          ],
+          "created_at": "2026-12-15T15:47:36.813949+00:00",
+          "updated_at": "2026-12-15T15:47:36.813949+00:00",
+          "completed_at": "2026-12-15T15:47:36.813949+00:00"
+        },
+        {
+          "id": "task-e0d5b2c8",
+          "text": "Add 3-view switcher and Split screen comparison to Component Catalog (/component-catalog)",
+          "done": true,
+          "state": "done",
+          "priority": 2,
+          "completed_summary": "Upgraded /component-catalog with 3 views (ID-friendly default, GitHub official origin/main, and My working draft) plus Split screen. Rebuilt My working draft (reviews/component_catalog_draft.html) as a 2-pane synchronized screen (clean continuous learner HTML on the left, fixed live 16:9 Slide view on the right with scroll/click sync, Previous/Next controls, sub-slide pills, and a draggable divider), and added Slide view (live synced) as the default right pane in /component-catalog Split screen for both My working draft and GitHub official.",
+          "outstanding_summary": "Open /component-catalog to test switching views, Split screen comparison, and working draft proposals.",
+          "actions": [
+            {
+              "kind": "url",
+              "label": "Open Component Catalog",
+              "url": "/component-catalog"
+            }
+          ],
+          "conversation_id": "82bda7a7-be6f-4287-9e45-f0632bdb8a17",
+          "history": [
+            {
+              "id": "hist-9cb9b76d",
+              "timestamp": "2026-12-15T17:03:53.057916+00:00",
+              "author": "user",
+              "kind": "completed",
+              "summary": "Completed: Add 3-view switcher and Split screen comparison to Component Catalog (/component-catalog)"
+            }
+          ],
+          "created_at": "2026-12-15T17:03:53.057916+00:00",
+          "updated_at": "2026-12-15T17:35:39.800699+00:00",
+          "completed_at": "2026-12-15T17:03:53.057916+00:00"
+        },
+        {
+          "id": "task-9bb00091",
+          "text": "Add Ask Jetski top-bar button and smart project-aware slide-over sidebar across all CLS ID Hub views",
+          "done": true,
+          "state": "done",
+          "priority": 1,
+          "completed_summary": "Added GET /api/jetski/context in server.py (reading ~/.gemini/config/projects/*.json and active linked conversations), built shared Gemini-style slide-over drawer (web/jetski_drawer.css and web/jetski_drawer.js) with live project/skill analysis and switch warnings, deep-link launch to https://jetski.corp.google.com/box/jadev/?project=...&q=... in Chrome plus native window.sidecar split-chat launch inside Jetski Web, and wired the Ask Jetski top-bar button into Home, Course Viewer, Blueprint Gap Review, Component Catalog, and Jetski Guide.",
+          "outstanding_summary": "None. Verified live on http://127.0.0.1:8780/ after service restart.",
+          "actions": [
+            {
+              "kind": "url",
+              "label": "Open CLS ID Hub",
+              "url": "/"
+            },
+            {
+              "kind": "url",
+              "label": "Open Component Catalog",
+              "url": "/component-catalog"
+            },
+            {
+              "kind": "url",
+              "label": "Open Jetski Guide",
+              "url": "/jetski-guide"
+            }
+          ],
+          "conversation_id": "82bda7a7-be6f-4287-9e45-f0632bdb8a17",
+          "history": [
+            {
+              "id": "hist-76d6cecc",
+              "timestamp": "2026-12-15T17:56:16.415265+00:00",
+              "author": "user",
+              "kind": "completed",
+              "summary": "Completed: Add Ask Jetski top-bar button and smart project-aware slide-over sidebar across all CLS ID Hub views"
+            }
+          ],
+          "created_at": "2026-12-15T17:56:16.415265+00:00",
+          "updated_at": "2026-12-15T17:56:16.415265+00:00",
+          "completed_at": "2026-12-15T17:56:16.415265+00:00"
         }
       ],
       "created_at": "2026-12-11T14:04:58.815024+00:00",
-      "updated_at": "2026-12-11T23:11:32.501640+00:00",
+      "updated_at": "2026-12-15T17:56:16.415265+00:00",
       "closed_at": "",
       "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
       "conversation_title": "Course Review Hub & Active Jobs",

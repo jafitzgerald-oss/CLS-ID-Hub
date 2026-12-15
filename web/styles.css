@@ -4012,6 +4012,10 @@ body {
   background: #e37400;
 }
 
+.notif-bell-badge.is-blue {
+  background: #1a73e8;
+}
+
 .notif-popover {
   position: absolute;
   top: calc(100% + 10px);
@@ -4217,6 +4221,63 @@ body {
 .notif-btn-danger:hover {
   background: #fce8e6;
   border-color: #d93025;
+}
+
+.home-notif-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--gc-border);
+  margin-top: 2px;
+}
+
+.home-notif-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--gc-border);
+}
+
+.home-notif-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.home-notif-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.home-notif-row-title {
+  font-family: var(--font-brand);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gc-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-notif-row-meta {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--gc-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.home-notif-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.check-docs-btn.is-checking .icon {
+  animation: crh-spin 1.1s linear infinite;
 }
 
 /* =========================================================================
@@ -7459,4 +7520,252 @@ body {
   .autostart-trigger-label {
     display: none;
   }
+}
+
+/* GitHub Component Library Update Banner & Modal */
+.home-comp-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  border-radius: var(--radius-md);
+  background: var(--gc-amber-tonal, #fef7e0);
+  border: 1px solid #f5c969;
+  color: var(--gc-ink);
+}
+
+.home-comp-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 360px;
+}
+
+.home-comp-banner-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-comp-banner-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--gc-ink);
+}
+
+.home-comp-banner-text {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 19px;
+  color: var(--gc-ink-secondary);
+}
+
+.home-comp-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-card--comp-updates {
+  width: min(880px, 94vw);
+  max-height: 88vh;
+}
+
+.comp-upd-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.comp-upd-notice {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gc-border);
+  background: var(--gc-surface-subtle);
+  font-size: 13px;
+  color: var(--gc-ink-secondary);
+}
+
+.comp-upd-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--gc-border);
+}
+
+.comp-upd-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--gc-border);
+  border-radius: var(--radius-sm);
+  background: var(--gc-surface);
+  color: var(--gc-ink-secondary);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.comp-upd-tab.is-active {
+  background: var(--gc-blue-tonal);
+  border-color: var(--gc-blue-primary);
+  color: var(--gc-on-blue-tonal, #174ea6);
+}
+
+.comp-upd-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.comp-upd-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.comp-upd-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--gc-ink);
+}
+
+.comp-upd-meta {
+  font-size: 12.5px;
+  color: var(--gc-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.comp-upd-commits-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--gc-border);
+}
+
+.comp-upd-commit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 9px 2px;
+  border-bottom: 1px solid var(--gc-border);
+  font-size: 13px;
+}
+
+.comp-upd-commit-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 360px;
+}
+
+.comp-upd-sha {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--gc-blue-primary);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.comp-upd-sha:hover {
+  text-decoration: underline;
+}
+
+.comp-upd-subject {
+  color: var(--gc-ink);
+  font-weight: 500;
+}
+
+.comp-upd-commit-meta {
+  font-size: 12px;
+  color: var(--gc-ink-secondary);
+  white-space: nowrap;
+}
+
+.comp-upd-files-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--gc-border);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.comp-upd-file-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 2px;
+  border-bottom: 1px solid var(--gc-border);
+  font-size: 12.5px;
+}
+
+.comp-upd-file-status {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  width: 22px;
+  text-align: center;
+  border-radius: 4px;
+  padding: 1px 0;
+  background: var(--gc-surface-subtle);
+  color: var(--gc-ink-secondary);
+  flex-shrink: 0;
+}
+
+.comp-upd-file-status--A {
+  background: #e6f4ea;
+  color: #0d652d;
+}
+
+.comp-upd-file-status--M {
+  background: #fef7e0;
+  color: #7a2b00;
+}
+
+.comp-upd-file-status--D {
+  background: #fce8e6;
+  color: #a50e0e;
+}
+
+.comp-upd-file-path {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--gc-ink);
+  word-break: break-all;
+}
+
+.comp-upd-file-row.is-catalog .comp-upd-file-path {
+  font-weight: 600;
+  color: var(--gc-blue-primary);
+}
+
+.comp-upd-diff-pre {
+  margin: 0;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gc-border);
+  background: var(--gc-surface-subtle);
+  color: var(--gc-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  max-height: 320px;
+  overflow: auto;
+  white-space: pre;
 }
