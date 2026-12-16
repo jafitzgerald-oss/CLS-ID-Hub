@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peer Review Studio | CLS ID Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Google+Sans+Text:ital,wght@0,400;0,500;0,700;1,400&family=Roboto+Mono:wght@400;500&display=swap"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2097.75%2078.62%22%3E%3Cpath%20d%3D%22M64.34%2C32.34l3.13.06L76%2C23.89l.42-3.6a38.2%2C38.2%2C0%2C0%2C0-62.3%2C18.57C15%2C38.22%2C17%2C38.7%2C17%2C38.7l17-2.8s.88-1.44%2C1.31-1.35a21.19%2C21.19%2C0%2C0%2C1%2C29-2.21Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%23ea4335%22/%3E%3Cpath%20d%3D%22M87.92%2C38.88a38.32%2C38.32%2C0%2C0%2C0-11.54-18.6l-12%2C12a21.2%2C21.2%2C0%2C0%2C1%2C7.92%2C16.53V51a10.63%2C10.63%2C0%2C1%2C1%2C0%2C21.25H51l-2.12%2C2.14V87.12L51%2C89.24H72.25A27.61%2C27.61%2C0%2C0%2C0%2C87.92%2C38.88Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%234285f4%22/%3E%3Cpath%20d%3D%22M29.75%2C89.24H51v-17H29.75a10.54%2C10.54%2C0%2C0%2C1-4.38-1l-3.06.94L13.8%2C80.73l-.74%2C2.88A27.47%2C27.47%2C0%2C0%2C0%2C29.75%2C89.24Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%2334a853%22/%3E%3Cpath%20d%3D%22M29.75%2C34A27.61%2C27.61%2C0%2C0%2C0%2C13.07%2C83.61L25.39%2C71.29a10.62%2C10.62%2C0%2C1%2C1%2C14-14L51.75%2C44.93A27.6%2C27.6%2C0%2C0%2C0%2C29.75%2C34Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%23fbbc04%22/%3E%3C/svg%3E"
+  />
+  <script src="/preload.js"></script>
+  <link rel="stylesheet" href="/static/peer_review.css" />
+</head>
+<body>
+  <div id="pr-app" class="pr-app">
+    <!-- =========================================================== -->
+    <!-- VIEW 1: PEER REVIEW DASHBOARD                               -->
+    <!-- =========================================================== -->
+    <div id="pr-dashboard-view" class="pr-dashboard-view">
+      <header class="pr-topbar">
+        <div class="pr-topbar-left">
+          <a class="pr-back-link" href="/" title="Return to CLS ID Hub">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2Z"/>
+            </svg>
+            <span>CLS ID Hub</span>
+          </a>
+          <span class="pr-topbar-divider" aria-hidden="true"></span>
+          <div class="pr-brand-wrap">
+            <svg class="pr-brand-glyph" viewBox="0 0 97.75 78.62" aria-hidden="true">
+              <path d="M64.34,32.34l3.13.06L76,23.89l.42-3.6a38.2,38.2,0,0,0-62.3,18.57C15,38.22,17,38.7,17,38.7l17-2.8s.88-1.44,1.31-1.35a21.19,21.19,0,0,1,29-2.21Z" transform="translate(-2.13 -10.61)" fill="#ea4335"/>
+              <path d="M87.92,38.88a38.32,38.32,0,0,0-11.54-18.6l-12,12a21.2,21.2,0,0,1,7.92,16.53V51a10.63,10.63,0,1,1,0,21.25H51l-2.12,2.14V87.12L51,89.24H72.25A27.61,27.61,0,0,0,87.92,38.88Z" transform="translate(-2.13 -10.61)" fill="#4285f4"/>
+              <path d="M29.75,89.24H51v-17H29.75a10.54,10.54,0,0,1-4.38-1l-3.06.94L13.8,80.73l-.74,2.88A27.47,27.47,0,0,0,29.75,89.24Z" transform="translate(-2.13 -10.61)" fill="#34a853"/>
+              <path d="M29.75,34A27.61,27.61,0,0,0,13.07,83.61L25.39,71.29a10.62,10.62,0,1,1,14-14L51.75,44.93A27.6,27.6,0,0,0,29.75,34Z" transform="translate(-2.13 -10.61)" fill="#fbbc04"/>
+            </svg>
+            <span class="pr-brand-title">Peer review</span>
+          </div>
+        </div>
+
+        <div class="pr-topbar-right">
+          <a class="pr-btn pr-btn-outlined" href="/peer-review" target="_blank" rel="noopener" title="Open Peer Review Studio in a new browser tab">
+            <span>Open in new tab</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7Zm5 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7Z"/>
+            </svg>
+          </a>
+          <button id="pr-dash-refresh-btn" class="pr-icon-btn" type="button" title="Refresh peer reviews" aria-label="Refresh peer reviews">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.75 10h-2.1a6 6 0 1 1-1.45-6.2L13 11h7V4l-2.35 2.35Z"/>
+            </svg>
+          </button>
+          <button id="pr-start-new-btn" class="pr-btn pr-btn-primary" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z"/>
+            </svg>
+            <span>Start peer review</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="pr-dash-main">
+        <div class="pr-dash-header">
+          <div>
+            <h1 class="pr-page-h1">Manage course peer reviews</h1>
+            <p class="pr-page-sub">Verify Course Map parity, triage atomic ID review and TA check findings, apply safe fixes to a dedicated Desk, and export WCAG AAA 2-tab Google Sheets.</p>
+          </div>
+        </div>
+
+        <div id="pr-dash-error" class="pr-alert pr-alert--error hidden" role="alert"></div>
+
+        <!-- KPI Summary Strip -->
+        <section class="pr-kpi-grid" aria-label="Peer review summary">
+          <div class="pr-kpi-card">
+            <span class="pr-kpi-label">Active reviews</span>
+            <span id="pr-kpi-active" class="pr-kpi-value tabular-nums">0</span>
+          </div>
+          <div class="pr-kpi-card">
+            <span class="pr-kpi-label">Pages audited</span>
+            <span id="pr-kpi-pages" class="pr-kpi-value tabular-nums">0 / 0</span>
+          </div>
+          <div class="pr-kpi-card">
+            <span class="pr-kpi-label">Open findings</span>
+            <span id="pr-kpi-findings" class="pr-kpi-value tabular-nums">0</span>
+          </div>
+          <div class="pr-kpi-card">
+            <span class="pr-kpi-label">Mounted /tmp worktrees</span>
+            <span id="pr-kpi-worktrees" class="pr-kpi-value tabular-nums">0</span>
+          </div>
+        </section>
+
+        <!-- Reviews Table -->
+        <section class="pr-table-card" aria-label="Course reviews">
+          <div class="pr-table-card-head">
+            <h2 class="pr-section-h2">Course reviews</h2>
+            <div class="pr-chip-row" role="group" aria-label="Filter reviews by status">
+              <button class="pr-chip is-active" type="button" data-dash-filter="active">Active (<span id="pr-count-active">0</span>)</button>
+              <button class="pr-chip" type="button" data-dash-filter="archived">Archived (<span id="pr-count-archived">0</span>)</button>
+              <button class="pr-chip" type="button" data-dash-filter="all">All (<span id="pr-count-all">0</span>)</button>
+            </div>
+          </div>
+
+          <div id="pr-dash-table-wrap" class="pr-table-scroll">
+            <table class="pr-table">
+              <thead>
+                <tr>
+                  <th>Course</th>
+                  <th>Parity &amp; branch</th>
+                  <th>Audit progress</th>
+                  <th>Findings</th>
+                  <th>Source / Desk</th>
+                  <th class="pr-col-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="pr-dash-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="pr-dash-empty" class="pr-empty hidden">
+            <p class="pr-empty-title">No peer reviews in this view</p>
+            <p class="pr-empty-desc">Start a new peer review with a Course Map Google Sheet URL or a GitHub branch name.</p>
+            <button id="pr-empty-start-btn" class="pr-btn pr-btn-primary" type="button">Start peer review</button>
+          </div>
+        </section>
+
+        <footer class="pr-safety-footer">
+          <span>Active local repository untouched: <code id="pr-active-repo-branch" class="pr-code">checking...</code></span>
+          <span>Peer-review files stored outside Git in <code class="pr-code">course-review-app/reviews/peer_reviews/</code></span>
+        </footer>
+      </main>
+    </div>
+
+    <!-- =========================================================== -->
+    <!-- VIEW 2: SPLIT-SCREEN TRIAGE STUDIO                          -->
+    <!-- =========================================================== -->
+    <div id="pr-studio-view" class="pr-studio-view hidden">
+      <header class="pr-topbar pr-studio-topbar">
+        <div class="pr-topbar-left pr-studio-left">
+          <button id="pr-studio-back-btn" class="pr-btn pr-btn-outlined pr-btn-sm" type="button">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2Z"/>
+            </svg>
+            <span>Reviews</span>
+          </button>
+          <div class="pr-studio-title-block">
+            <div class="pr-studio-title-row">
+              <h1 id="pr-studio-title" class="pr-studio-title">Course title</h1>
+              <code id="pr-studio-code" class="pr-code-pill">CODE</code>
+              <span id="pr-studio-wt-status" class="pr-status-inline"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pr-topbar-right pr-studio-actions">
+          <a id="pr-studio-gsheet-link" class="pr-btn pr-btn-outlined pr-btn-sm hidden" href="#" target="_blank" rel="noopener" title="Open linked Peer-Review Google Sheet">
+            <span>Google Sheet</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7Zm5 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2v7Z"/>
+            </svg>
+          </a>
+          <button id="pr-studio-export-btn" class="pr-btn pr-btn-primary pr-btn-sm" type="button">Export to Google Sheet</button>
+          <button id="pr-studio-precheck-btn" class="pr-btn pr-btn-outlined pr-btn-sm" type="button">Quick checks</button>
+          <button id="pr-studio-jetski-btn" class="pr-btn pr-btn-outlined pr-btn-sm" type="button">Jetski audit</button>
+          <button id="pr-studio-toggle-left-btn" class="pr-btn pr-btn-outlined pr-btn-sm" type="button">Hide preview</button>
+        </div>
+      </header>
+
+      <!-- Lesson Dropdown + Previous / Next Navigation Bar + Desk Fix Mode -->
+      <div class="pr-page-strip">
+        <div class="pr-lesson-nav">
+          <label for="pr-page-select" class="pr-lesson-nav-label">Lesson</label>
+          <select id="pr-page-select" class="pr-lesson-select" aria-label="Select lesson"></select>
+          <button id="pr-page-prev-btn" class="pr-btn pr-btn-outlined pr-btn-sm" type="button" title="Previous lesson">Previous</button>
+          <button id="pr-page-next-btn" class="pr-btn pr-btn-outlined pr-btn-sm" type="button" title="Next lesson">Next</button>
+          <span id="pr-page-position" class="pr-page-position tabular-nums">0 of 0</span>
+          <button id="pr-add-manual-tab-btn" class="pr-btn pr-btn-outlined pr-btn-sm" type="button">+ Manual tab</button>
+        </div>
+
+        <div class="pr-fixmode-nav">
+          <label for="pr-fix-mode-select" class="pr-lesson-nav-label">Edit target</label>
+          <select id="pr-fix-mode-select" class="pr-fix-mode-select" aria-label="Target editing desk"></select>
+          <button id="pr-undo-apply-btn" class="pr-btn pr-btn-outlined pr-btn-sm hidden" type="button" title="Undo the most recent HTML fix applied from Hub">Undo last apply</button>
+        </div>
+      </div>
+
+      <!-- Toast / Active Status Banner -->
+      <div id="pr-studio-banner" class="pr-studio-banner hidden" role="status" aria-live="polite">
+        <div id="pr-studio-banner-content" class="pr-studio-banner-content"></div>
+        <button id="pr-studio-banner-close" class="pr-btn-link" type="button">Dismiss</button>
+      </div>
+
+      <!-- Split Panes -->
+      <div id="pr-split-shell" class="pr-split-shell">
+        <!-- LEFT PANE: Course Inspector -->
+        <section id="pr-left-pane" class="pr-left-pane" aria-label="Course inspector">
+          <div class="pr-left-tabs-bar">
+            <div class="pr-left-tabs" role="tablist">
+              <button class="pr-ltab is-active" type="button" data-ltab="preview" role="tab" aria-selected="true">Lesson preview</button>
+              <button class="pr-ltab" type="button" data-ltab="assets" role="tab" aria-selected="false">Images &amp; alt text <span id="pr-assets-count" class="tabular-nums">(0)</span></button>
+              <button class="pr-ltab" type="button" data-ltab="parity" role="tab" aria-selected="false">Parity &amp; pre-checks <span id="pr-prechecks-count" class="tabular-nums">(0)</span></button>
+            </div>
+            <span id="pr-mode-pill" class="pr-ro-label">Read-only</span>
+          </div>
+
+          <!-- Left Tab 1: Lesson preview iframe -->
+          <div id="pr-ltab-preview" class="pr-ltab-panel pr-preview-panel">
+            <div class="pr-preview-meta">
+              <code id="pr-preview-filename" class="pr-code">No HTML file</code>
+              <div class="pr-preview-meta-actions">
+                <button id="pr-preview-reload-btn" class="pr-btn-link" type="button">Reload</button>
+                <a id="pr-preview-newtab-link" class="pr-btn-link" href="#" target="_blank" rel="noopener">Open in new tab</a>
+              </div>
+            </div>
+            <div id="pr-preview-empty" class="pr-preview-empty hidden">
+              <p id="pr-preview-empty-title" class="pr-empty-title">Preview unavailable</p>
+              <p id="pr-preview-empty-desc" class="pr-empty-desc"></p>
+              <button id="pr-remount-wt-btn" class="pr-btn pr-btn-primary pr-btn-sm hidden" type="button">Remount read-only worktree</button>
+            </div>
+            <iframe id="pr-preview-iframe" class="pr-preview-iframe" title="Lesson preview"></iframe>
+          </div>
+
+          <!-- Left Tab 2: Images & alt text gallery -->
+          <div id="pr-ltab-assets" class="pr-ltab-panel pr-scroll-panel hidden">
+            <div class="pr-panel-intro">
+              <p>Inspect every image on this page beside its HTML <code class="pr-code">alt</code> text and 125-character limit. Select an image to view it full size.</p>
+            </div>
+            <div id="pr-assets-list" class="pr-assets-list"></div>
+          </div>
+
+          <!-- Left Tab 3: Parity & pre-checks -->
+          <div id="pr-ltab-parity" class="pr-ltab-panel pr-scroll-panel hidden">
+            <div class="pr-parity-block">
+              <div class="pr-block-head">
+                <h2 class="pr-block-title">Course Map (GCS) vs. GitHub parity</h2>
+                <button id="pr-recheck-parity-btn" class="pr-btn pr-btn-outlined pr-btn-xs" type="button">Re-check parity</button>
+              </div>
+              <div id="pr-parity-summary" class="pr-parity-summary"></div>
+              <div id="pr-parity-warnings" class="pr-parity-warnings"></div>
+              <div id="pr-parity-pages" class="pr-parity-pages"></div>
+            </div>
+
+            <div class="pr-precheck-block">
+              <div class="pr-block-head">
+                <div>
+                  <h2 class="pr-block-title">Instant deterministic pre-checks</h2>
+                  <p id="pr-precheck-meta" class="pr-block-sub">Runs locally in under 1 second. Promote individual hits to add them to your tables.</p>
+                </div>
+                <button id="pr-run-page-precheck-btn" class="pr-btn pr-btn-outlined pr-btn-xs" type="button">Scan page</button>
+              </div>
+              <div id="pr-prechecks-list" class="pr-prechecks-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Draggable Splitter -->
+        <div id="pr-split-divider" class="pr-split-divider" role="separator" aria-orientation="vertical" aria-label="Resize preview and findings panes"></div>
+
+        <!-- RIGHT PANE: Atomic Findings Studio -->
+        <section id="pr-right-pane" class="pr-right-pane" aria-label="Peer review findings editor">
+          <div class="pr-right-tabs-bar">
+            <div class="pr-right-tabs" role="tablist" aria-label="Filter findings by priority">
+              <button class="pr-rtab is-active" type="button" data-rtab="p0" role="tab" aria-selected="true">
+                <span>P0</span>
+                <span id="pr-rtab-count-p0" class="pr-rtab-count tabular-nums">0/0</span>
+              </button>
+              <button class="pr-rtab" type="button" data-rtab="p1" role="tab" aria-selected="false">
+                <span>P1</span>
+                <span id="pr-rtab-count-p1" class="pr-rtab-count tabular-nums">0/0</span>
+              </button>
+              <button class="pr-rtab" type="button" data-rtab="p2" role="tab" aria-selected="false">
+                <span>P2</span>
+                <span id="pr-rtab-count-p2" class="pr-rtab-count tabular-nums">0/0</span>
+              </button>
+              <button class="pr-rtab" type="button" data-rtab="tech" role="tab" aria-selected="false">
+                <span>TA check</span>
+                <span id="pr-rtab-count-tech" class="pr-rtab-count tabular-nums">0/0</span>
+              </button>
+              <button class="pr-rtab" type="button" data-rtab="all" role="tab" aria-selected="false">
+                <span>All</span>
+                <span id="pr-rtab-count-all" class="pr-rtab-count tabular-nums">0/0</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pr-findings-toolbar">
+            <div class="pr-toolbar-filters">
+              <div id="pr-cat-filter-group" class="pr-chip-row" role="group" aria-label="Filter findings by category">
+                <button class="pr-chip is-active" type="button" data-cat-filter="all">All</button>
+                <button class="pr-chip" type="button" data-cat-filter="Writing">Writing</button>
+                <button class="pr-chip" type="button" data-cat-filter="Images">Images</button>
+                <button class="pr-chip" type="button" data-cat-filter="Component">Component</button>
+              </div>
+              <div class="pr-toggle-row">
+                <label class="pr-check-label">
+                  <input id="pr-filter-hide-resolved" type="checkbox" />
+                  <span>Hide resolved</span>
+                </label>
+                <label class="pr-check-label">
+                  <input id="pr-filter-warnings-only" type="checkbox" />
+                  <span>Guardrails</span>
+                </label>
+                <label class="pr-check-label">
+                  <input id="pr-filter-show-cut" type="checkbox" checked />
+                  <span>Show cut</span>
+                </label>
+              </div>
+            </div>
+            <div class="pr-toolbar-right">
+              <span id="pr-guardrail-summary" class="pr-guardrail-summary">0 guardrail issues</span>
+              <button id="pr-add-finding-btn" class="pr-btn pr-btn-outlined pr-btn-sm" type="button">+ Add finding</button>
+            </div>
+          </div>
+
+          <!-- Bulk Checkbox Selection & Apply Bar -->
+          <div id="pr-bulk-bar" class="pr-bulk-bar">
+            <div class="pr-bulk-left">
+              <button id="pr-select-all-btn" class="pr-btn-link" type="button">Select all visible</button>
+              <button id="pr-select-autofix-btn" class="pr-btn-link" type="button">Select auto-fixable</button>
+              <button id="pr-select-clear-btn" class="pr-btn-link" type="button">Clear</button>
+              <span id="pr-selected-count" class="pr-selected-count tabular-nums">0 selected</span>
+            </div>
+            <div class="pr-bulk-actions">
+              <button id="pr-bulk-prompt-btn" class="pr-btn pr-btn-outlined pr-btn-xs" type="button" disabled>Copy Jetski prompt</button>
+              <button id="pr-bulk-apply-btn" class="pr-btn pr-btn-primary pr-btn-xs" type="button" disabled>Apply selected</button>
+            </div>
+          </div>
+
+          <div id="pr-findings-scroll" class="pr-findings-scroll">
+            <div id="pr-page-heading-bar" class="pr-page-heading-bar">
+              <div>
+                <h2 id="pr-current-page-title" class="pr-current-page-title"></h2>
+                <p id="pr-current-page-meta" class="pr-current-page-meta"></p>
+              </div>
+              <button id="pr-remove-manual-tab-btn" class="pr-btn pr-btn-outlined pr-btn-xs hidden" type="button">Remove manual tab</button>
+            </div>
+            <div id="pr-sections-container" class="pr-sections-container"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================== -->
+  <!-- MODAL: START NEW PEER REVIEW                                -->
+  <!-- =========================================================== -->
+  <div id="pr-new-modal" class="pr-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pr-new-modal-title">
+    <div class="pr-modal">
+      <div class="pr-modal-head">
+        <div>
+          <h2 id="pr-new-modal-title" class="pr-modal-title">Start a new peer review</h2>
+          <p class="pr-modal-sub">Reads the Course Map, verifies GCS vs. GitHub parity, and opens an isolated read-only worktree under <code class="pr-code">/tmp/</code>.</p>
+        </div>
+        <button class="pr-icon-btn" type="button" data-close-modal="pr-new-modal" aria-label="Close modal">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="pr-new-form" class="pr-modal-body">
+        <div id="pr-new-error" class="pr-alert pr-alert--error hidden" role="alert"></div>
+
+        <div class="pr-field">
+          <label for="pr-input-cm-url" class="pr-label">Course Map Google Sheet URL or ID</label>
+          <input id="pr-input-cm-url" class="pr-input pr-mono" type="text" placeholder="https://docs.google.com/spreadsheets/d/..." />
+          <span class="pr-hint">Optional if reviewing a GitHub branch directly. Extracts live GCS HTML URLs, course code, and linked branch.</span>
+        </div>
+
+        <div class="pr-field-grid">
+          <div class="pr-field">
+            <label for="pr-input-code" class="pr-label">Course code</label>
+            <input id="pr-input-code" class="pr-input pr-mono" type="text" placeholder="Auto-detected or e.g. P-ECXAT-A" />
+          </div>
+          <div class="pr-field">
+            <label for="pr-input-branch" class="pr-label">GitHub branch</label>
+            <select id="pr-input-branch" class="pr-input pr-mono">
+              <option value="">Auto-match against GCS (recommended)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pr-field">
+          <label for="pr-input-gdoc" class="pr-label">Existing Peer-Review Google Doc URL (optional)</label>
+          <input id="pr-input-gdoc" class="pr-input pr-mono" type="text" placeholder="https://docs.google.com/document/d/..." />
+        </div>
+
+        <div class="pr-info-box">
+          <div class="pr-info-box-title">What happens next</div>
+          <ol class="pr-info-steps">
+            <li>Verify live GCS HTML files against GitHub remote branches without touching Desk 1.</li>
+            <li>Create detached read-only worktree <code class="pr-code">/tmp/review-&lt;CODE&gt;</code>.</li>
+            <li>Run instant deterministic pre-checks and open the Split-Screen Studio.</li>
+          </ol>
+        </div>
+
+        <div class="pr-modal-foot">
+          <button class="pr-btn pr-btn-outlined" type="button" data-close-modal="pr-new-modal">Cancel</button>
+          <button id="pr-new-submit-btn" class="pr-btn pr-btn-primary" type="submit">Verify parity &amp; open studio</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================== -->
+  <!-- MODAL: RUN JETSKI AUDIT                                     -->
+  <!-- =========================================================== -->
+  <div id="pr-audit-modal" class="pr-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pr-audit-modal-title">
+    <div class="pr-modal">
+      <div class="pr-modal-head">
+        <div>
+          <h2 id="pr-audit-modal-title" class="pr-modal-title">Run Jetski 3-lens peer review</h2>
+          <p class="pr-modal-sub">Launches a linked <code class="pr-code">cls-peer-review</code> Jetski session and writes verified atomic findings straight into this Studio.</p>
+        </div>
+        <button class="pr-icon-btn" type="button" data-close-modal="pr-audit-modal" aria-label="Close modal">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="pr-modal-body">
+        <div id="pr-audit-error" class="pr-alert pr-alert--error hidden" role="alert"></div>
+
+        <div class="pr-radio-group">
+          <label class="pr-radio-option">
+            <input type="radio" name="pr-audit-scope" value="page" checked />
+            <div>
+              <div class="pr-radio-title">Current page only (<span id="pr-audit-page-name">Lesson</span>)</div>
+              <div class="pr-radio-desc">Focused audit across Writing, Images/Component (including alt-text verification), and official docs Technical accuracy.</div>
+            </div>
+          </label>
+          <label class="pr-radio-option">
+            <input type="radio" name="pr-audit-scope" value="course" />
+            <div>
+              <div class="pr-radio-title">Full course (<span id="pr-audit-course-count">0</span> HTML pages)</div>
+              <div class="pr-radio-desc">Audits every course page in order and merges findings into each lesson while preserving your manual edits and cut flags.</div>
+            </div>
+          </label>
+        </div>
+
+        <div id="pr-audit-result-box" class="pr-info-box hidden">
+          <div id="pr-audit-result-msg" class="pr-info-box-title"></div>
+          <div class="pr-audit-result-actions">
+            <a id="pr-audit-open-link" class="pr-btn pr-btn-primary pr-btn-sm" href="#" target="_blank" rel="noopener">Open Jetski chat</a>
+            <button id="pr-audit-copy-btn" class="pr-btn pr-btn-outlined pr-btn-sm" type="button">Copy prompt</button>
+          </div>
+        </div>
+
+        <div class="pr-modal-foot">
+          <button class="pr-btn pr-btn-outlined" type="button" data-close-modal="pr-audit-modal">Close</button>
+          <button id="pr-audit-launch-btn" class="pr-btn pr-btn-primary" type="button">Start Jetski audit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================== -->
+  <!-- MODAL: APPLY SELECTED / JETSKI PROMPT                       -->
+  <!-- =========================================================== -->
+  <div id="pr-apply-modal" class="pr-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pr-apply-modal-title">
+    <div class="pr-modal pr-modal--lg">
+      <div class="pr-modal-head">
+        <div>
+          <h2 id="pr-apply-modal-title" class="pr-modal-title">Apply selected recommendations</h2>
+          <p id="pr-apply-modal-sub" class="pr-modal-sub">Preview deterministic HTML text edits before writing, and copy 1 combined Jetski prompt for items that need structural or creative updates.</p>
+        </div>
+        <button class="pr-icon-btn" type="button" data-close-modal="pr-apply-modal" aria-label="Close modal">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="pr-modal-body">
+        <div id="pr-apply-error" class="pr-alert pr-alert--error hidden" role="alert"></div>
+        <div id="pr-apply-lock-banner" class="pr-alert pr-alert--warning hidden"></div>
+
+        <section id="pr-apply-auto-sec" class="pr-apply-section">
+          <div class="pr-block-head">
+            <h3 class="pr-block-title">Auto-fixable in Hub (<span id="pr-apply-auto-count" class="tabular-nums">0</span>)</h3>
+            <span id="pr-apply-target-path" class="pr-code"></span>
+          </div>
+          <div id="pr-apply-auto-list" class="pr-apply-list"></div>
+        </section>
+
+        <section id="pr-apply-jetski-sec" class="pr-apply-section">
+          <div class="pr-block-head">
+            <h3 class="pr-block-title">Needs Jetski (<span id="pr-apply-jetski-count" class="tabular-nums">0</span>)</h3>
+            <div class="pr-row-actions">
+              <button id="pr-apply-copy-prompt-btn" class="pr-btn pr-btn-outlined pr-btn-xs" type="button">Copy Jetski prompt</button>
+              <a id="pr-apply-open-jetski-link" class="pr-btn pr-btn-outlined pr-btn-xs" href="#" target="_blank" rel="noopener">Open in Jetski</a>
+            </div>
+          </div>
+          <div id="pr-apply-jetski-list" class="pr-apply-list"></div>
+          <textarea id="pr-apply-prompt-text" class="pr-textarea pr-mono" rows="7" readonly aria-label="Combined Jetski prompt"></textarea>
+        </section>
+
+        <div class="pr-modal-foot">
+          <button class="pr-btn pr-btn-outlined" type="button" data-close-modal="pr-apply-modal">Close</button>
+          <button id="pr-apply-execute-btn" class="pr-btn pr-btn-primary" type="button">Apply fixes to HTML</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================== -->
+  <!-- MODAL: SINGLE / BULK JETSKI PROMPT                          -->
+  <!-- =========================================================== -->
+  <div id="pr-prompt-modal" class="pr-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pr-prompt-modal-title">
+    <div class="pr-modal">
+      <div class="pr-modal-head">
+        <div>
+          <h2 id="pr-prompt-modal-title" class="pr-modal-title">Copy Jetski prompt</h2>
+          <p id="pr-prompt-modal-sub" class="pr-modal-sub">Paste this prompt directly into Jetski to apply the selected recommendation(s) cleanly.</p>
+        </div>
+        <button class="pr-icon-btn" type="button" data-close-modal="pr-prompt-modal" aria-label="Close modal">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="pr-modal-body">
+        <textarea id="pr-prompt-textarea" class="pr-textarea pr-mono" rows="12" readonly aria-label="Jetski fix prompt"></textarea>
+        <div class="pr-modal-foot">
+          <button class="pr-btn pr-btn-outlined" type="button" data-close-modal="pr-prompt-modal">Close</button>
+          <a id="pr-prompt-open-link" class="pr-btn pr-btn-outlined" href="#" target="_blank" rel="noopener">Open in Jetski</a>
+          <button id="pr-prompt-copy-btn" class="pr-btn pr-btn-primary" type="button">Copy prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================== -->
+  <!-- MODAL: EXPORT TO GOOGLE SHEET                               -->
+  <!-- =========================================================== -->
+  <div id="pr-export-modal" class="pr-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pr-export-modal-title">
+    <div class="pr-modal">
+      <div class="pr-modal-head">
+        <div>
+          <h2 id="pr-export-modal-title" class="pr-modal-title">Export to Google Sheet</h2>
+          <p class="pr-modal-sub">Generates a 2-tab WCAG AAA Sheet (<code class="pr-code">ID review</code> + <code class="pr-code">TA check</code>) with live Row 2 formulas, colored dropdown pills, lesson dividers, and clickable official doc links.</p>
+        </div>
+        <button class="pr-icon-btn" type="button" data-close-modal="pr-export-modal" aria-label="Close modal">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="pr-export-form" class="pr-modal-body">
+        <div id="pr-export-error" class="pr-alert pr-alert--error hidden" role="alert"></div>
+        <div id="pr-export-summary" class="pr-info-box"></div>
+
+        <div class="pr-radio-group">
+          <label class="pr-radio-option">
+            <input type="radio" name="pr-export-mode" value="create" checked />
+            <div>
+              <div class="pr-radio-title">Create a new formatted Google Sheet</div>
+              <div class="pr-radio-desc">Creates a fresh 2-tab workbook and links it to this review.</div>
+            </div>
+          </label>
+          <label class="pr-radio-option">
+            <input type="radio" name="pr-export-mode" value="update" />
+            <div>
+              <div class="pr-radio-title">Update linked Google Sheet in place</div>
+              <div class="pr-radio-desc">Preserves existing Status, Author notes, TA status, and TA notes already entered in the Sheet.</div>
+            </div>
+          </label>
+        </div>
+
+        <div id="pr-export-title-wrap" class="pr-field">
+          <label for="pr-export-title-input" class="pr-label">New Google Sheet title</label>
+          <input id="pr-export-title-input" class="pr-input" type="text" />
+        </div>
+
+        <div id="pr-export-id-wrap" class="pr-field hidden">
+          <label for="pr-export-id-input" class="pr-label">Target Google Sheet URL or ID</label>
+          <input id="pr-export-id-input" class="pr-input pr-mono" type="text" placeholder="https://docs.google.com/spreadsheets/d/..." />
+        </div>
+
+        <div id="pr-export-result" class="pr-alert pr-alert--success hidden"></div>
+
+        <div class="pr-modal-foot">
+          <button class="pr-btn pr-btn-outlined" type="button" data-close-modal="pr-export-modal">Close</button>
+          <button id="pr-export-submit-btn" class="pr-btn pr-btn-primary" type="submit">Export to Google Sheet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================== -->
+  <!-- MODAL: ADD MANUAL TAB                                       -->
+  <!-- =========================================================== -->
+  <div id="pr-manual-tab-modal" class="pr-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pr-manual-tab-title">
+    <div class="pr-modal pr-modal--sm">
+      <div class="pr-modal-head">
+        <div>
+          <h2 id="pr-manual-tab-title" class="pr-modal-title">Add manual review tab</h2>
+          <p class="pr-modal-sub">Track feedback for companion labs (such as Lab GENAI135) or a course Knowledge Check.</p>
+        </div>
+        <button class="pr-icon-btn" type="button" data-close-modal="pr-manual-tab-modal" aria-label="Close modal">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+          </svg>
+        </button>
+      </div>
+      <form id="pr-manual-tab-form" class="pr-modal-body">
+        <div class="pr-field">
+          <label for="pr-manual-tab-input" class="pr-label">Tab name</label>
+          <input id="pr-manual-tab-input" class="pr-input" type="text" required placeholder="e.g. Lab GENAI135 or Course knowledge check" />
+        </div>
+        <div class="pr-modal-foot">
+          <button class="pr-btn pr-btn-outlined" type="button" data-close-modal="pr-manual-tab-modal">Cancel</button>
+          <button class="pr-btn pr-btn-primary" type="submit">Add tab</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================== -->
+  <!-- MODAL: IMAGE LIGHTBOX                                       -->
+  <!-- =========================================================== -->
+  <div id="pr-img-modal" class="pr-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pr-img-modal-title">
+    <div class="pr-modal pr-modal--lg">
+      <div class="pr-modal-head">
+        <div>
+          <h2 id="pr-img-modal-title" class="pr-modal-title">Inspect image</h2>
+          <code id="pr-img-modal-src" class="pr-code"></code>
+        </div>
+        <button class="pr-icon-btn" type="button" data-close-modal="pr-img-modal" aria-label="Close image preview">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="pr-modal-body">
+        <div class="pr-lightbox-stage">
+          <img id="pr-img-modal-img" src="" alt="" />
+        </div>
+        <div id="pr-img-modal-alt" class="pr-info-box"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/peer_review.js"></script>
+</body>
+</html>

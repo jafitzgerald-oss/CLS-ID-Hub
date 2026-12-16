@@ -1,7 +1,164 @@
 {
   "version": 3,
-  "updated_at": "2026-12-15T17:56:16.415418+00:00",
+  "updated_at": "2026-12-16T17:35:13.389686+00:00",
   "jobs": [
+    {
+      "id": "job-075a84b9",
+      "title": "Extend CX Agents with Tools, Agents, and MCPs",
+      "category": "course",
+      "status": "active",
+      "course_code": "P-ECXAT-A",
+      "notes": "Desk 2 (tools-course-id) peer review and editorial fixes. 245 total atomic rows imported (186 ID review + 59 TA check); 23 Lesson 1 findings resolved including new retail support illustration and Course introduction update.",
+      "conversation_id": "3242b2ff-3917-4985-9641-d78ccb5f85ee",
+      "conversation_title": "CLS ID Hub & P-ECXAT-A Peer Review",
+      "links": [
+        {
+          "label": "Peer Review Studio",
+          "url": "/peer-review#/P-ECXAT-A/lesson_1"
+        },
+        {
+          "label": "Peer Review Google Sheet",
+          "url": "https://docs.google.com/spreadsheets/d/1Y54Pp4kAvaxPRNe870PkJfwC32uEQcLGj-Vs-_pggwc/edit?gid=0#gid=0"
+        },
+        {
+          "label": "Lesson 1 in Course Viewer",
+          "url": "/#/course/P-ECXAT-A/P-ECXAT-A_1_enterprise_retail_agent_case_study.html"
+        }
+      ],
+      "tasks": [
+        {
+          "id": "task-a089290e",
+          "text": "Finish Lesson 1 peer-review fixes on Desk 2 (23 resolved so far) and confirm remaining open items",
+          "done": false,
+          "state": "in_progress",
+          "priority": 1,
+          "completed_summary": "Applied 36 Lesson 1 findings total (23 earlier + 13 UI/graphics refinements across FAQ cards, Learning objectives card, and interactive architecture diagram + detail card), verified live in headless Chrome, and synced all 13 back to Peer Review Studio with Undo snapshot.",
+          "outstanding_summary": "Review the 3 remaining Open and 10 Needs TA check Lesson 1 items in Peer Review Studio, plus confirm the new retail support illustration and Original (GitHub) vs. Local split diff.",
+          "actions": [
+            {
+              "kind": "url",
+              "label": "Open Lesson 1 Studio",
+              "url": "/peer-review#/P-ECXAT-A/lesson_1"
+            },
+            {
+              "kind": "course_page",
+              "label": "Compare in Course Viewer",
+              "course_code": "P-ECXAT-A",
+              "filename": "P-ECXAT-A_1_enterprise_retail_agent_case_study.html"
+            }
+          ],
+          "conversation_id": "3242b2ff-3917-4985-9641-d78ccb5f85ee",
+          "history": [
+            {
+              "id": "hist-e80ed78b",
+              "timestamp": "2026-12-16T16:33:35.809739+00:00",
+              "author": "user",
+              "kind": "created",
+              "summary": "Added task: Finish Lesson 1 peer-review fixes on Desk 2 (23 resolved so far) and confirm remaining open items"
+            },
+            {
+              "id": "hist-dbeb7525",
+              "timestamp": "2026-12-16T17:08:50.654500+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied 13 Component/UI and graphics peer-review fixes to Lesson 1 (FAQ pill toggles, pointer cursors, FAQ hierarchy, outlined FAQ icon, architecture diagram cues/pill readability/arrow clearance/vertical padding/click focus fix, flush detail card with even 1px borders and sentence-case sub-boxes, and Learning objectives collapsible count pill and divider list). Verified live in headless Chrome and marked all 13 Resolved in Peer Review Studio (36 total resolved on Lesson 1)."
+            }
+          ],
+          "created_at": "2026-12-16T16:33:35.809739+00:00",
+          "updated_at": "2026-12-16T17:08:50.661268+00:00",
+          "completed_at": ""
+        },
+        {
+          "id": "task-f0c320ee",
+          "text": "Work through peer-review fixes across Lessons 2 through 5 and Course intro on Desk 2",
+          "done": false,
+          "state": "in_progress",
+          "priority": 1,
+          "completed_summary": "Started Lesson 2 peer-review fixes on Desk 2: rewrote all 4 Learning objectives (f-86b7bf02) with approved CLS Level 1-4 verbs and synced back to Peer Review Studio.",
+          "outstanding_summary": "Continue triaging and applying remaining Lesson 2 findings and Lessons 3 through 5, Course intro, and Course summary.",
+          "actions": [
+            {
+              "kind": "url",
+              "label": "Open Lesson 2 Studio",
+              "url": "/peer-review#/P-ECXAT-A/lesson_2"
+            }
+          ],
+          "conversation_id": "3242b2ff-3917-4985-9641-d78ccb5f85ee",
+          "history": [
+            {
+              "id": "hist-ce7d5050",
+              "timestamp": "2026-12-16T16:33:35.815890+00:00",
+              "author": "user",
+              "kind": "created",
+              "summary": "Added task: Work through peer-review fixes across Lessons 2 through 5 and Course intro on Desk 2"
+            },
+            {
+              "id": "hist-22031fe8",
+              "timestamp": "2026-12-16T17:35:13.382181+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied Lesson 2 finding f-86b7bf02 (rewrote all 4 Learning objectives around transferable engineering skills using approved CLS Level 1-4 verbs: Identify, Distinguish, Apply, Use) and synced Resolved status back to Peer Review Studio."
+            },
+            {
+              "id": "hist-5e1dc80f",
+              "timestamp": "2026-12-16T17:35:13.389529+00:00",
+              "author": "user",
+              "kind": "status",
+              "summary": "Changed status to In progress."
+            }
+          ],
+          "created_at": "2026-12-16T16:33:35.815890+00:00",
+          "updated_at": "2026-12-16T17:35:13.389529+00:00",
+          "completed_at": ""
+        },
+        {
+          "id": "task-c63dc235",
+          "text": "Export updated P-ECXAT-A statuses to Google Sheet and review Desk 2 Git diff before pushing",
+          "done": false,
+          "state": "not_started",
+          "priority": 2,
+          "completed_summary": "Reference Google Sheet 1Y54Pp4kAvaxPRNe870PkJfwC32uEQcLGj-Vs-_pggwc is linked in Peer Review Studio.",
+          "outstanding_summary": "Run Update linked Google Sheet from Peer Review Studio to sync resolved statuses and notes, then review and push Desk 2 branch tools-course-id.",
+          "actions": [
+            {
+              "kind": "url",
+              "label": "Open Google Sheet",
+              "url": "https://docs.google.com/spreadsheets/d/1Y54Pp4kAvaxPRNe870PkJfwC32uEQcLGj-Vs-_pggwc/edit?gid=0#gid=0"
+            },
+            {
+              "kind": "git_diff",
+              "label": "Review Desk 2 Git changes",
+              "scope": "course_content/P-ECXAT-A"
+            }
+          ],
+          "conversation_id": "",
+          "history": [
+            {
+              "id": "hist-8381da1b",
+              "timestamp": "2026-12-16T16:33:35.821793+00:00",
+              "author": "user",
+              "kind": "created",
+              "summary": "Added task: Export updated P-ECXAT-A statuses to Google Sheet and review Desk 2 Git diff before pushing"
+            }
+          ],
+          "created_at": "2026-12-16T16:33:35.821793+00:00",
+          "updated_at": "2026-12-16T16:33:35.821793+00:00",
+          "completed_at": ""
+        }
+      ],
+      "history": [
+        {
+          "id": "hist-5347a090",
+          "timestamp": "2026-12-16T16:33:22.976940+00:00",
+          "author": "user",
+          "kind": "created",
+          "summary": "Created job: Extend CX Agents with Tools, Agents, and MCPs"
+        }
+      ],
+      "created_at": "2026-12-16T16:33:22.976940+00:00",
+      "updated_at": "2026-12-16T17:35:13.389529+00:00",
+      "closed_at": ""
+    },
     {
       "id": "job-mrag-course",
       "title": "Mitigate the Risks of Agentic Systems",
@@ -1043,12 +1200,12 @@
           "id": "task-464bb875",
           "text": "Clean up CLS ID Hub UI",
           "done": false,
-          "state": "not_started",
+          "state": "in_progress",
           "priority": 2,
-          "completed_summary": "",
-          "outstanding_summary": "Identify which parts of the CLS ID Hub UI to declutter and polish, then apply the cleanup.",
+          "completed_summary": "Enforced 16.5px minimum font size across all Hub views; upgraded Peer Review Studio cards with icon buttons + tooltips, jump-to-location highlights, green resolved cards with collapsible solutions and per-row Undo, automatic Jetski sync, Desk-aware Home dashboard, and right-pane priority tabs (P0, P1, P2, TA check, All) with open/total badges and Hide resolved filter.",
+          "outstanding_summary": "Test the new right-pane priority tabs and Hide resolved toggle live in Peer Review Studio and note any further UI polish.",
           "actions": [],
-          "conversation_id": "afd16102-19b8-40ec-965f-c6a48133bc76",
+          "conversation_id": "3242b2ff-3917-4985-9641-d78ccb5f85ee",
           "history": [
             {
               "id": "hist-d643c960",
@@ -1056,10 +1213,66 @@
               "author": "jetski",
               "kind": "created",
               "summary": "Added task: Clean up CLS ID Hub UI"
+            },
+            {
+              "id": "hist-8dd636d7",
+              "timestamp": "2026-12-16T15:20:04.491191+00:00",
+              "author": "user",
+              "kind": "chat",
+              "summary": "Linked Jetski conversation to this task."
+            },
+            {
+              "id": "hist-86044ca3",
+              "timestamp": "2026-12-16T15:20:04.491191+00:00",
+              "author": "user",
+              "kind": "status",
+              "summary": "Changed status to In progress."
+            },
+            {
+              "id": "hist-6a7bb860",
+              "timestamp": "2026-12-16T15:20:04.498053+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Enforced 16.5px (1rem at 103.125% root) minimum font size with proportional headings and layout height relaxation across all 5 Hub UI views; verified 0 violations and 0px overflow live in headless Chrome."
+            },
+            {
+              "id": "hist-6e43047f",
+              "timestamp": "2026-12-16T15:41:06.310556+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Upgraded Peer Review Studio cards: replaced Edit/Cut pills with icon buttons + tooltips, fixed jump-to-location preview highlighting, stacked Suggested solution under Issue, added green resolved state with collapsible solution arrow and locked checkbox, added per-row Undo with surgical HTML rollback, and limited resolved Edit to Author/TA notes."
+            },
+            {
+              "id": "hist-74400628",
+              "timestamp": "2026-12-16T16:04:35.475950+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Replaced finding Prompt pill with Sparkle AI icon button + tooltip (disabled on resolved cards with Already resolved tooltip) and restored Peer Review Studio split pane to 50% / 50% with double-click divider reset."
+            },
+            {
+              "id": "hist-13ebecc3",
+              "timestamp": "2026-12-16T16:21:18.368369+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Added automatic Jetski-to-Hub Peer Review Studio sync (snapshot-before-edit & mark-applied CLI, finding IDs in build_fix_prompt, auto table+iframe refresh on poll/focus) and applied all 18 approved P-ECXAT-A Lesson 1 recommendations (plus Course introduction intro update and new CLS retail support WebP illustration) on Desk 2, auto-marking all 18 rows Resolved in Studio."
+            },
+            {
+              "id": "hist-d0e1d439",
+              "timestamp": "2026-12-16T16:39:44.549412+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Added Course Viewer automatic reload-from-disk on tab focus and Split screen GitHub compare, plus Desk-aware Home dashboard (active Desk badges, Desk-scoped Jobs & Tasks toggle, clickable cross-desk pills, and P-ECXAT-A workstream job)."
+            },
+            {
+              "id": "hist-4168ceeb",
+              "timestamp": "2026-12-16T17:23:00.732197+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Added right-pane priority tabs (P0, P1, P2, TA check, All) with WCAG AAA open/total count pills (green when all done), a Hide resolved filter checkbox, scroll-to-top on tab/lesson switch, and tab-scoped bulk selection and + Add finding in Peer Review Studio. Verified live in headless Chrome (16.5px font floor, 0px overflow)."
             }
           ],
           "created_at": "2026-12-14T21:58:39.406429+00:00",
-          "updated_at": "2026-12-14T21:58:39.406429+00:00",
+          "updated_at": "2026-12-16T17:23:00.738744+00:00",
           "completed_at": ""
         },
         {
@@ -1228,10 +1441,116 @@
           "created_at": "2026-12-15T17:56:16.415265+00:00",
           "updated_at": "2026-12-15T17:56:16.415265+00:00",
           "completed_at": "2026-12-15T17:56:16.415265+00:00"
+        },
+        {
+          "id": "task-1f0ed85a",
+          "text": "Clean up Jetski Projects, global rules, plugin workspaces, and Ask Jetski 4-project routing",
+          "done": true,
+          "state": "done",
+          "priority": 1,
+          "completed_summary": "Completed Jetski cleanup: enabled always_on on global rules (no-em-dashes.md, course-review-hub.md), deleted empty ~/Projects, updated CLS ID Hub plugin sidecar.json to ~/Courses, updated Ask Jetski drawer for 4-Project routing, and verified live Jetski Projects (CLS ID Hub, Drive Courses, Google Skills Studio, HTML5 lessons with JetSki, Partner Enablement Courses).",
+          "outstanding_summary": "Nothing remaining.",
+          "actions": [
+            {
+              "kind": "url",
+              "label": "Open CLS ID Hub",
+              "url": "/"
+            }
+          ],
+          "conversation_id": "500ff525-9bac-46ed-a69b-56b800637199",
+          "history": [
+            {
+              "id": "hist-58a3b2a4",
+              "timestamp": "2026-12-15T18:43:51.864750+00:00",
+              "author": "user",
+              "kind": "created",
+              "summary": "Added task: Clean up Jetski Projects, global rules, plugin workspaces, and Ask Jetski 4-project routing"
+            },
+            {
+              "id": "hist-46fd9653",
+              "timestamp": "2026-12-15T18:53:11.714926+00:00",
+              "author": "user",
+              "kind": "completed",
+              "summary": "Marked task complete."
+            }
+          ],
+          "created_at": "2026-12-15T18:43:51.864750+00:00",
+          "updated_at": "2026-12-15T18:53:11.714926+00:00",
+          "completed_at": "2026-12-15T18:53:11.714926+00:00"
+        },
+        {
+          "id": "task-e29ed4af",
+          "text": "Migrate GSS Course Editor Tools v30 into ~/course-review-app/gss-helper/ as a shared Chrome extension and bookmarklet",
+          "done": true,
+          "state": "done",
+          "priority": 1,
+          "completed_summary": "Migrated v30 source, all gjs unit tests, Refine prompts, and training guide mirror into ~/course-review-app/gss-helper/. Built build.py to validate and generate both the Manifest V3 Chrome extension (auto-runs on Compose modules Step 3 via MAIN + ISOLATED bridge with on/off toggle and Reload popup) and the 1-line bookmarklet from src/course_editor_tools.js. All 10 gjs suites passed (including 20/20 extension lifecycle tests).",
+          "outstanding_summary": "Load gss-helper/extension via chrome://extensions -> Load unpacked and verify live on a GSS Compose modules page.",
+          "actions": [
+            {
+              "kind": "url",
+              "label": "Open Google Skills Studio",
+              "url": "https://skills-studio.corp.google.com/"
+            }
+          ],
+          "conversation_id": "500ff525-9bac-46ed-a69b-56b800637199",
+          "history": [
+            {
+              "id": "hist-1666674c",
+              "timestamp": "2026-12-15T19:26:57.355377+00:00",
+              "author": "user",
+              "kind": "completed",
+              "summary": "Completed: Migrate GSS Course Editor Tools v30 into ~/course-review-app/gss-helper/ as a shared Chrome extension and bookmarklet"
+            }
+          ],
+          "created_at": "2026-12-15T19:26:57.355377+00:00",
+          "updated_at": "2026-12-15T19:26:57.355377+00:00",
+          "completed_at": "2026-12-15T19:26:57.355377+00:00"
+        },
+        {
+          "id": "task-950d829b",
+          "text": "Build Phase 1 Peer Review Studio (/peer-review), Home summary strip, and 7-tab P-ECXAT-A import",
+          "done": true,
+          "state": "done",
+          "priority": 1,
+          "completed_summary": "Multi-Desk Git worktree switcher (Desk 1 + Desk 2), upgraded Peer Review Studio (lesson dropdown + Prev/Next, checkboxes + bulk Apply/Undo/Jetski prompt, 2-tab WCAG AAA Google Sheet export, P-ECXAT-A re-imported with 245 atomic rows), and full WCAG AAA zero-light-grey overhaul across all 5 Hub stylesheets verified live.",
+          "outstanding_summary": "Nothing remaining on this upgrade. Ready to test live in the browser.",
+          "actions": [
+            {
+              "kind": "url",
+              "label": "Open Peer Review Studio",
+              "url": "/peer-review"
+            },
+            {
+              "kind": "url",
+              "label": "Open P-ECXAT-A Studio",
+              "url": "/peer-review#/P-ECXAT-A/lesson_2"
+            }
+          ],
+          "conversation_id": "812711e3-e9ef-4bd9-a9c7-2992f335f834",
+          "history": [
+            {
+              "id": "hist-e520f86b",
+              "timestamp": "2026-12-16T14:01:43.977772+00:00",
+              "author": "user",
+              "kind": "completed",
+              "summary": "Completed: Build Phase 1 Peer Review Studio (/peer-review), Home summary strip, and 7-tab P-ECXAT-A import"
+            },
+            {
+              "id": "hist-5c7185ce",
+              "timestamp": "2026-12-16T15:02:36.484927+00:00",
+              "author": "jetski",
+              "kind": "completed",
+              "summary": "Shipped unified CLS ID Hub upgrade: Multi-Desk Git worktree switcher & Manage desks modal, Peer Review Studio upgrade (lesson dropdown + Prev/Next, Desk-connected Fix mode + 1-click Undo, checkboxes + bulk Apply/Jetski prompt, WCAG AAA 2-tab Google Sheet exporter), re-imported P-ECXAT-A (245 atomic rows: 186 ID + 59 TA, 43 official doc links), and overhauled all 5 CSS stylesheets to WCAG AAA with 0 light greys."
+            }
+          ],
+          "created_at": "2026-12-16T14:01:43.977772+00:00",
+          "updated_at": "2026-12-16T15:02:36.489692+00:00",
+          "completed_at": "2026-12-16T15:02:36.489692+00:00"
         }
       ],
       "created_at": "2026-12-11T14:04:58.815024+00:00",
-      "updated_at": "2026-12-15T17:56:16.415265+00:00",
+      "updated_at": "2026-12-16T17:23:00.738744+00:00",
       "closed_at": "",
       "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
       "conversation_title": "Course Review Hub & Active Jobs",

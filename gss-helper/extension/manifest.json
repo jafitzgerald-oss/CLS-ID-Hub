@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "Course Editor Tools (GSS)",
+  "version": "30.0.0",
+  "description": "Enhances Google Skills Studio Compose modules (Step 3) with focus mode, outline drag, and markdown builders for tables, panels, quizzes, and hotspots.",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Course Editor Tools (GSS)",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://skills-studio.corp.google.com/*"
+      ],
+      "js": [
+        "course_editor_tools.js",
+        "main_entry.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://skills-studio.corp.google.com/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "world": "ISOLATED",
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -34,6 +34,11 @@
             </svg>
             <span class="brand-title">CLS ID Hub</span>
           </a>
+          <div id="home-desk-wrap" class="desk-switcher-wrap">
+            <select id="home-desk-select" class="desk-select" aria-label="Active Git worktree desk" title="Switch active Git worktree desk (no branch checkout)">
+              <option value="desk-1">Desk 1: Main</option>
+            </select>
+          </div>
         </div>
 
         <div class="gc-topbar-center">
@@ -52,6 +57,13 @@
             </svg>
             <span>Open Jetski chat</span>
           </button>
+          <a id="home-peer-review-link" class="btn btn-outlined btn-compact" href="/peer-review" title="Open Peer Review Studio">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm-2 14-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8Z"/>
+            </svg>
+            <span>Peer review</span>
+            <span id="home-peer-review-count" class="home-pr-topbar-count hidden">0</span>
+          </a>
           <a id="home-jetski-guide-link" class="btn btn-outlined btn-compact" href="/jetski-guide" target="_blank" rel="noopener" title="Open the interactive Jetski Guide for Instructional Designers in a new browser tab">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="currentColor" d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.25-.75-2-1Zm0 13.5c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V8c1.35-.85 3.8-1.5 5.5-1.5 1.2 0 2.4.15 3.5.5v11.5Z"/>
@@ -267,6 +279,7 @@
             <div class="gc-hero-title-row">
               <h2 id="banner-title" class="gc-hero-title"></h2>
               <span id="banner-code" class="gc-hero-code"></span>
+              <span id="banner-desk-pill" class="gc-hero-desk-pill hidden"></span>
             </div>
             <p id="banner-desc" class="gc-hero-desc"></p>
           </div>
@@ -277,6 +290,9 @@
                 <path fill="currentColor" d="m12 4-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8-8-8Z"/>
               </svg>
             </button>
+            <a id="banner-pr-link" class="btn btn-outlined btn-compact hidden" href="#">
+              <span>Peer review</span>
+            </a>
             <button id="banner-push-btn" class="btn btn-outlined btn-compact" type="button" title="Commit and push this course to GitHub, or open a Pull Request once all issues are closed">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="currentColor" d="M6 3a3 3 0 1 0 2 5.24v7.52A3 3 0 1 0 10 18v-2.17A4.5 4.5 0 0 0 14.5 11.5h.5a3 3 0 1 0 0-2h-.5A2.5 2.5 0 0 1 12 7V5.83A3 3 0 0 0 6 3m2 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0m0 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0m10-7.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/>
@@ -300,10 +316,18 @@
             <div class="wt-header-left">
               <div class="gc-section-header wt-section-header">
                 <h1 class="gc-section-title">Track active jobs and tasks</h1>
-                <span class="gc-section-hint">Prioritize open steps in Focus queue, or switch to By job for full checklists</span>
+                <span id="wt-section-hint" class="gc-section-hint">Prioritize open steps in Focus queue, or switch to By job for full checklists</span>
               </div>
             </div>
             <div class="wt-header-actions">
+              <div class="wt-view-switch" role="group" aria-label="Desk scope">
+                <button id="wt-scope-desk" class="wt-view-btn is-active" type="button" data-wt-scope="active">
+                  <span id="wt-scope-desk-label">Active desk</span>
+                </button>
+                <button id="wt-scope-all" class="wt-view-btn" type="button" data-wt-scope="all">
+                  <span>All desks</span>
+                </button>
+              </div>
               <div class="wt-view-switch" role="group" aria-label="Dashboard view">
                 <button id="wt-view-focus" class="wt-view-btn is-active" type="button" data-wt-view="focus">
                   <span>Focus queue</span>
@@ -406,11 +430,14 @@
             </button>
           </div>
 
-          <div id="branch-pill" class="branch-chip hidden" title="Active Git branch in local repository">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="currentColor" d="M6 3a3 3 0 1 0 2 5.24v7.52A3 3 0 1 0 10 18v-2.17A4.5 4.5 0 0 0 14.5 11.5h.5a3 3 0 1 0 0-2h-.5A2.5 2.5 0 0 1 12 7V5.83A3 3 0 0 0 6 3m2 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0m0 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0m10-7.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/>
-            </svg>
-            <span id="branch-name"></span>
+          <div class="branch-desk-group">
+            <div id="branch-pill" class="branch-chip hidden" title="Active Git branch in selected desk">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M6 3a3 3 0 1 0 2 5.24v7.52A3 3 0 1 0 10 18v-2.17A4.5 4.5 0 0 0 14.5 11.5h.5a3 3 0 1 0 0-2h-.5A2.5 2.5 0 0 1 12 7V5.83A3 3 0 0 0 6 3m2 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0m0 12a1 1 0 1 1-2 0 1 1 0 0 1 2 0m10-7.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0"/>
+              </svg>
+              <span id="branch-name"></span>
+            </div>
+            <button id="home-manage-desks-btn" class="btn btn-outlined btn-compact" type="button" title="View, switch, create, or remove parallel Git worktree desks">Manage desks</button>
           </div>
         </div>
 
@@ -420,8 +447,8 @@
             <svg class="section-icon" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="currentColor" d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27Z"/>
             </svg>
-            <h2 class="gc-section-title">Actively working on</h2>
-            <span class="gc-section-hint">Courses with local edits or pinned with a star</span>
+            <h2 id="active-section-title" class="gc-section-title">Actively working on</h2>
+            <span id="active-section-hint" class="gc-section-hint">Courses with local edits or pinned with a star</span>
           </div>
 
           <div id="active-grid" class="gc-card-grid gc-card-grid--featured"></div>
@@ -431,6 +458,24 @@
             <p class="empty-text">Courses with uncommitted edits appear here automatically, or you can star any course from the full repository list.</p>
             <button id="show-all-from-empty" class="btn btn-filled" type="button">Browse all courses</button>
           </div>
+        </section>
+
+        <!-- Section 1b: Active peer reviews (read-only isolated /tmp worktrees; hidden when 0 active) -->
+        <section id="peer-reviews-section" class="gc-section hidden" aria-label="Active peer reviews">
+          <div class="gc-section-header home-pr-section-header">
+            <div class="home-pr-section-title-group">
+              <svg class="section-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="currentColor" d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2Zm-2 14-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8Z"/>
+              </svg>
+              <h2 class="gc-section-title">Active peer reviews</h2>
+              <span class="gc-section-hint">Read-only reviews in isolated /tmp worktrees (your active GitHub branch stays untouched)</span>
+            </div>
+            <div class="home-pr-section-actions">
+              <a class="btn btn-outlined btn-compact" href="/peer-review">View all reviews</a>
+              <a class="btn btn-filled btn-compact" href="/peer-review#new">Start peer review</a>
+            </div>
+          </div>
+          <div id="peer-reviews-list" class="home-pr-list"></div>
         </section>
 
         <!-- Section 2: Learning paths (always visible on homepage) -->
@@ -493,6 +538,10 @@
               <path fill="currentColor" d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27Z"/>
             </svg>
           </button>
+
+          <select id="viewer-desk-select" class="desk-select desk-select--viewer" aria-label="Active Git worktree desk" title="Switch active Git worktree desk">
+            <option value="desk-1">Desk 1: Main</option>
+          </select>
         </div>
 
         <div class="viewer-right">
@@ -2017,6 +2066,59 @@
         <div class="modal-footer-actions">
           <button id="comp-upd-copy-prompt-btn" class="btn btn-filled btn-compact" type="button">Copy sync prompt</button>
           <button id="comp-upd-done-btn" class="btn btn-outlined btn-compact" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manage Desks (Git Worktrees) Modal -->
+  <div id="desks-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="desks-modal-title">
+    <div class="modal-card modal-card--desks">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="desks-modal-title" class="modal-title">Manage Git worktree desks</h2>
+          <p class="modal-subtitle">Work on separate branches side by side. Switching desks never touches uncommitted files on Desk 1.</p>
+        </div>
+        <button id="desks-close-btn" class="icon-btn icon-btn-sm" type="button" aria-label="Close manage desks dialog">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body desks-modal-body">
+        <div id="desks-notice" class="desks-notice hidden" role="status"></div>
+        <div id="desks-list" class="desks-list"></div>
+
+        <section class="desks-create-section" aria-label="Add new desk">
+          <h3 class="desks-create-title">Add a new desk under <code>~/worktrees/</code></h3>
+          <div class="desks-create-grid">
+            <label class="desks-field">
+              <span class="desks-label">Branch name</span>
+              <input id="desks-new-branch" type="text" list="desks-branch-datalist" placeholder="e.g. tools-course-id or my-new-branch" autocomplete="off" />
+              <datalist id="desks-branch-datalist"></datalist>
+            </label>
+            <label class="desks-field">
+              <span class="desks-label">Folder name (optional)</span>
+              <input id="desks-new-folder" type="text" placeholder="Auto-filled from branch name" autocomplete="off" />
+            </label>
+          </div>
+          <div class="desks-create-options">
+            <label class="desks-checkbox">
+              <input id="desks-create-new-branch" type="checkbox" />
+              <span>Create a brand-new branch from <code>origin/main</code></span>
+            </label>
+            <button id="desks-create-btn" class="btn btn-filled btn-compact" type="button">Create and switch desk</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="modal-footer">
+        <div class="modal-footer-left">
+          <button id="desks-refresh-btn" class="btn btn-outlined btn-compact" type="button">Refresh desks</button>
+        </div>
+        <div class="modal-footer-actions">
+          <button id="desks-done-btn" class="btn btn-outlined btn-compact" type="button">Close</button>
         </div>
       </div>
     </div>

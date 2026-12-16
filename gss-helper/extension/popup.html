@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Course Editor Tools</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="popup">
+    <header class="header">
+      <h1 class="title">Course Editor Tools</h1>
+      <code id="version-badge" class="version">v30</code>
+    </header>
+
+    <section class="status-row" aria-live="polite">
+      <span id="status-dot" class="dot dot-muted" aria-hidden="true"></span>
+      <span id="status-text" class="status-text">Checking tab...</span>
+    </section>
+
+    <section class="control-row">
+      <label class="toggle-label" for="enabled-toggle">
+        <span class="toggle-title">Auto-enable on GSS</span>
+        <span class="toggle-sub">Runs on Compose modules (Step 3)</span>
+      </label>
+      <input id="enabled-toggle" class="toggle-input" type="checkbox" checked />
+    </section>
+
+    <section class="actions">
+      <button id="reload-btn" class="btn btn-primary" type="button">Reload tools</button>
+      <a
+        id="open-gss-btn"
+        class="btn btn-secondary"
+        href="https://skills-studio.corp.google.com/"
+        target="_blank"
+        rel="noopener"
+      >Open GSS</a>
+    </section>
+
+    <p id="feedback" class="feedback" aria-live="polite"></p>
+
+    <footer class="shortcuts">
+      <div class="shortcut-item"><code>Esc</code><span>Exit focus mode</span></div>
+      <div class="shortcut-item"><code>Alt+Shift+O</code><span>Toggle outline</span></div>
+      <div class="shortcut-item"><code>Alt+Shift+Up/Down</code><span>Switch lesson</span></div>
+    </footer>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

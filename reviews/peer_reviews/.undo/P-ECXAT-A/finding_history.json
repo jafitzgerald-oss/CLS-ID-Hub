@@ -1,0 +1,288 @@
+{
+  "f-a24c4c13": {
+    "finding_id": "f-a24c4c13",
+    "course_code": "P-ECXAT-A",
+    "page_slug": "lesson_1",
+    "fix_mode": "desk",
+    "target_path": "/usr/local/google/home/jafitzgerald/worktrees/tools-course-id/course_content/P-ECXAT-A/P-ECXAT-A_1_enterprise_retail_agent_case_study.html",
+    "applied_at": "2026-12-16T15:51:46.219796+00:00",
+    "prev_status": "Open",
+    "ops": [
+      {
+        "find": "Rather than cramming",
+        "replace": "Instead of placing",
+        "reason": "Replace \"Rather than cramming\" with \"Instead of placing\""
+      }
+    ],
+    "chunks": [
+      {
+        "before_chunk": "\n          Rather than cramming every policy, database credential, and workflow into a single prompt, production retail agents split responsibilities so one mistake can&rsquo;t expose the whole system. The ",
+        "after_chunk": "\n          Instead of placing every policy, database credential, and workflow into a single prompt, production retail agents split responsibilities so one mistake can&rsquo;t expose the whole system. The "
+      }
+    ]
+  },
+  "f-72fda1a8": {
+    "finding_id": "f-72fda1a8",
+    "course_code": "P-ECXAT-A",
+    "page_slug": "lesson_1",
+    "fix_mode": "desk",
+    "target_path": "/usr/local/google/home/jafitzgerald/worktrees/tools-course-id/course_content/P-ECXAT-A/P-ECXAT-A_1_enterprise_retail_agent_case_study.html",
+    "applied_at": "2026-12-16T15:51:46.219796+00:00",
+    "prev_status": "Open",
+    "ops": [
+      {
+        "find": "wire a managed BigQuery connector",
+        "replace": "configure a managed BigQuery connector",
+        "reason": "Replace \"wire a managed BigQuery connector\" with \"configure a managed BigQuery connector\""
+      }
+    ],
+    "chunks": [
+      {
+        "before_chunk": "Split public and internal data stores behind a router, tune voice pacing, wire a managed BigQuery connector, and lock Cloud Run with scoped IAM.",
+        "after_chunk": "Split public and internal data stores behind a router, tune voice pacing, configure a managed BigQuery connector, and lock Cloud Run with scoped IAM."
+      }
+    ]
+  },
+  "f-b4d68ca4": {
+    "finding_id": "f-b4d68ca4",
+    "course_code": "P-ECXAT-A",
+    "page_slug": "lesson_1",
+    "fix_mode": "desk",
+    "target_path": "/usr/local/google/home/jafitzgerald/worktrees/tools-course-id/course_content/P-ECXAT-A/P-ECXAT-A_1_enterprise_retail_agent_case_study.html",
+    "applied_at": "2026-12-16T15:52:28.395212+00:00",
+    "prev_status": "Open",
+    "ops": [
+      {
+        "find": "Show the answer",
+        "replace": "Expand answer",
+        "reason": "Replace \"Show the answer\" with \"Expand answer\""
+      },
+      {
+        "find": "view a larger version",
+        "replace": "open a larger version",
+        "reason": "Replace \"view a larger version\" with \"open a larger version\""
+      },
+      {
+        "find": "see how all three layers behave",
+        "replace": "explore how all three layers behave",
+        "reason": "Replace \"see how all three layers behave\" with \"explore how all three layers behave\""
+      },
+      {
+        "find": "Show all",
+        "replace": "Display all steps",
+        "reason": "Replace \"Show all\" with \"Display all steps\""
+      }
+    ],
+    "chunks": [
+      {
+        "before_chunk": " to view a larger version of the diagram.",
+        "after_chunk": " to open a larger version of the diagram."
+      },
+      {
+        "before_chunk": "Show the answer",
+        "after_chunk": "Expand answer"
+      },
+      {
+        "before_chunk": "\n          To see how all three layers behave under real traffic, follow returning shopper ",
+        "after_chunk": "\n          To explore how all three layers behave under real traffic, follow returning shopper "
+      },
+      {
+        "before_chunk": "Select Next step or Show all to follow each stage of the shopper&rsquo;s support call.",
+        "after_chunk": "Select Next step or Display all steps to follow each stage of the shopper&rsquo;s support call."
+      },
+      {
+        "before_chunk": "Show all",
+        "after_chunk": "Display all steps"
+      },
+      {
+        "before_chunk": "Show the answer",
+        "after_chunk": "Expand answer"
+      },
+      {
+        "before_chunk": "Show the answer",
+        "after_chunk": "Expand answer"
+      }
+    ]
+  },
+  "f-3007c81c": {
+    "finding_id": "f-3007c81c",
+    "course_code": "P-ECXAT-A",
+    "page_slug": "lesson_1",
+    "fix_mode": "desk",
+    "target_path": "/usr/local/google/home/jafitzgerald/worktrees/tools-course-id/course_content/P-ECXAT-A/P-ECXAT-A_1_enterprise_retail_agent_case_study.html",
+    "applied_at": "2026-12-16T16:07:49.119902+00:00",
+    "prev_status": "Open",
+    "ops": [
+      {
+        "find": "shopper facing",
+        "replace": "shopper-facing",
+        "reason": "Hyphenate \"shopper facing\" -> \"shopper-facing\""
+      },
+      {
+        "find": "built in",
+        "replace": "built-in",
+        "reason": "Hyphenate \"built in\" -> \"built-in\""
+      },
+      {
+        "find": "domain scoped",
+        "replace": "domain-scoped",
+        "reason": "Hyphenate \"domain scoped\" -> \"domain-scoped\""
+      },
+      {
+        "find": "least privilege",
+        "replace": "least-privilege",
+        "reason": "Hyphenate \"least privilege\" -> \"least-privilege\""
+      },
+      {
+        "find": "6 digit",
+        "replace": "6-digit",
+        "reason": "Hyphenate \"6 digit\" -> \"6-digit\""
+      },
+      {
+        "find": "prompt chained",
+        "replace": "prompt-chained",
+        "reason": "Hyphenate \"prompt chained\" -> \"prompt-chained\""
+      }
+    ],
+    "chunks": [
+      {
+        "before_chunk": "\n                  Typed Python controller tools, an isolated authentication subagent, OpenAPI toolsets, and built in session lifecycle controls.\n                ",
+        "after_chunk": "\n                  Typed Python controller tools, an isolated authentication subagent, OpenAPI toolsets, and built-in session lifecycle controls.\n                "
+      }
+    ]
+  },
+  "f-c40272fb": {
+    "finding_id": "f-c40272fb",
+    "course_code": "P-ECXAT-A",
+    "page_slug": "lesson_2",
+    "fix_mode": "desk",
+    "target_path": "/usr/local/google/home/jafitzgerald/worktrees/tools-course-id/course_content/P-ECXAT-A/P-ECXAT-A_2_tool_design_in_cx_agent_studio.html",
+    "applied_at": "2026-12-16T17:32:38.672847+00:00",
+    "prev_status": "Open",
+    "ops": [
+      {
+        "find": "Show the answer",
+        "replace": "Read answer",
+        "reason": "Replace \"Show the answer\" with \"Read answer\""
+      },
+      {
+        "find": "Show all",
+        "replace": "Open all rules",
+        "reason": "Replace \"Show all\" with \"Open all rules\""
+      }
+    ],
+    "chunks": [
+      {
+        "before_chunk": "Show the answer",
+        "after_chunk": "Read answer"
+      },
+      {
+        "before_chunk": "Show the answer",
+        "after_chunk": "Read answer"
+      },
+      {
+        "before_chunk": "Show all",
+        "after_chunk": "Open all rules"
+      },
+      {
+        "before_chunk": "Show all",
+        "after_chunk": "Open all rules"
+      },
+      {
+        "before_chunk": "Show the answer",
+        "after_chunk": "Read answer"
+      }
+    ]
+  },
+  "f-2fcf9326": {
+    "finding_id": "f-2fcf9326",
+    "course_code": "P-ECXAT-A",
+    "page_slug": "lesson_2",
+    "fix_mode": "desk",
+    "target_path": "/usr/local/google/home/jafitzgerald/worktrees/tools-course-id/course_content/P-ECXAT-A/P-ECXAT-A_2_tool_design_in_cx_agent_studio.html",
+    "applied_at": "2026-12-16T17:57:53.300132+00:00",
+    "prev_status": "Open",
+    "ops": [
+      {
+        "find": "rather than",
+        "replace": "instead of",
+        "reason": "Replace \"rather than\" with \"instead of\""
+      }
+    ],
+    "chunks": [
+      {
+        "before_chunk": "\n              Use session state rather than model-supplied parameters to verify caller identity before returning account data.\n            ",
+        "after_chunk": "\n              Use session state instead of model-supplied parameters to verify caller identity before returning account data.\n            "
+      },
+      {
+        "before_chunk": " Keep session termination on the root concierge rather than sub-agents so wrap-up state and final farewells stay consistent.",
+        "after_chunk": " Keep session termination on the root concierge instead of sub-agents so wrap-up state and final farewells stay consistent."
+      },
+      {
+        "before_chunk": " Trigger compliance handoffs, such as authentication, from session variables or Python callbacks rather than relying on prompt wording alone.",
+        "after_chunk": " Trigger compliance handoffs, such as authentication, from session variables or Python callbacks instead of relying on prompt wording alone."
+      },
+      {
+        "before_chunk": "Hyphenated or spoken digits normalized by _strip_non_digits() inside verify_customer_otp rather than compared in prompt prose.",
+        "after_chunk": "Hyphenated or spoken digits normalized by _strip_non_digits() inside verify_customer_otp instead of compared in prompt prose."
+      },
+      {
+        "before_chunk": " rather than trusting model arguments or prompt hints.",
+        "after_chunk": " instead of trusting model arguments or prompt hints."
+      },
+      {
+        "before_chunk": "&ldquo;Tools access session state through the platform-injected context global (context.state), never as a function parameter. Read verified identity/account identifiers directly from context.state rather than trusting LLM-supplied arguments (IDOR prevention).&rdquo;",
+        "after_chunk": "&ldquo;Tools access session state through the platform-injected context global (context.state), never as a function parameter. Read verified identity/account identifiers directly from context.state instead of trusting LLM-supplied arguments (IDOR prevention).&rdquo;"
+      }
+    ]
+  },
+  "f-22a1118e": {
+    "finding_id": "f-22a1118e",
+    "course_code": "P-ECXAT-A",
+    "page_slug": "lesson_2",
+    "fix_mode": "desk",
+    "target_path": "/usr/local/google/home/jafitzgerald/worktrees/tools-course-id/course_content/P-ECXAT-A/P-ECXAT-A_2_tool_design_in_cx_agent_studio.html",
+    "applied_at": "2026-12-16T17:57:53.300132+00:00",
+    "prev_status": "Open",
+    "ops": [
+      {
+        "find": "pre-built",
+        "replace": "prebuilt",
+        "reason": "Replace \"pre-built\" with \"prebuilt\""
+      },
+      {
+        "find": "Pre-built",
+        "replace": "Prebuilt",
+        "reason": "Replace \"Pre-built\" with \"Prebuilt\""
+      }
+    ],
+    "chunks": [
+      {
+        "before_chunk": ": Connect to the pre-built Google Maps MCP server for location data.",
+        "after_chunk": ": Connect to the prebuilt Google Maps MCP server for location data."
+      }
+    ]
+  },
+  "f-17beccec": {
+    "finding_id": "f-17beccec",
+    "course_code": "P-ECXAT-A",
+    "page_slug": "lesson_2",
+    "fix_mode": "desk",
+    "target_path": "/usr/local/google/home/jafitzgerald/worktrees/tools-course-id/course_content/P-ECXAT-A/P-ECXAT-A_2_tool_design_in_cx_agent_studio.html",
+    "applied_at": "2026-12-16T17:57:53.300132+00:00",
+    "prev_status": "Open",
+    "ops": [
+      {
+        "find": "To know before you begin",
+        "replace": "Before you begin",
+        "reason": "Replace \"To know before you begin\" with \"Before you begin\""
+      }
+    ],
+    "chunks": [
+      {
+        "before_chunk": "To know before you begin",
+        "after_chunk": "Before you begin"
+      }
+    ]
+  }
+}

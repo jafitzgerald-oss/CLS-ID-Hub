@@ -38,8 +38,12 @@ import component_swapper
 import course_map_builder
 import drive_folder_manager
 import github_publish
+import peer_review_autofix
+import peer_review_engine
+import peer_review_sheet_export
 import sync_engine
 import work_tracker
+import worktree_manager
 
 APP_DIR = Path(__file__).resolve().parent
 WEB_DIR = APP_DIR / "web"
@@ -3257,7 +3261,11 @@ def safe_resolve(base: Path, rel_parts: list[str]) -> Path | None:
 
 
 class CourseReviewHandler(BaseHTTPRequestHandler):
-    repo_dir: Path = DEFAULT_REPO_DIR
+    base_repo_dir: Path = DEFAULT_REPO_DIR
+
+    @property
+    def repo_dir(self) -> Path:
+        return worktree_manager.get_active_desk_path(self.base_repo_dir)
 
     def log_message(self, format: str, *args: Any) -> None:
         sys.stderr.write(f"[{self.log_date_time_string()}] {format % args}\n")
@@ -3608,7 +3616,29 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
             return
 
         if clean_path == "/api/courses":
-            self.send_json(discover_courses(self.repo_dir))
+            payload = discover_courses(self.repo_dir)
+            if isinstance(payload, dict):
+                desks = worktree_manager.list_desks(self.base_repo_dir)
+                active_desk = next((d for d in desks if d.get("is_active")), desks[0] if desks else None)
+                payload["active_desk"] = active_desk
+                payload["desks_count"] = len(desks)
+            self.send_json(payload)
+            return
+
+        if clean_path == "/api/desks":
+            params = urllib.parse.parse_qs(parsed.query)
+            include_branches = (params.get("branches") or ["0"])[0].strip() in ("1", "true", "yes")
+            desks = worktree_manager.list_desks(self.base_repo_dir)
+            active_desk = next((d for d in desks if d.get("is_active")), desks[0] if desks else None)
+            resp: dict[str, Any] = {
+                "ok": True,
+                "desks": desks,
+                "active_desk": active_desk,
+                "worktrees_home": str(worktree_manager.WORKTREES_HOME),
+            }
+            if include_branches:
+                resp["remote_branches"] = peer_review_engine.list_remote_branches(self.base_repo_dir)
+            self.send_json(resp)
             return
 
         if clean_path == "/api/work-tracker":
@@ -4028,6 +4058,405 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
             self.send_file(WEB_DIR / "jetski_guide.html", no_cache=True)
             return
 
+        if clean_path in ("/peer-review", "/peer-reviews"):
+            self.send_file(WEB_DIR / "peer_review.html", no_cache=True)
+            return
+
+        if clean_path == "/api/desks/select":
+            body, body_err, body_status = self.read_json_body(16384)
+            if body_err or body is None:
+                self.send_json({"ok": False, "error": body_err or "Invalid request"}, status=body_status)
+                return
+            key = str(body.get("desk_id") or body.get("path") or "").strip()
+            try:
+                active, desks = worktree_manager.select_desk(key, self.base_repo_dir)
+                self.send_json({"ok": True, "active_desk": active, "desks": desks})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        if clean_path == "/api/desks/create":
+            body, body_err, body_status = self.read_json_body(16384)
+            if body_err or body is None:
+                self.send_json({"ok": False, "error": body_err or "Invalid request"}, status=body_status)
+                return
+            try:
+                created, desks = worktree_manager.create_desk(
+                    str(body.get("branch") or ""),
+                    folder_name=str(body.get("folder_name") or ""),
+                    create_new_branch=bool(body.get("create_new_branch", False)),
+                    start_point=str(body.get("start_point") or "origin/main"),
+                    base_repo=self.base_repo_dir,
+                )
+                if body.get("switch_to", True):
+                    active, desks = worktree_manager.select_desk(created["path"], self.base_repo_dir)
+                else:
+                    active = next((d for d in desks if d.get("is_active")), desks[0] if desks else created)
+                self.send_json({"ok": True, "desk": created, "active_desk": active, "desks": desks}, status=HTTPStatus.CREATED)
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        if clean_path == "/api/desks/remove":
+            body, body_err, body_status = self.read_json_body(16384)
+            if body_err or body is None:
+                self.send_json({"ok": False, "error": body_err or "Invalid request"}, status=body_status)
+                return
+            key = str(body.get("desk_id") or body.get("path") or "").strip()
+            try:
+                desks = worktree_manager.remove_desk(key, self.base_repo_dir)
+                active = next((d for d in desks if d.get("is_active")), desks[0] if desks else None)
+                self.send_json({"ok": True, "active_desk": active, "desks": desks})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        if clean_path == "/api/peer-reviews":
+            params = urllib.parse.parse_qs(parsed.query)
+            include_branches = (params.get("branches") or ["0"])[0].strip() in ("1", "true", "yes")
+            local_branch, _ = _discover_component_watch_branches(self.repo_dir)
+            payload: dict[str, Any] = {
+                "ok": True,
+                "reviews": peer_review_engine.list_reviews(),
+                "active_repo_branch": local_branch,
+                "sidecar_mode": IS_SIDECAR_MODE,
+            }
+            if include_branches:
+                payload["remote_branches"] = peer_review_engine.list_remote_branches(self.repo_dir)
+            self.send_json(payload)
+            return
+
+        if clean_path == "/api/peer-reviews/branches":
+            self.send_json(
+                {
+                    "ok": True,
+                    "branches": peer_review_engine.list_remote_branches(self.repo_dir),
+                }
+            )
+            return
+
+        m_pr_assets = re.fullmatch(r"/api/peer-reviews/([A-Za-z0-9._-]+)/assets", clean_path)
+        if m_pr_assets:
+            code = m_pr_assets.group(1)
+            params = urllib.parse.parse_qs(parsed.query)
+            fname = (params.get("file") or [""])[0].strip()
+            if not fname:
+                self.send_json({"ok": False, "error": "Missing file parameter", "images": []}, status=HTTPStatus.BAD_REQUEST)
+                return
+            try:
+                rev = peer_review_engine.load_review(code, repo_dir=self.repo_dir) or {}
+                desk_path = str((rev.get("fix_mode") or {}).get("desk_path") or "")
+                res = peer_review_engine.inspect_page_assets(code, fname, desk_path=desk_path)
+                self.send_json(res, status=HTTPStatus.OK if res.get("ok") else HTTPStatus.NOT_FOUND)
+            except ValueError as exc:
+                self.send_json({"ok": False, "error": str(exc), "images": []}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        m_pr_get = re.fullmatch(r"/api/peer-reviews/([A-Za-z0-9._-]+)", clean_path)
+        if m_pr_get:
+            code = m_pr_get.group(1)
+            try:
+                review = peer_review_engine.load_review(code, repo_dir=self.repo_dir)
+            except ValueError as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+                return
+            if review is None:
+                self.send_json({"ok": False, "error": f"Peer review not found for {code}"}, status=HTTPStatus.NOT_FOUND)
+                return
+            self.send_json({"ok": True, "review": review, "sidecar_mode": IS_SIDECAR_MODE})
+            return
+
+        if clean_path.startswith("/peer-review-frame/"):
+            rest = clean_path[len("/peer-review-frame/"):].lstrip("/")
+            parts = [p for p in rest.split("/") if p]
+            if len(parts) < 2:
+                self.send_error(HTTPStatus.BAD_REQUEST, "Invalid peer review asset path")
+                return
+            raw_code, rel_parts = parts[0], parts[1:]
+            try:
+                code = peer_review_engine.normalize_course_code(raw_code)
+            except ValueError:
+                self.send_error(HTTPStatus.BAD_REQUEST, "Invalid course code")
+                return
+            rev = peer_review_engine.load_review(code, repo_dir=self.repo_dir) or {}
+            desk_path = str((rev.get("fix_mode") or {}).get("desk_path") or "")
+            wt_course_dir = peer_review_engine.resolve_course_source_dir(code, desk_path=desk_path)
+            if wt_course_dir is None or not wt_course_dir.is_dir():
+                self.send_error(HTTPStatus.NOT_FOUND, "Course preview directory is not mounted in a Desk or worktree")
+                return
+            target = safe_resolve(wt_course_dir, rel_parts)
+            if target is None or not target.is_file():
+                self.send_error(HTTPStatus.NOT_FOUND, "Peer review asset not found")
+                return
+            if target.suffix.lower() in (".html", ".htm"):
+                html_text = target.read_text(encoding="utf-8", errors="replace")
+                bridge = r"""<script>(function(){
+  if (window.__crhPeerBridgeInstalled) return;
+  window.__crhPeerBridgeInstalled = true;
+  var prevEl = null;
+  var prevStyles = null;
+  var clearTimer = null;
+
+  function norm(s) {
+    return String(s || '')
+      .replace(/[\u2018\u2019\u2032]/g, "'")
+      .replace(/[\u201c\u201d]/g, '"')
+      .replace(/[\u2013\u2014]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+
+  function normAlpha(s) {
+    return norm(s).replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  function isExcluded(el) {
+    if (!el || el.nodeType !== 1) return true;
+    if (el.closest('#stageWindowRoot, .stage-window-root, .stage-walkthrough-topbar, script, style, noscript, template')) return true;
+    var tag = el.tagName;
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEMPLATE') return true;
+    // Allow elements inside collapsed <details> or hidden progressive steps since we can reveal them
+    var cur = el;
+    while (cur && cur !== document.body) {
+      var cs = window.getComputedStyle(cur);
+      if (cs.display === 'none' || cs.visibility === 'hidden') {
+        if (cur.closest('details') || cur.classList.contains('is-hidden-step') || cur.closest('.progressive-step-item')) {
+          // Revealable!
+        } else {
+          return true;
+        }
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  }
+
+  function getContentSections() {
+    var root = document.querySelector('main') || document.body;
+    var all = Array.prototype.slice.call(root.querySelectorAll('section.lesson-section, main > section'));
+    return all.filter(function(sec) {
+      if (isExcluded(sec)) return false;
+      var cls = (sec.className || '').toLowerCase();
+      var id = (sec.id || '').toLowerCase();
+      if (cls.indexOf('lesson-hero') !== -1) return false;
+      if (cls.indexOf('objectives') !== -1 || id.indexOf('objective') !== -1) return false;
+      if (cls.indexOf('first-principles') !== -1 || cls.indexOf('prerequisites') !== -1 || id.indexOf('prereq') !== -1) return false;
+      if (id.indexOf('summary') !== -1 || sec.querySelector('.summary-card')) return false;
+      return true;
+    });
+  }
+
+  function revealAncestors(el) {
+    var cur = el;
+    while (cur && cur !== document.body) {
+      if (cur.tagName === 'DETAILS' && !cur.open) {
+        cur.open = true;
+      }
+      if (cur.classList && cur.classList.contains('is-hidden-step')) {
+        var card = cur.closest('.progressive-steps-card');
+        if (card) {
+          var steps = card.querySelectorAll('.progressive-step-item.is-hidden-step');
+          for (var i = 0; i < steps.length; i++) {
+            steps[i].classList.remove('is-hidden-step');
+          }
+        } else {
+          cur.classList.remove('is-hidden-step');
+        }
+      }
+      cur = cur.parentElement;
+    }
+  }
+
+  function highlightElement(el) {
+    if (clearTimer) { clearTimeout(clearTimer); clearTimer = null; }
+    if (prevEl && prevStyles) {
+      prevEl.style.outline = prevStyles.outline;
+      prevEl.style.outlineOffset = prevStyles.outlineOffset;
+      prevEl.style.boxShadow = prevStyles.boxShadow;
+      prevEl.style.borderRadius = prevStyles.borderRadius;
+      prevEl.style.transition = prevStyles.transition;
+    }
+    revealAncestors(el);
+    prevStyles = {
+      outline: el.style.outline,
+      outlineOffset: el.style.outlineOffset,
+      boxShadow: el.style.boxShadow,
+      borderRadius: el.style.borderRadius,
+      transition: el.style.transition
+    };
+    prevEl = el;
+    el.style.transition = 'outline 0.2s ease, box-shadow 0.2s ease';
+    el.style.outline = '3px solid #1a43b8';
+    el.style.outlineOffset = '4px';
+    el.style.borderRadius = el.style.borderRadius || '6px';
+    el.style.boxShadow = '0 0 0 6px rgba(26, 67, 184, 0.22)';
+    try {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+    } catch (_) {
+      el.scrollIntoView(true);
+    }
+    clearTimer = setTimeout(function() {
+      if (prevEl === el && prevStyles) {
+        el.style.outline = prevStyles.outline;
+        el.style.outlineOffset = prevStyles.outlineOffset;
+        el.style.boxShadow = prevStyles.boxShadow;
+        el.style.borderRadius = prevStyles.borderRadius;
+        el.style.transition = prevStyles.transition;
+        prevEl = null;
+        prevStyles = null;
+      }
+    }, 4000);
+  }
+
+  window.addEventListener('message', function(ev) {
+    var d = ev && ev.data;
+    if (!d || d.type !== 'crh-peer-highlight') return;
+
+    var rawLoc = String(d.location || d.query || '').trim();
+    var locNorm = norm(rawLoc);
+    var locAlpha = normAlpha(rawLoc);
+    var phrases = Array.isArray(d.quotedPhrases) ? d.quotedPhrases : [];
+    var sectionNum = typeof d.sectionNum === 'number' ? d.sectionNum : null;
+    if (sectionNum === null) {
+      var sm = locAlpha.match(/\bsection\s+(\d+)\b/);
+      if (sm) sectionNum = parseInt(sm[1], 10);
+    }
+
+    var root = document.querySelector('main') || document.body;
+    var sections = getContentSections();
+    var targetSection = (sectionNum && sectionNum >= 1 && sectionNum <= sections.length) ? sections[sectionNum - 1] : null;
+    var best = null;
+    var matchedTier = '';
+
+    // Tier 1: Exact quoted phrase match from Issue / Suggested solution
+    if (phrases.length > 0) {
+      var leafCands = Array.prototype.slice.call(
+        root.querySelectorAll('h1,h2,h3,h4,h5,p,li,summary,td,th,dt,dd,figcaption,blockquote,pre,code,.summary-pill-text,.faq-a,.faq-q,.callout-body,.progressive-step-title,.progressive-step-text')
+      ).filter(function(el) { return !isExcluded(el); });
+
+      var bestPhraseScore = 0;
+      for (var pIdx = 0; pIdx < phrases.length; pIdx++) {
+        var pq = norm(phrases[pIdx]);
+        var pqAlpha = normAlpha(phrases[pIdx]);
+        if (pq.length < 3) continue;
+        for (var i = 0; i < leafCands.length; i++) {
+          var el = leafCands[i];
+          var txt = norm(el.textContent || '');
+          if (!txt || txt.length > 2200) continue;
+          var hit = (txt.indexOf(pq) !== -1) || (pqAlpha.length >= 4 && normAlpha(txt).indexOf(pqAlpha) !== -1);
+          if (!hit) continue;
+          // Prefer exact/longer phrase match, more specific (shorter) container, and matching section
+          var sc = 200 + Math.min(80, pq.length * 2) - Math.min(90, Math.floor(txt.length / 20));
+          if (targetSection && targetSection.contains(el)) sc += 40;
+          if (/^(H1|H2|H3|H4|SUMMARY)$/.test(el.tagName) && locAlpha.indexOf('heading') !== -1) sc += 30;
+          if (sc > bestPhraseScore) {
+            bestPhraseScore = sc;
+            best = el;
+            matchedTier = 'quoted_text';
+          }
+        }
+      }
+    }
+
+    // Tier 2: Semantic CLS landmark alias match
+    if (!best && locAlpha) {
+      var aliasMap = [
+        { rx: /\b(summary|takeaway|takeaways)\b/, sel: '#summary-takeaways .summary-card, #summary-takeaways, .summary-card' },
+        { rx: /\blearning\s+objective/, sel: '.objectives-section, .objectives-collapsible' },
+        { rx: /\b(prerequisite|before\s+you\s+begin)\b/, sel: '.prerequisites-collapsible, .first-principles-card' },
+        { rx: /\b(step\s+through|progressive|walkthrough)\b/, sel: '.progressive-steps-card, #shopper-journey-steps' },
+        { rx: /\bcomparison\b/, sel: '.comparison-board, .comparison-grid, [class*="comparison"]' },
+        { rx: /\bfaq\b/, sel: '.faq-section, .faq-card, .faq-disclosure' },
+        { rx: /\b(knowledge\s+check|quiz)\b/, sel: '.kc-card, .quiz-card, [class*="knowledge-check"]' },
+        { rx: /\b(diagram|illustration|figure|visual|image|alt\s+text)\b/, sel: 'figure.spot-illustration, .diagram-container, figure' },
+        { rx: /\b(hero|overview|overall|throughout|title|intro|introduction)\b/, sel: '.lesson-hero, h1' }
+      ];
+      for (var a = 0; a < aliasMap.length; a++) {
+        if (aliasMap[a].rx.test(locAlpha)) {
+          var scope = targetSection || root;
+          var foundEl = scope.querySelector(aliasMap[a].sel) || root.querySelector(aliasMap[a].sel);
+          if (foundEl && !isExcluded(foundEl)) {
+            best = foundEl;
+            matchedTier = 'landmark';
+            break;
+          }
+        }
+      }
+    }
+
+    // Tier 3: Numbered section match (e.g. "Section 1 (...)", "Section 2 heading")
+    if (!best && targetSection) {
+      if (locAlpha.indexOf('heading') !== -1) {
+        best = targetSection.querySelector('h2, h3, .stage-section-header') || targetSection;
+      } else {
+        best = targetSection;
+      }
+      matchedTier = 'section_index';
+    }
+
+    // Tier 4: Weighted keyword match across visible lesson elements
+    if (!best && locAlpha) {
+      var stop = { the:1, and:1, for:1, with:1, this:1, that:1, from:1, into:1, section:1, lesson:1, page:1, heading:1, card:1, text:1 };
+      var words = locAlpha.split(/\s+/).filter(function(w) { return w.length >= 3 && !stop[w]; });
+      var cands = Array.prototype.slice.call(
+        root.querySelectorAll('h1,h2,h3,h4,summary,section,article,figure,pre,table,p,li')
+      ).filter(function(el) { return !isExcluded(el); });
+      var bestScore = 0;
+      for (var k = 0; k < cands.length; k++) {
+        var cel = cands[k];
+        var ct = normAlpha(cel.textContent || '');
+        if (!ct || ct.length > 1800) continue;
+        var s = 0;
+        if (locAlpha.length >= 4 && ct.indexOf(locAlpha) !== -1) s += 100;
+        for (var w = 0; w < words.length; w++) {
+          if (ct.indexOf(words[w]) !== -1) s += 12;
+        }
+        if (s > 0 && /^(H1|H2|H3|H4|SUMMARY)$/.test(cel.tagName)) s += 18;
+        if (s > bestScore) {
+          bestScore = s;
+          best = cel;
+          matchedTier = 'keyword';
+        }
+      }
+      if (bestScore < 12) best = null;
+    }
+
+    var snippet = '';
+    if (best) {
+      highlightElement(best);
+      snippet = String(best.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 70);
+    }
+
+    try {
+      window.parent.postMessage({
+        type: 'crh-peer-highlight-result',
+        found: Boolean(best),
+        tier: matchedTier,
+        location: rawLoc,
+        snippet: snippet,
+        findingId: d.findingId || ''
+      }, window.location.origin);
+    } catch (_) {}
+  });
+})();</script>"""
+                if "</body>" in html_text.lower():
+                    idx = html_text.lower().rfind("</body>")
+                    html_text = html_text[:idx] + bridge + html_text[idx:]
+                else:
+                    html_text += bridge
+                data_bytes = html_text.encode("utf-8")
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(data_bytes)))
+                self.send_header("Cache-Control", "no-store, must-revalidate")
+                self.end_headers()
+                if self.command != "HEAD":
+                    self.wfile.write(data_bytes)
+                return
+            self.send_file(target, no_cache=True)
+            return
+
         if clean_path == "/api/jetski-guide/markdown":
             if not JETSKI_GUIDE_MD_FILE.is_file():
                 self.send_error(HTTPStatus.NOT_FOUND, "Guide Markdown file not found")
@@ -4062,6 +4491,32 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                 self.send_error(HTTPStatus.FORBIDDEN, "Forbidden")
                 return
             self.send_file(target, no_cache=True)
+            return
+
+        m_page_mtime = re.fullmatch(r"/api/courses/([A-Za-z0-9._-]+)/page-mtime", clean_path)
+        if m_page_mtime:
+            course_code = m_page_mtime.group(1)
+            params = urllib.parse.parse_qs(parsed.query)
+            req_file = (params.get("file") or [""])[0].strip()
+            course_dir, target_html, err, status = self.resolve_html_target(course_code, req_file)
+            if err or course_dir is None or target_html is None:
+                self.send_json({"ok": False, "error": err or "HTML page not found"}, status=status)
+                return
+            try:
+                st = target_html.stat()
+            except OSError as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.NOT_FOUND)
+                return
+            self.send_json(
+                {
+                    "ok": True,
+                    "course_code": course_code,
+                    "filename": target_html.name,
+                    "mtime": st.st_mtime,
+                    "size": st.st_size,
+                    "active_desk_path": str(self.repo_dir),
+                }
+            )
             return
 
         m_gcmp_info = re.fullmatch(r"/api/courses/([A-Za-z0-9._-]+)/git-compare/info", clean_path)
@@ -4111,6 +4566,11 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                             added_lines = int(cols[0])
                             removed_lines = int(cols[1])
 
+            try:
+                local_mtime = target_html.stat().st_mtime
+            except OSError:
+                local_mtime = 0.0
+
             self.send_json(
                 {
                     "ok": True,
@@ -4124,6 +4584,8 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                     "has_diff": has_diff,
                     "added_lines": added_lines,
                     "removed_lines": removed_lines,
+                    "local_mtime": local_mtime,
+                    "active_desk_path": str(self.repo_dir),
                     "preview_url": f"/git-preview/{chosen['id']}/{urllib.parse.quote(rel_posix, safe='/')}",
                 }
             )
@@ -4847,6 +5309,420 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                 return
             result = backup_github.set_timer_enabled(bool(body["enabled"]), sidecar_mode=IS_SIDECAR_MODE)
             self.send_json(result, status=HTTPStatus.OK if result.get("ok") else HTTPStatus.INTERNAL_SERVER_ERROR)
+            return
+
+        if clean_path == "/api/desks/select":
+            body, body_err, body_status = self.read_json_body(16384)
+            if body_err or body is None:
+                self.send_json({"ok": False, "error": body_err or "Invalid request"}, status=body_status)
+                return
+            key = str(body.get("desk_id") or body.get("path") or "").strip()
+            try:
+                active, desks = worktree_manager.select_desk(key, self.base_repo_dir)
+                self.send_json({"ok": True, "active_desk": active, "desks": desks})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        if clean_path == "/api/desks/create":
+            body, body_err, body_status = self.read_json_body(16384)
+            if body_err or body is None:
+                self.send_json({"ok": False, "error": body_err or "Invalid request"}, status=body_status)
+                return
+            try:
+                created, desks = worktree_manager.create_desk(
+                    str(body.get("branch") or ""),
+                    folder_name=str(body.get("folder_name") or ""),
+                    create_new_branch=bool(body.get("create_new_branch", False)),
+                    start_point=str(body.get("start_point") or "origin/main"),
+                    base_repo=self.base_repo_dir,
+                )
+                if body.get("switch_to", True):
+                    active, desks = worktree_manager.select_desk(created["path"], self.base_repo_dir)
+                else:
+                    active = next((d for d in desks if d.get("is_active")), desks[0] if desks else created)
+                self.send_json({"ok": True, "desk": created, "active_desk": active, "desks": desks}, status=HTTPStatus.CREATED)
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        if clean_path == "/api/desks/remove":
+            body, body_err, body_status = self.read_json_body(16384)
+            if body_err or body is None:
+                self.send_json({"ok": False, "error": body_err or "Invalid request"}, status=body_status)
+                return
+            key = str(body.get("desk_id") or body.get("path") or "").strip()
+            try:
+                desks = worktree_manager.remove_desk(key, self.base_repo_dir)
+                active = next((d for d in desks if d.get("is_active")), desks[0] if desks else None)
+                self.send_json({"ok": True, "active_desk": active, "desks": desks})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        if clean_path == "/api/peer-reviews":
+            body, body_err, body_status = self.read_json_body(65536)
+            if body_err or body is None:
+                self.send_json({"ok": False, "error": body_err or "Invalid request"}, status=body_status)
+                return
+            try:
+                review = peer_review_engine.create_or_start_review(
+                    self.repo_dir,
+                    course_map_url=str(body.get("course_map_url") or ""),
+                    course_code=str(body.get("course_code") or ""),
+                    course_title=str(body.get("course_title") or ""),
+                    branch=str(body.get("branch") or ""),
+                    google_doc_url=str(body.get("google_doc_url") or ""),
+                )
+                self.send_json({"ok": True, "review": review}, status=HTTPStatus.CREATED)
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        m_pr_parity = re.fullmatch(r"/api/peer-reviews/([A-Za-z0-9._-]+)/parity", clean_path)
+        if m_pr_parity:
+            code = m_pr_parity.group(1)
+            body, body_err, body_status = self.read_json_body(32768)
+            if body_err or body is None:
+                body = {}
+            try:
+                existing = peer_review_engine.load_review(code)
+                if not existing:
+                    self.send_json({"ok": False, "error": f"Peer review not found for {code}"}, status=HTTPStatus.NOT_FOUND)
+                    return
+                cm_url = str(body.get("course_map_url") or (existing.get("course_map") or {}).get("spreadsheet_url") or "")
+                pref_branch = str(body.get("branch") or "")
+                updated = peer_review_engine.create_or_start_review(
+                    self.repo_dir,
+                    course_map_url=cm_url,
+                    course_code=code,
+                    course_title=str(existing.get("course_title") or ""),
+                    branch=pref_branch,
+                    google_doc_url=str((existing.get("google_doc") or {}).get("doc_url") or ""),
+                )
+                self.send_json({"ok": True, "review": updated})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        m_pr_precheck = re.fullmatch(r"/api/peer-reviews/([A-Za-z0-9._-]+)/precheck", clean_path)
+        if m_pr_precheck:
+            code = m_pr_precheck.group(1)
+            body, _, _ = self.read_json_body(16384)
+            page_slug = str((body or {}).get("page_slug") or "").strip()
+            try:
+                updated = peer_review_engine.refresh_prechecks_for_review(code, page_slug=page_slug)
+                self.send_json({"ok": True, "review": updated})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        m_pr_findings = re.fullmatch(r"/api/peer-reviews/([A-Za-z0-9._-]+)/findings", clean_path)
+        if m_pr_findings:
+            code = m_pr_findings.group(1)
+            body, body_err, body_status = self.read_json_body(131072)
+            if body_err or body is None:
+                self.send_json({"ok": False, "error": body_err or "Invalid request"}, status=body_status)
+                return
+            action = str(body.get("action") or "").strip()
+            page_slug = str(body.get("page_slug") or "").strip()
+            try:
+                updated = peer_review_engine.mutate_finding(code, action, page_slug, body)
+                self.send_json({"ok": True, "review": updated})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        m_pr_pages = re.fullmatch(r"/api/peer-reviews/([A-Za-z0-9._-]+)/pages", clean_path)
+        if m_pr_pages:
+            code = m_pr_pages.group(1)
+            body, body_err, body_status = self.read_json_body(16384)
+            if body_err or body is None:
+                self.send_json({"ok": False, "error": body_err or "Invalid request"}, status=body_status)
+                return
+            try:
+                updated = peer_review_engine.add_or_remove_manual_page(
+                    code,
+                    action=str(body.get("action") or "").strip(),
+                    title=str(body.get("title") or ""),
+                    slug=str(body.get("slug") or ""),
+                )
+                self.send_json({"ok": True, "review": updated})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        m_pr_wt_rm = re.fullmatch(r"/api/peer-reviews/([A-Za-z0-9._-]+)/worktree/remove", clean_path)
+        if m_pr_wt_rm:
+            code = m_pr_wt_rm.group(1)
+            try:
+                wt = peer_review_engine.remove_worktree(self.repo_dir, code)
+                review = peer_review_engine.load_review(code)
+                if review:
+                    review["worktree"] = {**(review.get("worktree") or {}), **wt}
+                    review = peer_review_engine.save_review(code, review)
+                self.send_json({"ok": True, "worktree": wt, "review": review})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        m_pr_wt_ens = re.fullmatch(r"/api/peer-reviews/([A-Za-z0-9._-]+)/worktree/ensure", clean_path)
+        if m_pr_wt_ens:
+            code = m_pr_wt_ens.group(1)
+            try:
+                review = peer_review_engine.load_review(code)
+                if not review:
+                    self.send_json({"ok": False, "error": f"Peer review not found for {code}"}, status=HTTPStatus.NOT_FOUND)
+                    return
+                wt_cfg = review.get("worktree") or {}
+                wt = peer_review_engine.ensure_worktree(
+                    self.repo_dir,
+                    code,
+                    str(wt_cfg.get("branch") or (review.get("parity") or {}).get("matched_branch") or "origin/main"),
+                    commit_sha=str(wt_cfg.get("commit_sha") or ""),
+                )
+                review["worktree"] = {**wt_cfg, **wt}
+                review = peer_review_engine.save_review(code, review)
+                self.send_json({"ok": True, "worktree": wt, "review": review})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        m_pr_status = re.fullmatch(r"/api/peer-reviews/([A-Za-z0-9._-]+)/status", clean_path)
+        if m_pr_status:
+            code = m_pr_status.group(1)
+            body, body_err, body_status = self.read_json_body(16384)
+            if body_err or body is None:
+                self.send_json({"ok": False, "error": body_err or "Invalid request"}, status=body_status)
+                return
+            try:
+                review = peer_review_engine.load_review(code)
+                if not review:
+                    self.send_json({"ok": False, "error": f"Peer review not found for {code}"}, status=HTTPStatus.NOT_FOUND)
+                    return
+                if "status" in body and body["status"] in ("active", "archived"):
+                    review["status"] = body["status"]
+                if "course_title" in body and str(body["course_title"]).strip():
+                    review["course_title"] = str(body["course_title"]).strip()
+                if "google_doc_url" in body:
+                    did, durl = peer_review_engine.parse_doc_id(str(body.get("google_doc_url") or ""))
+                    review["google_doc"] = {"doc_id": did, "doc_url": durl}
+                updated = peer_review_engine.save_review(code, review)
+                self.send_json({"ok": True, "review": updated})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        m_pr_fix_mode = re.fullmatch(r"/api/peer-reviews/([A-Za-z0-9._-]+)/fix-mode", clean_path)
+        if m_pr_fix_mode:
+            code = m_pr_fix_mode.group(1)
+            body, body_err, body_status = self.read_json_body(16384)
+            if body_err or body is None:
+                self.send_json({"ok": False, "error": body_err or "Invalid request"}, status=body_status)
+                return
+            try:
+                updated = peer_review_engine.set_review_fix_mode(
+                    code,
+                    mode=str(body.get("mode") or "readonly").strip(),
+                    desk_path=str(body.get("desk_path") or "").strip(),
+                )
+                self.send_json({"ok": True, "review": updated})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        m_pr_apply_prev = re.fullmatch(r"/api/peer-reviews/([A-Za-z0-9._-]+)/apply/preview", clean_path)
+        if m_pr_apply_prev:
+            code = m_pr_apply_prev.group(1)
+            body, body_err, body_status = self.read_json_body(65536)
+            if body_err or body is None:
+                self.send_json({"ok": False, "error": body_err or "Invalid request"}, status=body_status)
+                return
+            try:
+                review = peer_review_engine.load_review(code, repo_dir=self.repo_dir)
+                if not review:
+                    self.send_json({"ok": False, "error": f"Peer review not found for {code}"}, status=HTTPStatus.NOT_FOUND)
+                    return
+                page_slug = str(body.get("page_slug") or "").strip()
+                raw_ids = body.get("finding_ids")
+                finding_ids = [str(x) for x in raw_ids] if isinstance(raw_ids, list) else []
+                preview = peer_review_autofix.preview_batch_apply(self.repo_dir, review, page_slug, finding_ids)
+                jctx = _get_jetski_context(self.repo_dir)
+                box_url = jctx.get("box_url") or "https://jetski.corp.google.com/box/jadev"
+                preview["open_jetski_url"] = f"{box_url}/?q={urllib.parse.quote(str(preview.get('jetski_prompt') or '')[:1600], safe='')}"
+                self.send_json(preview)
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        m_pr_apply_exec = re.fullmatch(r"/api/peer-reviews/([A-Za-z0-9._-]+)/apply/execute", clean_path)
+        if m_pr_apply_exec:
+            code = m_pr_apply_exec.group(1)
+            body, body_err, body_status = self.read_json_body(65536)
+            if body_err or body is None:
+                self.send_json({"ok": False, "error": body_err or "Invalid request"}, status=body_status)
+                return
+            try:
+                page_slug = str(body.get("page_slug") or "").strip()
+                raw_ids = body.get("finding_ids")
+                finding_ids = [str(x) for x in raw_ids] if isinstance(raw_ids, list) else []
+                res, updated = peer_review_engine.apply_findings_and_update_review(self.repo_dir, code, page_slug, finding_ids)
+                self.send_json({"ok": True, "result": res, "review": updated})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        m_pr_apply_undo = re.fullmatch(r"/api/peer-reviews/([A-Za-z0-9._-]+)/apply/undo", clean_path)
+        if m_pr_apply_undo:
+            code = m_pr_apply_undo.group(1)
+            try:
+                res, updated = peer_review_engine.undo_apply_and_update_review(code)
+                self.send_json({"ok": True, "result": res, "review": updated})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        m_pr_finding_undo = re.fullmatch(r"/api/peer-reviews/([A-Za-z0-9._-]+)/findings/undo", clean_path)
+        if m_pr_finding_undo:
+            code = m_pr_finding_undo.group(1)
+            body, body_err, body_status = self.read_json_body(65536)
+            if body_err or body is None:
+                self.send_json({"ok": False, "error": body_err or "Invalid request"}, status=body_status)
+                return
+            try:
+                page_slug = str(body.get("page_slug") or "").strip()
+                finding_id = str(body.get("id") or body.get("finding_id") or "").strip()
+                res, updated = peer_review_engine.undo_finding_and_update_review(
+                    code, page_slug, finding_id, repo_dir=self.repo_dir
+                )
+                self.send_json({"ok": True, "result": res, "review": updated})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        m_pr_prompt = re.fullmatch(r"/api/peer-reviews/([A-Za-z0-9._-]+)/jetski-prompt", clean_path)
+        if m_pr_prompt:
+            code = m_pr_prompt.group(1)
+            body, body_err, body_status = self.read_json_body(65536)
+            if body_err or body is None:
+                self.send_json({"ok": False, "error": body_err or "Invalid request"}, status=body_status)
+                return
+            try:
+                review = peer_review_engine.load_review(code, repo_dir=self.repo_dir)
+                if not review:
+                    self.send_json({"ok": False, "error": f"Peer review not found for {code}"}, status=HTTPStatus.NOT_FOUND)
+                    return
+                page_slug = str(body.get("page_slug") or "").strip()
+                raw_ids = body.get("finding_ids")
+                finding_ids = [str(x) for x in raw_ids] if isinstance(raw_ids, list) else []
+                page = next((p for p in review.get("pages") or [] if p.get("slug") == page_slug), None)
+                if not page:
+                    raise ValueError(f"Page not found: {page_slug}")
+                id_set = set(finding_ids)
+                selected = [f for f in (page.get("findings") or []) if f.get("id") in id_set]
+                if not selected:
+                    raise ValueError("Select at least 1 finding first.")
+                fix_cfg = review.get("fix_mode") or {}
+                target, _ = peer_review_autofix.resolve_target_html(
+                    self.repo_dir,
+                    code,
+                    str(page.get("filename") or ""),
+                    str(fix_cfg.get("mode") or "readonly"),
+                    str((review.get("worktree") or {}).get("path") or ""),
+                    desk_path=str(fix_cfg.get("desk_path") or ""),
+                )
+                prompt = peer_review_autofix.build_fix_prompt(review, page, selected, target_path=str(target or ""))
+                jctx = _get_jetski_context(self.repo_dir)
+                box_url = jctx.get("box_url") or "https://jetski.corp.google.com/box/jadev"
+                open_url = f"{box_url}/?q={urllib.parse.quote(prompt[:1600], safe='')}"
+                self.send_json({"ok": True, "count": len(selected), "prompt": prompt, "open_url": open_url})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        m_pr_export = re.fullmatch(r"/api/peer-reviews/([A-Za-z0-9._-]+)/export-sheet", clean_path)
+        if m_pr_export:
+            code = m_pr_export.group(1)
+            body, body_err, body_status = self.read_json_body(32768)
+            if body_err or body is None:
+                body = {}
+            try:
+                review = peer_review_engine.load_review(code, repo_dir=self.repo_dir)
+                if not review:
+                    self.send_json({"ok": False, "error": f"Peer review not found for {code}"}, status=HTTPStatus.NOT_FOUND)
+                    return
+                mode = str(body.get("mode") or "create").strip()
+                if mode not in ("create", "update"):
+                    mode = "create"
+                sheet_id = str(body.get("spreadsheet_id") or (review.get("google_sheet") or {}).get("spreadsheet_id") or "").strip()
+                if sheet_id.startswith("http"):
+                    sheet_id = peer_review_engine.parse_spreadsheet_id(sheet_id)
+                title_override = str(body.get("title") or "").strip()
+                export_res = peer_review_sheet_export.export_review_to_sheet(
+                    review,
+                    mode=mode,
+                    target_spreadsheet_id=sheet_id,
+                    title_override=title_override,
+                )
+                updated = peer_review_engine.save_exported_sheet_meta(code, export_res)
+                self.send_json({"ok": True, "export": export_res, "review": updated})
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
+            return
+
+        m_pr_jetski = re.fullmatch(r"/api/peer-reviews/([A-Za-z0-9._-]+)/run-jetski-audit", clean_path)
+        if m_pr_jetski:
+            code = m_pr_jetski.group(1)
+            body, _, _ = self.read_json_body(32768)
+            scope = str((body or {}).get("scope") or "page").strip()
+            page_slug = str((body or {}).get("page_slug") or "").strip()
+            try:
+                review = peer_review_engine.load_review(code)
+                if not review:
+                    self.send_json({"ok": False, "error": f"Peer review not found for {code}"}, status=HTTPStatus.NOT_FOUND)
+                    return
+                prompt = peer_review_engine.build_jetski_audit_prompt(review, scope=scope, page_slug=page_slug)
+                jctx = _get_jetski_context(self.repo_dir)
+                box_url = jctx.get("box_url") or "https://jetski.corp.google.com/box/jadev"
+                target_label = page_slug if (scope == "page" and page_slug) else "full course"
+                conv_title = f"Peer review: {code} ({target_label})"[:64]
+
+                launched = False
+                conv_id = ""
+                open_url = f"{box_url}/?q={urllib.parse.quote(prompt[:1600], safe='')}"
+                launch_err = ""
+                try:
+                    res = self._run_agentapi(["new-conversation", "--title", conv_title, prompt])
+                    conv_id = str(res.get("conversationId") or res.get("conversation_id") or res.get("id") or "").strip()
+                    if conv_id:
+                        launched = True
+                        open_url = f"{box_url}/c/{urllib.parse.quote(conv_id, safe='')}"
+                except Exception as exc:
+                    launch_err = str(exc)
+
+                review["jetski_audit"] = {
+                    "conversation_id": conv_id,
+                    "open_url": open_url,
+                    "scope": scope,
+                    "page_slug": page_slug,
+                    "started_at": dt.datetime.now(tz=dt.timezone.utc).isoformat(),
+                    "launched": launched,
+                    "error": launch_err,
+                }
+                updated = peer_review_engine.save_review(code, review)
+                self.send_json(
+                    {
+                        "ok": True,
+                        "launched": launched,
+                        "conversation_id": conv_id,
+                        "open_url": open_url,
+                        "prompt": prompt,
+                        "error": launch_err,
+                        "review": updated,
+                    }
+                )
+            except Exception as exc:
+                self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
             return
 
         if clean_path == "/api/work-tracker/jobs":
@@ -6159,7 +7035,7 @@ def main() -> None:
         host = DEFAULT_HOST
         port = DEFAULT_PORT
     repo_dir = DEFAULT_REPO_DIR
-    CourseReviewHandler.repo_dir = repo_dir
+    CourseReviewHandler.base_repo_dir = repo_dir
 
     server = ThreadingHTTPServer((host, port), CourseReviewHandler)
     mode = "Jetski sidecar" if IS_SIDECAR_MODE else "standalone"

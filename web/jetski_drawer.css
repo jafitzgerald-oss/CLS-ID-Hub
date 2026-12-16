@@ -5,20 +5,20 @@
 
 :root {
   --jd-bg: #ffffff;
-  --jd-bg-subtle: #f8f9fc;
-  --jd-ink: #202124;
-  --jd-ink-secondary: #5f6368;
-  --jd-border: #dadce0;
-  --jd-border-soft: #e8eaed;
-  --jd-blue: #1a73e8;
-  --jd-blue-hover: #1765cc;
+  --jd-bg-subtle: #ffffff;
+  --jd-ink: #1f1f24;
+  --jd-ink-secondary: #162d6b;
+  --jd-border: #b8cce8;
+  --jd-border-soft: #d0dff4;
+  --jd-blue: #1a43b8;
+  --jd-blue-hover: #122c7a;
   --jd-blue-tonal: #e8f0fe;
-  --jd-blue-on-tonal: #174ea6;
-  --jd-green-tonal: #e6f4ea;
-  --jd-green-on-tonal: #0d652d;
-  --jd-amber-tonal: #fef7e0;
+  --jd-blue-on-tonal: #122c7a;
+  --jd-green-tonal: #dcfce7;
+  --jd-green-on-tonal: #0b5225;
+  --jd-amber-tonal: #fef3c7;
   --jd-amber-border: #f5c969;
-  --jd-amber-ink: #7a2b00;
+  --jd-amber-ink: #6b3400;
   --jd-shadow: -8px 0 28px rgba(32, 33, 36, 0.14);
   --jd-font-display: "Google Sans", Roboto, Arial, sans-serif;
   --jd-font-body: "Google Sans Text", Roboto, Arial, sans-serif;
@@ -27,9 +27,9 @@
 
 html.dark-mode {
   --jd-bg: #18191d;
-  --jd-bg-subtle: #212226;
-  --jd-ink: #f1f3f4;
-  --jd-ink-secondary: #bdc1c6;
+  --jd-bg-subtle: #1f2433;
+  --jd-ink: #ffffff;
+  --jd-ink-secondary: #dbeafe;
   --jd-border: #32353d;
   --jd-border-soft: #272930;
   --jd-blue: #669df6;
@@ -57,7 +57,7 @@ html.dark-mode {
   background: var(--jd-bg);
   color: var(--jd-ink);
   font-family: var(--jd-font-body);
-  font-size: 13px;
+  font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
@@ -151,7 +151,7 @@ html.dark-mode {
 .jd-header-title {
   margin: 0;
   font-family: var(--jd-font-display);
-  font-size: 16px;
+  font-size: 1.1875rem;
   font-weight: 500;
   color: var(--jd-ink);
 }
@@ -173,7 +173,7 @@ html.dark-mode {
   background: var(--jd-bg);
   color: var(--jd-ink-secondary);
   font-family: var(--jd-font-body);
-  font-size: 12.5px;
+  font-size: 1rem;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
@@ -194,7 +194,7 @@ html.dark-mode {
   border: 1px solid transparent;
   background: transparent;
   color: var(--jd-ink-secondary);
-  font-size: 20px;
+  font-size: 1.35rem;
   line-height: 1;
   cursor: pointer;
 }
@@ -223,7 +223,7 @@ html.dark-mode {
 }
 
 .jd-context-page {
-  font-size: 12.5px;
+  font-size: 1rem;
   color: var(--jd-ink-secondary);
 }
 
@@ -240,7 +240,7 @@ html.dark-mode {
 }
 
 .jd-current-proj-label {
-  font-size: 12.5px;
+  font-size: 1rem;
   color: var(--jd-ink-secondary);
   white-space: nowrap;
 }
@@ -255,7 +255,7 @@ html.dark-mode {
   background: var(--jd-bg);
   color: var(--jd-ink);
   font-family: var(--jd-font-body);
-  font-size: 13px;
+  font-size: 1rem;
 }
 
 /* Composer */
@@ -266,7 +266,7 @@ html.dark-mode {
 }
 
 .jd-label {
-  font-size: 13px;
+  font-size: 1rem;
   font-weight: 500;
   color: var(--jd-ink);
 }
@@ -280,7 +280,7 @@ html.dark-mode {
   background: var(--jd-bg);
   color: var(--jd-ink);
   font-family: var(--jd-font-body);
-  font-size: 14px;
+  font-size: 1rem;
   line-height: 1.5;
   resize: vertical;
 }
@@ -294,7 +294,7 @@ html.dark-mode {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 12.5px;
+  font-size: 1rem;
   color: var(--jd-ink-secondary);
   cursor: pointer;
 }
@@ -313,7 +313,7 @@ html.dark-mode {
   background: var(--jd-bg-subtle);
   color: var(--jd-ink-secondary);
   font-family: var(--jd-font-body);
-  font-size: 12px;
+  font-size: 1rem;
   cursor: pointer;
   text-align: left;
   transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
@@ -351,7 +351,7 @@ html.dark-mode {
 
 .jd-advice-title {
   font-family: var(--jd-font-display);
-  font-size: 13.5px;
+  font-size: 1rem;
   font-weight: 500;
   color: var(--jd-ink);
 }
@@ -361,7 +361,7 @@ html.dark-mode {
 }
 
 .jd-advice-target {
-  font-size: 12.5px;
+  font-size: 1rem;
   font-weight: 500;
   padding: 2px 8px;
   border-radius: 9999px;
@@ -371,7 +371,7 @@ html.dark-mode {
 
 .jd-advice-reason {
   margin: 0;
-  font-size: 13px;
+  font-size: 1rem;
   line-height: 1.48;
   color: var(--jd-ink-secondary);
 }
@@ -389,7 +389,7 @@ html.dark-mode {
 
 .jd-skill-pill {
   font-family: var(--jd-font-mono);
-  font-size: 11.5px;
+  font-size: 1rem;
   padding: 2px 6px;
   border-radius: 4px;
   background: var(--jd-blue-tonal);
@@ -421,7 +421,7 @@ html.dark-mode {
   background: var(--jd-bg);
   color: var(--jd-ink);
   font-family: var(--jd-font-body);
-  font-size: 13.5px;
+  font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
 }
@@ -447,7 +447,7 @@ html.dark-mode .jd-btn-primary {
 }
 
 .jd-feedback {
-  font-size: 12.5px;
+  font-size: 1rem;
   color: var(--jd-blue-on-tonal);
 }
 
@@ -463,7 +463,7 @@ html.dark-mode .jd-btn-primary {
 .jd-section-title {
   margin: 0;
   font-family: var(--jd-font-display);
-  font-size: 13px;
+  font-size: 1rem;
   font-weight: 500;
   color: var(--jd-ink-secondary);
 }
@@ -484,7 +484,7 @@ html.dark-mode .jd-btn-primary {
   border: 1px solid var(--jd-border-soft);
   background: var(--jd-bg);
   color: var(--jd-ink);
-  font-size: 13px;
+  font-size: 1rem;
   text-decoration: none;
   transition: border-color 120ms ease, background 120ms ease;
 }
@@ -495,7 +495,7 @@ html.dark-mode .jd-btn-primary {
 }
 
 .jd-jump-sub {
-  font-size: 11.5px;
+  font-size: 1rem;
   color: var(--jd-ink-secondary);
   white-space: nowrap;
 }
@@ -503,7 +503,44 @@ html.dark-mode .jd-btn-primary {
 .jd-footnote {
   margin: 0;
   padding-top: 8px;
-  font-size: 12px;
+  font-size: 1rem;
   line-height: 1.45;
   color: var(--jd-ink-secondary);
+}
+
+
+/* === MIN FONT-SIZE 16.5PX (1REM) LAYOUT RELAXATION === */
+.jd-trigger-btn {
+  min-height: 38px;
+  height: auto;
+  padding: 6px 14px;
+  line-height: 1.25;
+}
+
+.jd-drawer {
+  width: min(480px, 95vw);
+}
+
+.jd-link-btn,
+.jd-select,
+.jd-btn {
+  min-height: 38px;
+  height: auto;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  line-height: 1.25;
+}
+
+.jd-close-btn {
+  min-width: 36px;
+  min-height: 36px;
+  width: auto;
+  height: auto;
+}
+
+.jd-quick-chip,
+.jd-skill-pill {
+  line-height: 1.3;
+  padding-top: 4px;
+  padding-bottom: 4px;
 }

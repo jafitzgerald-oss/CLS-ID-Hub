@@ -22,10 +22,18 @@
   const state = {
     courses: [],
     branch: "",
+    desks: [],
+    activeDesk: null,
+    desksModalOpen: false,
+    desksRemoteBranches: [],
     filterMode: "active", // "active" | "all"
     searchQuery: "",
     currentCourseCode: null,
     currentFilename: null,
+    currentPageMtime: null,
+    currentPageMtimeKey: "",
+    homePeerReviews: [],
+    lastHomeFocusRefreshAt: 0,
     sidebarOpen: true,
     sidebarOpenBeforeSplit: true,
     sidebarAutoCollapsed: false,
@@ -144,6 +152,7 @@
       loaded: false,
       loading: false,
       viewMode: window.localStorage.getItem("crh-wt-view") === "jobs" ? "jobs" : "focus", // "focus" | "jobs"
+      deskScope: window.localStorage.getItem("crh-wt-desk-scope") === "all" ? "all" : "active", // "active" | "all"
       statusFilter: "active", // "active" | "paused" | "closed" | "all"
       trackerFile: "",
       lastFetchedAt: 0,
@@ -286,13 +295,29 @@
     compUpdDoneBtn: document.getElementById("comp-upd-done-btn"),
     branchPill: document.getElementById("branch-pill"),
     branchName: document.getElementById("branch-name"),
+    homeDeskSelect: document.getElementById("home-desk-select"),
+    viewerDeskSelect: document.getElementById("viewer-desk-select"),
+    homeManageDesksBtn: document.getElementById("home-manage-desks-btn"),
+    desksModal: document.getElementById("desks-modal"),
+    desksCloseBtn: document.getElementById("desks-close-btn"),
+    desksDoneBtn: document.getElementById("desks-done-btn"),
+    desksRefreshBtn: document.getElementById("desks-refresh-btn"),
+    desksNotice: document.getElementById("desks-notice"),
+    desksList: document.getElementById("desks-list"),
+    desksNewBranch: document.getElementById("desks-new-branch"),
+    desksBranchDatalist: document.getElementById("desks-branch-datalist"),
+    desksNewFolder: document.getElementById("desks-new-folder"),
+    desksCreateNewBranch: document.getElementById("desks-create-new-branch"),
+    desksCreateBtn: document.getElementById("desks-create-btn"),
     refreshBtn: document.getElementById("refresh-btn"),
     courseSearch: document.getElementById("course-search"),
     featureBanner: document.getElementById("feature-banner"),
     bannerCode: document.getElementById("banner-code"),
+    bannerDeskPill: document.getElementById("banner-desk-pill"),
     bannerTitle: document.getElementById("banner-title"),
     bannerDesc: document.getElementById("banner-desc"),
     bannerCtaBtn: document.getElementById("banner-cta-btn"),
+    bannerPrLink: document.getElementById("banner-pr-link"),
     bannerPushBtn: document.getElementById("banner-push-btn"),
     bannerNewtabLink: document.getElementById("banner-newtab-link"),
     filterActiveBtn: document.getElementById("filter-active-btn"),
@@ -301,9 +326,14 @@
     allCount: document.getElementById("all-count"),
     homeError: document.getElementById("home-error"),
     activeSection: document.getElementById("active-section"),
+    activeSectionTitle: document.getElementById("active-section-title"),
+    activeSectionHint: document.getElementById("active-section-hint"),
     activeGrid: document.getElementById("active-grid"),
     activeEmpty: document.getElementById("active-empty"),
     showAllFromEmpty: document.getElementById("show-all-from-empty"),
+    homePeerReviewCount: document.getElementById("home-peer-review-count"),
+    peerReviewsSection: document.getElementById("peer-reviews-section"),
+    peerReviewsList: document.getElementById("peer-reviews-list"),
     pathsSection: document.getElementById("paths-section"),
     pathsGrid: document.getElementById("paths-grid"),
     otherSection: document.getElementById("other-section"),
@@ -606,6 +636,10 @@
     cmapCancelBtn: document.getElementById("cmap-cancel-btn"),
     cmapPushBtn: document.getElementById("cmap-push-btn"),
     wtSection: document.getElementById("work-tracker-section"),
+    wtSectionHint: document.getElementById("wt-section-hint"),
+    wtScopeDesk: document.getElementById("wt-scope-desk"),
+    wtScopeDeskLabel: document.getElementById("wt-scope-desk-label"),
+    wtScopeAll: document.getElementById("wt-scope-all"),
     wtViewFocus: document.getElementById("wt-view-focus"),
     wtFocusCount: document.getElementById("wt-focus-count"),
     wtViewJobs: document.getElementById("wt-view-jobs"),
@@ -7390,6 +7424,64 @@
     }
   }
 
+  function hasUnsavedViewerEdits() {
+    const htmlDirty = Boolean(
+      state.htmlEditOpen &&
+      state.htmlData &&
+      typeof state.htmlDraft === "string" &&
+      state.htmlDraft !== state.htmlData.content
+    );
+    return state.inlineEdits.size > 0 || Boolean(state.swapSession) || htmlDirty;
+  }
+
+  async function syncPageMtime(courseCode, filename, { reloadIfChanged = false, showNotice = false } = {}) {
+    if (!courseCode || !filename) return null;
+    const key = `${courseCode}/${filename}`;
+    try {
+      const qs = new URLSearchParams({ file: filename });
+      const resp = await fetch(
+        `/api/courses/${encodeURIComponent(courseCode)}/page-mtime?${qs.toString()}`,
+        { cache: "no-store" }
+      );
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      if (!data || !data.ok || typeof data.mtime !== "number") return null;
+      if (state.currentCourseCode !== courseCode || state.currentFilename !== filename) {
+        return data;
+      }
+      const prevKey = state.currentPageMtimeKey;
+      const prevMtime = state.currentPageMtime;
+      const changed = Boolean(
+        prevKey === key &&
+        typeof prevMtime === "number" &&
+        Math.abs(data.mtime - prevMtime) > 0.001
+      );
+      state.currentPageMtimeKey = key;
+      state.currentPageMtime = data.mtime;
+
+      if (reloadIfChanged && changed && !hasUnsavedViewerEdits()) {
+        const course = getCourse(courseCode);
+        if (course) {
+          const targetUrl = getPageUrl(course, filename);
+          els.frameLoadingBar.classList.remove("hidden");
+          els.pageFrame.src = `${targetUrl}?t=${Date.now()}`;
+          if (state.htmlEditOpen) {
+            loadHtmlSource(courseCode, filename, { forceReload: true });
+          }
+          if (state.splitOpen && getEffectiveSplitLeftMode(course) === "github") {
+            loadGitOriginalForCurrentPage(course, { forceReload: false });
+          }
+          if (showNotice) {
+            showToast("Local preview updated from disk");
+          }
+        }
+      }
+      return data;
+    } catch (_) {
+      return null;
+    }
+  }
+
   async function loadGitOriginalForCurrentPage(course, { forceReload = false } = {}) {
     if (!course || !state.currentFilename) return;
     const gc = state.gitCompare;
@@ -7412,6 +7504,20 @@
       if (seq !== gc.fetchSeq) return;
       if (!resp.ok || !data.ok) {
         throw new Error(data.error || `HTTP ${resp.status}`);
+      }
+
+      if (typeof data.local_mtime === "number") {
+        const mKey = `${course.code}/${state.currentFilename}`;
+        const prevSame = state.currentPageMtimeKey === mKey && typeof state.currentPageMtime === "number";
+        const diskChanged = prevSame && Math.abs(data.local_mtime - state.currentPageMtime) > 0.001;
+        state.currentPageMtimeKey = mKey;
+        state.currentPageMtime = data.local_mtime;
+        if (diskChanged && !hasUnsavedViewerEdits()) {
+          const targetUrl = getPageUrl(course, state.currentFilename);
+          els.frameLoadingBar.classList.remove("hidden");
+          els.pageFrame.src = `${targetUrl}?t=${Date.now()}`;
+          showToast("Local preview updated from disk");
+        }
       }
 
       gc.info = data;
@@ -7637,9 +7743,14 @@
       const data = await res.json();
       state.courses = Array.isArray(data.courses) ? data.courses : [];
       state.branch = data.branch || "";
+      if (data.active_desk) {
+        state.activeDesk = data.active_desk;
+      }
 
       if (state.branch) {
-        els.branchName.textContent = state.branch;
+        const deskTag = state.activeDesk ? `${state.activeDesk.short_label} | ` : "";
+        els.branchName.textContent = `${deskTag}${state.branch}`;
+        els.branchPill.title = state.activeDesk ? `Active desk: ${state.activeDesk.path} (${state.branch})` : `Active Git branch: ${state.branch}`;
         els.branchPill.classList.remove("hidden");
       } else {
         els.branchPill.classList.add("hidden");
@@ -7905,10 +8016,30 @@
     els.expandAllCount.textContent = String(regularCourses.length);
 
     // Top active course summary card
+    const activeDesk = getActiveDesk();
     if (allActive.length > 0) {
       const top = allActive[0];
       els.bannerCode.textContent = top.display_code || top.code;
       els.bannerTitle.textContent = top.title;
+      if (els.bannerDeskPill) {
+        if (activeDesk) {
+          const branchBit = activeDesk.branch ? ` · ${activeDesk.branch}` : "";
+          els.bannerDeskPill.textContent = `${formatDeskShortTag(activeDesk)}${branchBit}`;
+          els.bannerDeskPill.title = activeDesk.path || "";
+          els.bannerDeskPill.classList.remove("hidden");
+        } else {
+          els.bannerDeskPill.classList.add("hidden");
+        }
+      }
+      if (els.bannerPrLink) {
+        const matchedPr = (state.homePeerReviews || []).find((r) => r && r.course_code === top.code);
+        if (matchedPr) {
+          els.bannerPrLink.href = `/peer-review#/${encodeURIComponent(top.code)}`;
+          els.bannerPrLink.classList.remove("hidden");
+        } else {
+          els.bannerPrLink.classList.add("hidden");
+        }
+      }
       const editDetail =
         top.modified_html_count > 0
           ? `${top.modified_html_count} locally edited HTML page${top.modified_html_count === 1 ? "" : "s"} ready to review before committing to GitHub.`
@@ -7922,6 +8053,18 @@
       els.featureBanner.classList.remove("hidden");
     } else {
       els.featureBanner.classList.add("hidden");
+    }
+
+    if (els.activeSectionTitle) {
+      els.activeSectionTitle.textContent = activeDesk
+        ? `Actively working on · ${activeDesk.short_label || formatDeskShortTag(activeDesk)}`
+        : "Actively working on";
+    }
+    if (els.activeSectionHint) {
+      els.activeSectionHint.textContent =
+        activeDesk && activeDesk.branch
+          ? `Branch ${activeDesk.branch} · courses with local edits or pinned with a star`
+          : "Courses with local edits or pinned with a star";
     }
 
     const showAll = state.filterMode === "all" || q.length > 0;
@@ -7974,6 +8117,7 @@
     els.allCoursesCta.classList.toggle("hidden", !showExpandCta);
 
     renderWorkTracker();
+    renderHomePeerReviews();
     renderHomeNotificationBell();
   }
 
@@ -8218,6 +8362,113 @@
     }, 1800);
   }
 
+  function getActiveDesk() {
+    if (state.activeDesk) return state.activeDesk;
+    return (state.desks || []).find((d) => d.is_active) || (state.desks || [])[0] || null;
+  }
+
+  function formatDeskShortTag(desk) {
+    if (!desk) return "";
+    return desk.desk_number ? `Desk ${desk.desk_number}` : (desk.short_label || desk.label || "");
+  }
+
+  function resolveCourseDesk(courseCode) {
+    if (!courseCode) return null;
+    const desks = state.desks || [];
+    const activeDesk = getActiveDesk();
+    if (desks.length === 0) return null;
+
+    const dirtyMatches = desks.filter(
+      (d) => Array.isArray(d.dirty_course_codes) && d.dirty_course_codes.includes(courseCode)
+    );
+    if (dirtyMatches.length > 0) {
+      const activeDirty = activeDesk && dirtyMatches.find((d) => d.path === activeDesk.path);
+      return activeDirty || dirtyMatches[0];
+    }
+
+    const presentMatches = desks.filter(
+      (d) => Array.isArray(d.course_codes) && d.course_codes.includes(courseCode)
+    );
+    if (presentMatches.length === 1) {
+      return presentMatches[0];
+    }
+    if (presentMatches.length > 1) {
+      const activePresent = activeDesk && presentMatches.find((d) => d.path === activeDesk.path);
+      return activePresent || presentMatches[0];
+    }
+    return null;
+  }
+
+  function resolveJobDeskInfo(job) {
+    const activeDesk = getActiveDesk();
+    const code = job && job.course_code ? String(job.course_code).trim() : "";
+    const explicitPath = job && job.desk_path ? String(job.desk_path).trim() : "";
+
+    let targetDesk = null;
+    if (explicitPath) {
+      targetDesk = (state.desks || []).find((d) => d.path === explicitPath) || null;
+    }
+    if (!targetDesk && code) {
+      targetDesk = resolveCourseDesk(code);
+    }
+    if (!targetDesk) {
+      return {
+        kind: "global",
+        label: "All desks",
+        shortTag: "All desks",
+        branch: "",
+        deskPath: "",
+        matchesActive: true,
+      };
+    }
+    const isMatch = Boolean(activeDesk && targetDesk.path === activeDesk.path);
+    const shortTag = formatDeskShortTag(targetDesk);
+    return {
+      kind: isMatch ? "active_desk" : "other_desk",
+      label: targetDesk.short_label || shortTag,
+      shortTag,
+      branch: targetDesk.branch || "",
+      deskPath: targetDesk.path || "",
+      matchesActive: isMatch,
+    };
+  }
+
+  function buildDeskPillEl(deskInfo) {
+    if (!deskInfo) return null;
+    if (deskInfo.kind === "other_desk" && deskInfo.deskPath) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "wt-desk-pill wt-desk-pill--other";
+      btn.textContent = deskInfo.label;
+      btn.title = `Lives on ${deskInfo.label}${deskInfo.branch ? ` (${deskInfo.branch})` : ""}. Click to switch active Desk.`;
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        switchActiveDesk(deskInfo.deskPath);
+      });
+      return btn;
+    }
+    const span = document.createElement("span");
+    if (deskInfo.kind === "active_desk") {
+      span.className = "wt-desk-pill wt-desk-pill--active";
+      span.textContent = deskInfo.label;
+      span.title = deskInfo.branch ? `Active desk · branch ${deskInfo.branch}` : "Active desk";
+    } else {
+      span.className = "wt-desk-pill wt-desk-pill--global";
+      span.textContent = "All desks";
+      span.title = "Hub-wide workstream visible across all desks";
+    }
+    return span;
+  }
+
+  function setWorkTrackerDeskScope(scope) {
+    const next = scope === "all" ? "all" : "active";
+    state.workTracker.deskScope = next;
+    try {
+      window.localStorage.setItem("crh-wt-desk-scope", next);
+    } catch (_) {}
+    renderWorkTracker();
+  }
+
   function setWorkTrackerViewMode(mode) {
     const next = mode === "jobs" ? "jobs" : "focus";
     state.workTracker.viewMode = next;
@@ -8227,7 +8478,7 @@
     renderWorkTracker();
   }
 
-  function runTaskAction(action, job, task) {
+  async function runTaskAction(action, job, task) {
     if (!action || !action.kind) return;
     if (action.kind === "gdocs_compare") {
       openGdocsCompareModal({
@@ -8250,7 +8501,15 @@
       });
     } else if (action.kind === "course_page") {
       if (state.workTracker.activeDrawer) closeTaskDrawer();
-      openCourse(action.course_code || (job && job.course_code) || "", action.filename || "");
+      const targetCode = action.course_code || (job && job.course_code) || "";
+      if (targetCode && !getCourse(targetCode)) {
+        const targetDesk = resolveCourseDesk(targetCode);
+        const activeDesk = getActiveDesk();
+        if (targetDesk && (!activeDesk || targetDesk.path !== activeDesk.path)) {
+          await switchActiveDesk(targetDesk.path);
+        }
+      }
+      openCourse(targetCode, action.filename || "");
     }
   }
 
@@ -8276,11 +8535,12 @@
     return btn;
   }
 
-  function renderFocusQueue(q) {
+  function renderFocusQueue(q, scopedJobs = null, otherDeskActiveCount = 0) {
     if (!els.wtFocusContainer) return;
     const wt = state.workTracker;
-    const activeJobs = (wt.jobs || []).filter((j) => j.status === "active");
-    const pausedJobs = (wt.jobs || []).filter((j) => j.status === "paused");
+    const jobsPool = Array.isArray(scopedJobs) ? scopedJobs : (wt.jobs || []);
+    const activeJobs = jobsPool.filter((j) => j.status === "active");
+    const pausedJobs = jobsPool.filter((j) => j.status === "paused");
 
     const entries = [];
     activeJobs.forEach((job) => {
@@ -8356,6 +8616,8 @@
         jobPill.className = "wt-focus-job-pill";
         jobPill.textContent = job.title;
         top.appendChild(jobPill);
+        const deskPill = buildDeskPillEl(resolveJobDeskInfo(job));
+        if (deskPill) top.appendChild(deskPill);
         const tState = task.state || "not_started";
         if (tState === "in_progress" || tState === "waiting") {
           const stPill = document.createElement("span");
@@ -8414,6 +8676,22 @@
       els.wtFocusContainer.appendChild(sec);
     });
 
+    if (wt.deskScope === "active" && otherDeskActiveCount > 0 && !q) {
+      const activeDesk = getActiveDesk();
+      const deskNote = document.createElement("div");
+      deskNote.className = "wt-focus-footer-note";
+      const txt = document.createElement("span");
+      txt.textContent = `${otherDeskActiveCount} active job${otherDeskActiveCount === 1 ? "" : "s"} on other desks ${otherDeskActiveCount === 1 ? "is" : "are"} hidden in ${activeDesk ? formatDeskShortTag(activeDesk) : "active desk"} view.`;
+      const showAllBtn = document.createElement("button");
+      showAllBtn.type = "button";
+      showAllBtn.className = "btn btn-text btn-xs";
+      showAllBtn.textContent = "Show all desks";
+      showAllBtn.addEventListener("click", () => setWorkTrackerDeskScope("all"));
+      deskNote.appendChild(txt);
+      deskNote.appendChild(showAllBtn);
+      els.wtFocusContainer.appendChild(deskNote);
+    }
+
     if (pausedJobs.length > 0 && !q) {
       const note = document.createElement("div");
       note.className = "wt-focus-footer-note";
@@ -8446,25 +8724,70 @@
     if (!els.wtSection) return;
     const wt = state.workTracker;
     const sum = wt.summary || {};
+    const allJobs = wt.jobs || [];
+    const activeDesk = getActiveDesk();
+    const hasMultiDesks = (state.desks || []).length > 1;
+    const scope = wt.deskScope === "all" ? "all" : "active";
+    const scopedJobs =
+      scope === "active" && activeDesk
+        ? allJobs.filter((j) => resolveJobDeskInfo(j).matchesActive)
+        : allJobs;
+    const otherDeskActiveCount = activeDesk
+      ? allJobs.filter((j) => j.status === "active" && !resolveJobDeskInfo(j).matchesActive).length
+      : 0;
 
-    const activeOpenTasks = (wt.jobs || [])
-      .filter((j) => j.status === "active")
-      .reduce((acc, j) => acc + (j.tasks || []).filter((t) => !t.done).length, 0);
+    if (els.wtScopeDeskLabel) {
+      els.wtScopeDeskLabel.textContent = activeDesk ? formatDeskShortTag(activeDesk) : "Active desk";
+    }
+    if (els.wtScopeDesk) {
+      els.wtScopeDesk.classList.toggle("is-active", scope === "active");
+      els.wtScopeDesk.title = activeDesk
+        ? `Show ${activeDesk.short_label} and global Hub jobs`
+        : "Show active desk jobs";
+    }
+    if (els.wtScopeAll) {
+      els.wtScopeAll.classList.toggle("is-active", scope === "all");
+    }
+    if (els.wtSectionHint) {
+      if (scope === "active" && activeDesk) {
+        const otherBit =
+          otherDeskActiveCount > 0
+            ? ` · ${otherDeskActiveCount} active job${otherDeskActiveCount === 1 ? "" : "s"} on other desks`
+            : "";
+        const deskDesc = activeDesk.branch
+          ? `${formatDeskShortTag(activeDesk)} (${activeDesk.branch})`
+          : (activeDesk.short_label || formatDeskShortTag(activeDesk));
+        els.wtSectionHint.textContent = `Showing ${deskDesc} and global Hub workstreams${otherBit}`;
+      } else if (hasMultiDesks && activeDesk) {
+        els.wtSectionHint.textContent = `Showing all desks (${formatDeskShortTag(activeDesk)} is active) · click another desk pill to switch`;
+      } else {
+        els.wtSectionHint.textContent =
+          "Prioritize open steps in Focus queue, or switch to By job for full checklists";
+      }
+    }
 
-    els.wtKpiActive.textContent = String(sum.active_jobs || 0);
+    const scopedActiveJobs = scopedJobs.filter((j) => j.status === "active");
+    const scopedPausedJobs = scopedJobs.filter((j) => j.status === "paused");
+    const scopedClosedJobs = scopedJobs.filter((j) => j.status === "closed");
+    const activeOpenTasks = scopedActiveJobs.reduce(
+      (acc, j) => acc + (j.tasks || []).filter((t) => !t.done).length,
+      0
+    );
+
+    els.wtKpiActive.textContent = String(scopedActiveJobs.length);
     els.wtKpiOpenTasks.textContent = String(activeOpenTasks);
-    els.wtKpiPaused.textContent = String(sum.paused_jobs || 0);
-    els.wtKpiClosed.textContent = String(sum.closed_jobs || 0);
+    els.wtKpiPaused.textContent = String(scopedPausedJobs.length);
+    els.wtKpiClosed.textContent = String(scopedClosedJobs.length);
 
     if (els.wtFocusCount) els.wtFocusCount.textContent = String(activeOpenTasks);
-    if (els.wtJobsCount) els.wtJobsCount.textContent = String(sum.active_jobs || 0);
+    if (els.wtJobsCount) els.wtJobsCount.textContent = String(scopedActiveJobs.length);
     if (els.wtViewFocus) els.wtViewFocus.classList.toggle("is-active", wt.viewMode === "focus");
     if (els.wtViewJobs) els.wtViewJobs.classList.toggle("is-active", wt.viewMode === "jobs");
 
-    els.wtCountActive.textContent = String(sum.active_jobs || 0);
-    els.wtCountPaused.textContent = String(sum.paused_jobs || 0);
-    els.wtCountClosed.textContent = String(sum.closed_jobs || 0);
-    els.wtCountAll.textContent = String(sum.total_jobs || 0);
+    els.wtCountActive.textContent = String(scopedActiveJobs.length);
+    els.wtCountPaused.textContent = String(scopedPausedJobs.length);
+    els.wtCountClosed.textContent = String(scopedClosedJobs.length);
+    els.wtCountAll.textContent = String(scopedJobs.length);
 
     const openQueue = Number(sum.course_queue_open || 0);
     if (openQueue > 0) {
@@ -8484,11 +8807,11 @@
 
     if (isFocus) {
       els.wtEmpty.classList.add("hidden");
-      renderFocusQueue(q);
+      renderFocusQueue(q, scopedJobs, otherDeskActiveCount);
       return;
     }
 
-    const filtered = wt.jobs.filter((job) => {
+    const filtered = scopedJobs.filter((job) => {
       if (wt.statusFilter !== "all" && job.status !== wt.statusFilter) return false;
       if (!q) return true;
       const inTitle = (job.title || "").toLowerCase().includes(q);
@@ -8532,6 +8855,7 @@
       const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : (job.status === "closed" ? 100 : 0);
       const showCompleted = wt.expandedCompleted.has(job.id) || doneTasks.length <= 2 || openTasks.length === 0;
       const linkedCourse = job.course_code ? getCourse(job.course_code) : null;
+      const deskInfo = resolveJobDeskInfo(job);
       const live = job.live_signals || null;
 
       // Top badges & edit/delete controls
@@ -8551,6 +8875,9 @@
           </button>
         </div>
       `;
+      const badgesWrap = topRow.querySelector(".wt-job-badges");
+      const jobDeskPill = buildDeskPillEl(deskInfo);
+      if (badgesWrap && jobDeskPill) badgesWrap.appendChild(jobDeskPill);
       card.appendChild(topRow);
 
       const titleEl = document.createElement("h3");
@@ -8618,6 +8945,17 @@
           });
           signalsRow.appendChild(rqBtn);
         }
+      } else if (job.course_code && deskInfo.kind === "other_desk" && deskInfo.deskPath) {
+        const switchOpenBtn = document.createElement("button");
+        switchOpenBtn.type = "button";
+        switchOpenBtn.className = "wt-signal-chip";
+        switchOpenBtn.textContent = `Switch to ${deskInfo.shortTag} & open`;
+        switchOpenBtn.addEventListener("click", async () => {
+          await switchActiveDesk(deskInfo.deskPath);
+          const switchedCourse = getCourse(job.course_code);
+          if (switchedCourse) openCourse(switchedCourse.code, switchedCourse.default_page);
+        });
+        signalsRow.appendChild(switchOpenBtn);
       }
 
       if (isJetskiSidecar() && job.conversation_id) {
@@ -10952,8 +11290,13 @@
     }
 
     if (forceReload || currentFramePath !== targetUrl) {
+      state.currentPageMtime = null;
+      state.currentPageMtimeKey = "";
       els.frameLoadingBar.classList.remove("hidden");
       els.pageFrame.src = frameSrc;
+      syncPageMtime(course.code, chosen, { reloadIfChanged: false });
+    } else {
+      syncPageMtime(course.code, chosen, { reloadIfChanged: true, showNotice: false });
     }
 
     renderViewerChrome();
@@ -10999,6 +11342,8 @@
     }
     state.currentCourseCode = null;
     state.currentFilename = null;
+    state.currentPageMtime = null;
+    state.currentPageMtimeKey = "";
     detachGitScrollSync();
     state.gitCompare.info = null;
     state.gitCompare.loadedUrl = "";
@@ -11068,6 +11413,8 @@
     }
     state.currentCourseCode = null;
     state.currentFilename = null;
+    state.currentPageMtime = null;
+    state.currentPageMtimeKey = "";
     detachGitScrollSync();
     state.gitCompare.info = null;
     state.gitCompare.loadedUrl = "";
@@ -11202,6 +11549,8 @@
   if (els.wtEmptyAddBtn) els.wtEmptyAddBtn.addEventListener("click", () => openJobModal(null));
   if (els.jobModalClose) els.jobModalClose.addEventListener("click", closeJobModal);
   if (els.jobCancelBtn) els.jobCancelBtn.addEventListener("click", closeJobModal);
+  if (els.wtScopeDesk) els.wtScopeDesk.addEventListener("click", () => setWorkTrackerDeskScope("active"));
+  if (els.wtScopeAll) els.wtScopeAll.addEventListener("click", () => setWorkTrackerDeskScope("all"));
   if (els.wtViewFocus) els.wtViewFocus.addEventListener("click", () => setWorkTrackerViewMode("focus"));
   if (els.wtViewJobs) els.wtViewJobs.addEventListener("click", () => setWorkTrackerViewMode("jobs"));
 
@@ -12518,12 +12867,29 @@
     });
   });
 
+  async function refreshHomeStateOnFocus() {
+    refreshWorkTrackerOnFocus();
+    const now = Date.now();
+    if (now - state.lastHomeFocusRefreshAt < 10000) return;
+    state.lastHomeFocusRefreshAt = now;
+    try {
+      await Promise.all([fetchDesks(), fetchCourses({ silent: true }), fetchHomePeerReviews()]);
+      if (!state.currentCourseCode) renderHome();
+    } catch (_) {}
+  }
+
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
       if (!state.gdocsReview && !state.gdocsSyncing && !state.mdSyncing) {
         fetchGlobalGdocsNotifications({ auto: true });
       }
       fetchComponentLibraryUpdates({ auto: true });
+      if (state.currentCourseCode && state.currentFilename) {
+        syncPageMtime(state.currentCourseCode, state.currentFilename, {
+          reloadIfChanged: true,
+          showNotice: true,
+        });
+      }
       if (
         state.currentCourseCode &&
         !state.diffContext &&
@@ -12533,8 +12899,8 @@
         !state.mdSyncing
       ) {
         checkGdocsForCurrentPage({ manual: false, force: false });
-      } else {
-        refreshWorkTrackerOnFocus();
+      } else if (!state.currentCourseCode) {
+        refreshHomeStateOnFocus();
       }
     }
   });
@@ -12543,6 +12909,12 @@
       fetchGlobalGdocsNotifications({ auto: true });
     }
     fetchComponentLibraryUpdates({ auto: true });
+    if (state.currentCourseCode && state.currentFilename) {
+      syncPageMtime(state.currentCourseCode, state.currentFilename, {
+        reloadIfChanged: true,
+        showNotice: true,
+      });
+    }
     if (
       state.currentCourseCode &&
       !state.diffContext &&
@@ -12552,8 +12924,8 @@
       !state.mdSyncing
     ) {
       checkGdocsForCurrentPage({ manual: false, force: false });
-    } else {
-      refreshWorkTrackerOnFocus();
+    } else if (!state.currentCourseCode) {
+      refreshHomeStateOnFocus();
     }
   });
 
@@ -14380,7 +14752,371 @@
   ensureComponentRegistry();
   fetchAutostartStatus({ silent: true });
   fetchBackupStatus({ silent: true });
-  Promise.all([fetchCourses(), fetchWorkTracker({ silent: true })]).then(() => {
+  function renderDeskSelectors() {
+    const desks = state.desks || [];
+    const active = state.activeDesk || desks.find((d) => d.is_active) || desks[0] || null;
+    const targets = [els.homeDeskSelect, els.viewerDeskSelect].filter(Boolean);
+    targets.forEach((sel) => {
+      sel.innerHTML = "";
+      desks.forEach((d) => {
+        const opt = document.createElement("option");
+        opt.value = d.path;
+        const dirtyTag = d.dirty_count > 0 ? ` (${d.dirty_count} edited)` : "";
+        opt.textContent = `${d.short_label}${dirtyTag}`;
+        if (active && d.path === active.path) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      const manageOpt = document.createElement("option");
+      manageOpt.value = "__manage__";
+      manageOpt.textContent = "Manage desks...";
+      sel.appendChild(manageOpt);
+      if (active) sel.value = active.path;
+    });
+  }
+
+  function showDesksNotice(msg, kind = "info") {
+    if (!els.desksNotice) return;
+    if (!msg) {
+      els.desksNotice.classList.add("hidden");
+      els.desksNotice.textContent = "";
+      return;
+    }
+    els.desksNotice.className = `desks-notice desks-notice--${kind}`;
+    els.desksNotice.textContent = msg;
+    els.desksNotice.classList.remove("hidden");
+  }
+
+  function renderDesksModalList() {
+    if (!els.desksList) return;
+    els.desksList.innerHTML = "";
+    (state.desks || []).forEach((d) => {
+      const card = document.createElement("div");
+      card.className = "desk-card" + (d.is_active ? " is-active" : "");
+      const statusBadge = d.is_active
+        ? `<span class="desk-pill desk-pill--active">Active desk</span>`
+        : `<span class="desk-pill desk-pill--idle">Standby</span>`;
+      const dirtyText = d.dirty_count > 0 ? `${d.dirty_count} edited` : "Clean";
+      const dirtyCls = d.dirty_count > 0 ? "desk-pill--warn" : "desk-pill--ok";
+      const coursePreview = (d.course_codes || []).length > 0
+        ? `<span>Courses (${d.course_codes.length}): <code>${escapeHtml(d.course_codes.slice(0, 6).join(", "))}${d.course_codes.length > 6 ? " ..." : ""}</code></span>`
+        : `<span>No course HTML folders found</span>`;
+
+      card.innerHTML = `
+        <div class="desk-card-main">
+          <div class="desk-card-head">
+            <strong>${escapeHtml(d.label)}</strong>
+            ${statusBadge}
+            <span class="desk-pill ${dirtyCls}">${escapeHtml(dirtyText)}</span>
+          </div>
+          <div class="desk-card-meta">
+            <span>Branch: <code>${escapeHtml(d.branch || d.short_sha || "detached")}</code></span>
+            <span>Folder: <code>${escapeHtml(d.path)}</code></span>
+          </div>
+          <div class="desk-card-meta">${coursePreview}</div>
+        </div>
+        <div class="desk-card-actions">
+          <button type="button" class="btn ${d.is_active ? "btn-outlined" : "btn-filled"} btn-compact" data-desk-switch="${escapeHtml(d.path)}" ${d.is_active ? "disabled" : ""}>
+            ${d.is_active ? "Active" : "Switch to desk"}
+          </button>
+          ${d.can_remove
+            ? `<button type="button" class="btn btn-outlined btn-compact desk-remove-btn" data-desk-remove="${escapeHtml(d.path)}" ${d.dirty_count > 0 ? 'disabled title="Commit or discard uncommitted edits before removing"' : ""}>Remove</button>`
+            : `<span class="desk-protected-note">${d.is_main ? "Protected main desk" : ""}</span>`}
+        </div>
+      `;
+      els.desksList.appendChild(card);
+    });
+
+    els.desksList.querySelectorAll("[data-desk-switch]").forEach((btn) => {
+      btn.addEventListener("click", () => switchActiveDesk(btn.dataset.deskSwitch));
+    });
+    els.desksList.querySelectorAll("[data-desk-remove]").forEach((btn) => {
+      btn.addEventListener("click", () => removeWorktreeDesk(btn.dataset.deskRemove));
+    });
+  }
+
+  async function fetchDesks({ includeBranches = false } = {}) {
+    try {
+      const url = includeBranches ? "/api/desks?branches=1" : "/api/desks";
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      state.desks = Array.isArray(data.desks) ? data.desks : [];
+      state.activeDesk = data.active_desk || state.desks[0] || null;
+      if (Array.isArray(data.remote_branches)) {
+        state.desksRemoteBranches = data.remote_branches;
+        if (els.desksBranchDatalist) {
+          els.desksBranchDatalist.innerHTML = "";
+          data.remote_branches.forEach((b) => {
+            const opt = document.createElement("option");
+            opt.value = b.replace(/^origin\//, "");
+            els.desksBranchDatalist.appendChild(opt);
+          });
+        }
+      }
+      renderDeskSelectors();
+      if (state.desksModalOpen) renderDesksModalList();
+    } catch (_) {
+      // Non-fatal
+    }
+  }
+
+  async function switchActiveDesk(pathOrId) {
+    if (!pathOrId || pathOrId === "__manage__") {
+      openDesksModal();
+      renderDeskSelectors();
+      return;
+    }
+    if (!confirmDiscardUnsaved({ actionLabel: "switch desks" })) {
+      renderDeskSelectors();
+      return;
+    }
+    try {
+      showDesksNotice("Switching active desk...", "info");
+      const res = await fetch("/api/desks/select", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path: pathOrId }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      state.desks = data.desks || state.desks;
+      state.activeDesk = data.active_desk || null;
+      renderDeskSelectors();
+      if (state.desksModalOpen) renderDesksModalList();
+
+      await fetchCourses({ silent: false });
+      fetchHomePeerReviews();
+      if (state.currentCourseCode) {
+        const stillExists = getCourse(state.currentCourseCode);
+        if (stillExists) {
+          openCourse(state.currentCourseCode, state.currentFilename);
+        } else {
+          window.location.hash = "#/";
+          showHome();
+        }
+      } else {
+        renderHome();
+      }
+      showDesksNotice(`Switched to ${state.activeDesk ? state.activeDesk.label : "selected desk"}.`, "ok");
+      showToast(`Switched to ${state.activeDesk ? state.activeDesk.short_label : "desk"}`);
+    } catch (err) {
+      showDesksNotice(err.message || "Could not switch desk", "error");
+      showToast(err.message || "Could not switch desk");
+      renderDeskSelectors();
+    }
+  }
+
+  async function createWorktreeDesk() {
+    const branch = (els.desksNewBranch ? els.desksNewBranch.value : "").trim();
+    const folder = (els.desksNewFolder ? els.desksNewFolder.value : "").trim();
+    const createNew = Boolean(els.desksCreateNewBranch && els.desksCreateNewBranch.checked);
+    if (!branch) {
+      showDesksNotice("Enter a branch name first.", "error");
+      return;
+    }
+    if (els.desksCreateBtn) {
+      els.desksCreateBtn.disabled = true;
+      els.desksCreateBtn.textContent = "Creating desk...";
+    }
+    try {
+      showDesksNotice(`Creating desk for ${branch}...`, "info");
+      const res = await fetch("/api/desks/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ branch, folder_name: folder, create_new_branch: createNew, switch_to: true }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      state.desks = data.desks || [];
+      state.activeDesk = data.active_desk || null;
+      if (els.desksNewBranch) els.desksNewBranch.value = "";
+      if (els.desksNewFolder) els.desksNewFolder.value = "";
+      renderDeskSelectors();
+      renderDesksModalList();
+      await fetchCourses({ silent: false });
+      renderHome();
+      showDesksNotice(`Created and switched to ${data.desk ? data.desk.label : branch}.`, "ok");
+      showToast(`Created ${data.desk ? data.desk.short_label : "new desk"}`);
+    } catch (err) {
+      showDesksNotice(err.message || "Could not create desk", "error");
+    } finally {
+      if (els.desksCreateBtn) {
+        els.desksCreateBtn.disabled = false;
+        els.desksCreateBtn.textContent = "Create and switch desk";
+      }
+    }
+  }
+
+  async function removeWorktreeDesk(deskPath) {
+    const target = (state.desks || []).find((d) => d.path === deskPath);
+    if (!target) return;
+    if (!window.confirm(`Remove ${target.label} (${target.path})? The Git branch stays intact on GitHub and locally.`)) return;
+    try {
+      showDesksNotice(`Removing ${target.short_label}...`, "info");
+      const res = await fetch("/api/desks/remove", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path: deskPath }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      state.desks = data.desks || [];
+      state.activeDesk = data.active_desk || null;
+      renderDeskSelectors();
+      renderDesksModalList();
+      await fetchCourses({ silent: false });
+      renderHome();
+      showDesksNotice(`Removed ${target.short_label}.`, "ok");
+      showToast(`Removed ${target.short_label}`);
+    } catch (err) {
+      showDesksNotice(err.message || "Could not remove desk", "error");
+    }
+  }
+
+  function openDesksModal() {
+    if (!els.desksModal) return;
+    state.desksModalOpen = true;
+    showDesksNotice("");
+    els.desksModal.classList.remove("hidden");
+    renderDesksModalList();
+    fetchDesks({ includeBranches: true });
+  }
+
+  function closeDesksModal() {
+    if (!els.desksModal) return;
+    state.desksModalOpen = false;
+    els.desksModal.classList.add("hidden");
+    renderDeskSelectors();
+  }
+
+  if (els.homeDeskSelect) {
+    els.homeDeskSelect.addEventListener("change", () => switchActiveDesk(els.homeDeskSelect.value));
+  }
+  if (els.viewerDeskSelect) {
+    els.viewerDeskSelect.addEventListener("change", () => switchActiveDesk(els.viewerDeskSelect.value));
+  }
+  if (els.homeManageDesksBtn) {
+    els.homeManageDesksBtn.addEventListener("click", openDesksModal);
+  }
+  if (els.desksCloseBtn) els.desksCloseBtn.addEventListener("click", closeDesksModal);
+  if (els.desksDoneBtn) els.desksDoneBtn.addEventListener("click", closeDesksModal);
+  if (els.desksRefreshBtn) els.desksRefreshBtn.addEventListener("click", () => fetchDesks({ includeBranches: true }));
+  if (els.desksCreateBtn) els.desksCreateBtn.addEventListener("click", createWorktreeDesk);
+  if (els.desksModal) {
+    els.desksModal.addEventListener("click", (e) => {
+      if (e.target === els.desksModal) closeDesksModal();
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && state.desksModalOpen) closeDesksModal();
+  });
+
+  function renderHomePeerReviews() {
+    if (!els.peerReviewsSection || !els.peerReviewsList) return;
+    const active = Array.isArray(state.homePeerReviews) ? state.homePeerReviews : [];
+    const activeDesk = getActiveDesk();
+
+    if (els.homePeerReviewCount) {
+      els.homePeerReviewCount.textContent = String(active.length);
+      els.homePeerReviewCount.classList.toggle("hidden", active.length === 0);
+    }
+
+    if (active.length === 0) {
+      els.peerReviewsSection.classList.add("hidden");
+      els.peerReviewsList.innerHTML = "";
+      return;
+    }
+
+    els.peerReviewsList.innerHTML = "";
+    active.forEach((r) => {
+      const row = document.createElement("div");
+      row.className = "home-pr-row";
+      const parity = r.parity || {};
+      const counts = r.counts || {};
+      const wt = r.worktree || {};
+      const fm = r.fix_mode || {};
+      const gs = r.google_sheet || {};
+      const parityText =
+        parity.mode === "gcs_vs_github"
+          ? (parity.all_matched
+              ? `Parity ${parity.matched_count}/${parity.total_gcs} matched`
+              : `Parity ${parity.matched_count}/${parity.total_gcs}`)
+          : "Branch preview";
+      const parityClass = parity.all_matched ? "home-pr-parity--ok" : "home-pr-parity--warn";
+      const sourceText = fm.desk_path || (wt.exists ? wt.path : "Worktree removed");
+      const branchText = parity.matched_branch || wt.branch || "";
+
+      const desks = state.desks || [];
+      let matchedDesk = null;
+      if (fm.desk_path) {
+        matchedDesk = desks.find((d) => d.path === fm.desk_path) || null;
+      }
+      if (!matchedDesk && r.course_code) {
+        matchedDesk = resolveCourseDesk(r.course_code);
+      }
+      let deskBadgeHtml = "";
+      if (matchedDesk && activeDesk && matchedDesk.path === activeDesk.path) {
+        deskBadgeHtml = `<span class="home-pr-desk-pill home-pr-desk-pill--match">On active desk (${escapeHtml(formatDeskShortTag(activeDesk))})</span>`;
+      } else if (matchedDesk) {
+        deskBadgeHtml = `<button type="button" class="home-pr-desk-pill home-pr-desk-pill--other" data-pr-switch-desk="${escapeHtml(matchedDesk.path)}" title="Switch active Desk to ${escapeHtml(matchedDesk.short_label || matchedDesk.label)}">Switch to ${escapeHtml(formatDeskShortTag(matchedDesk))}</button>`;
+      }
+
+      row.innerHTML = `
+        <div class="home-pr-info">
+          <div class="home-pr-title-row">
+            <span class="home-pr-title">${escapeHtml(r.course_title || r.course_code)}</span>
+            <code class="home-pr-code">${escapeHtml(r.course_code)}</code>
+            ${deskBadgeHtml}
+            <span class="home-pr-parity ${parityClass}">
+              <span class="home-pr-dot" aria-hidden="true"></span>
+              <span>${escapeHtml(parityText)}</span>
+            </span>
+          </div>
+          <div class="home-pr-meta">
+            ${branchText ? `<span>Branch: <code>${escapeHtml(branchText)}</code></span>` : ""}
+            <span>Source: <code>${escapeHtml(sourceText)}</code></span>
+            <span class="home-pr-counts">Findings: ${counts.p0 || 0} P0, ${counts.p1 || 0} P1, ${counts.p2 || 0} P2, ${counts.tech || 0} TA check</span>
+          </div>
+        </div>
+        <div class="home-pr-actions">
+          ${gs.spreadsheet_url ? `<a class="btn btn-outlined btn-compact" href="${escapeHtml(gs.spreadsheet_url)}" target="_blank" rel="noopener">Google Sheet</a>` : ""}
+          <a class="btn btn-filled btn-compact" href="/peer-review#/${encodeURIComponent(r.course_code)}">Open studio</a>
+        </div>
+      `;
+      row.querySelectorAll("[data-pr-switch-desk]").forEach((btn) => {
+        btn.addEventListener("click", () => switchActiveDesk(btn.dataset.prSwitchDesk));
+      });
+      els.peerReviewsList.appendChild(row);
+    });
+    els.peerReviewsSection.classList.remove("hidden");
+  }
+
+  async function fetchHomePeerReviews() {
+    if (!els.peerReviewsSection || !els.peerReviewsList) return;
+    try {
+      const res = await fetch("/api/peer-reviews", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      state.homePeerReviews = (data.reviews || []).filter((r) => r && r.status === "active");
+      renderHomePeerReviews();
+      if (!state.currentCourseCode && els.bannerPrLink && els.bannerCode) {
+        const topActive = state.courses.find((c) => c.active);
+        const matchedPr = topActive
+          ? state.homePeerReviews.find((r) => r && r.course_code === topActive.code)
+          : null;
+        if (matchedPr) {
+          els.bannerPrLink.href = `/peer-review#/${encodeURIComponent(topActive.code)}`;
+          els.bannerPrLink.classList.remove("hidden");
+        } else {
+          els.bannerPrLink.classList.add("hidden");
+        }
+      }
+    } catch (_) {
+      // Non-fatal: keep Home responsive if peer-review endpoint is unavailable
+    }
+  }
+
+  Promise.all([fetchDesks(), fetchCourses(), fetchWorkTracker({ silent: true }), fetchHomePeerReviews()]).then(() => {
     applyRouteFromHash();
     fetchGlobalGdocsNotifications({ auto: true });
     fetchComponentLibraryUpdates({ auto: true });

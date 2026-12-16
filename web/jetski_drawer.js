@@ -45,7 +45,7 @@
         quickPrompts: [
           "Add a new category to the Help me decide tool in Jetski Guide",
           "Audit JETSKI_ID_GUIDE.md against CLS writing standards",
-          "Help me choose a Jetski setup and starter prompt for a new GSS course",
+          "Help me outline a new course in Google Skills Studio",
         ],
       };
     }
@@ -101,11 +101,25 @@
 
   function findProjectByHint(projects, hintKey) {
     const list = Array.isArray(projects) ? projects : [];
+    const byFolder = (needle) =>
+      list.find((p) =>
+        Array.isArray(p.folders) &&
+        p.folders.some((f) => String(f || "").toLowerCase().includes(needle.toLowerCase()))
+      );
     const byName = (needle) =>
       list.find((p) => String(p.name || "").toLowerCase().includes(needle.toLowerCase()));
-    if (hintKey === "partner-repo") return byName("partner enablement");
-    if (hintKey === "hub-app") return byName("course-review-app");
-    if (hintKey === "l300-local") return byName("mitigate the risks");
+    if (hintKey === "partner-repo") {
+      return byFolder("partner enablement github") || byFolder("courses/partner-enablement") || byName("partner enablement");
+    }
+    if (hintKey === "hub-app") {
+      return byFolder("/course-review-app") || byName("cls id hub") || byName("course-review-app");
+    }
+    if (hintKey === "gss") {
+      return byFolder("courses/skills-studio") || byName("skills studio") || byName("gss");
+    }
+    if (hintKey === "drive-courses") {
+      return byFolder("courses/generic") || byName("drive courses");
+    }
     return null;
   }
 
@@ -126,12 +140,14 @@
 
     const partnerProj = findProjectByHint(projects, "partner-repo");
     const hubProj = findProjectByHint(projects, "hub-app");
+    const gssProj = findProjectByHint(projects, "gss");
+    const driveProj = findProjectByHint(projects, "drive-courses");
 
     if (!text) {
       if (pageCtx.pageKey === "catalog" || pageCtx.pageKey === "viewer" || pageCtx.pageKey === "blueprint") {
         return makeResult({
           key: partnerProj ? partnerProj.id : "partner-repo",
-          label: partnerProj ? partnerProj.name : "Partner enablement github",
+          label: partnerProj ? partnerProj.name : "Partner Enablement Courses",
           projectObj: partnerProj,
           reason: `You are viewing ${pageCtx.label}. Type what you want to do and this panel will confirm whether to stay in this project or switch.`,
           skills: ["lesson-editor", "cls-master-style-guide", "gdocs"],
@@ -139,7 +155,7 @@
       }
       return makeResult({
         key: hubProj ? hubProj.id : "hub-app",
-        label: hubProj ? hubProj.name : "course-review-app",
+        label: hubProj ? hubProj.name : "CLS ID Hub",
         projectObj: hubProj,
         reason: "Describe your task to get a recommended Jetski project, switch warning, and matching skills.",
         skills: ["gdrive", "gdocs", "cls-master-style-guide"],
@@ -157,77 +173,94 @@
       });
     }
 
-    // 2. CLS ID Hub app changes
-    if (/\b(id hub|cls id hub|course-review-app|course review hub|hub ui|sidebar|top bar|topbar|work tracker|work_tracker|server\.py|jetski guide|jetski_guide|help me decide|catalog\.js|catalog_views|notification bell)\b/.test(low)) {
+    // 2. CLS ID Hub app changes and GSS bookmarklet / Chrome extension tooling
+    if (/\b(id hub|cls id hub|course-review-app|course review hub|hub ui|sidebar|top bar|topbar|work tracker|work_tracker|server\.py|jetski guide|jetski_guide|help me decide|catalog\.js|catalog_views|notification bell|bookmarklet|chrome extension|gss-helper|manifest\.json)\b/.test(low)) {
       return makeResult({
         key: hubProj ? hubProj.id : "hub-app",
-        label: hubProj ? hubProj.name : "course-review-app",
+        label: hubProj ? hubProj.name : "CLS ID Hub",
         projectObj: hubProj,
-        reason: "This task edits CLS ID Hub code, tracker views, or the Jetski Guide inside course-review-app.",
+        reason: "This task edits CLS ID Hub code, tracker views, Jetski Guide, or the GSS helper extension and bookmarklet inside course-review-app.",
         skills: ["ui-plugin-development"],
       });
     }
 
-    // 3. Google Vids / video production
-    if (/\b(google vids|vids|mp4|animation|voiceover|storyboard|video edit|video production)\b/.test(low)) {
+    // 3. Google Skills Studio (GSS) course authoring
+    if (/\b(gss|google skills studio|skills studio|skills-studio)\b/.test(low)) {
       return makeResult({
-        key: "no-project",
-        label: "No Project (Google Drive)",
-        projectObj: null,
-        reason: "Google Vids and slide timing prep live in Google Drive, so No Project keeps your chat clean. Switch to a local Project only if auditing exported MP4 files on disk.",
-        skills: ["gdrive", "gslides", "gdocs", "google-vids-animation-fix", "cls-master-style-guide"],
+        key: gssProj ? gssProj.id : "gss",
+        label: gssProj ? gssProj.name : "Google Skills Studio",
+        projectObj: gssProj,
+        reason: gssProj
+          ? "This task authors or reviews Google Skills Studio course content inside Courses/skills-studio (separate from GitHub)."
+          : "This task is for Google Skills Studio (Courses/skills-studio). Create the Google Skills Studio Project in Jetski to open it directly.",
+        skills: ["gdrive", "gdocs", "cls-master-style-guide", "cls-lesson-authoring-gate", "cls-id-pedagogical-review"],
       });
     }
 
-    // 4. Google Slides / decks
-    if (/\b(google slides|slide deck|slides|deck|speaker notes|slide production)\b/.test(low) && !/\b(stage|slide view|html|component catalog)\b/.test(low)) {
-      return makeResult({
-        key: "no-project",
-        label: "No Project (Google Drive)",
-        projectObj: null,
-        reason: "Slide decks live in Google Drive. Use No Project unless you are generating local illustration files first.",
-        skills: ["gdrive", "gslides", "gdocs", "cls-master-style-guide", "google-illustrator"],
-      });
-    }
-
-    // 5. HTML5 lessons / Partner Enablement GitHub / Component Catalog / Cloud Run / Bundle
-    if (/\b(html|html5|github|pls|partner enablement|component catalog|component library|component_catalog|stage mode|slide view|bundle|cloud run|preview|git push|pull request|commit|p-mragsd|p-mrkggd|p-gooapd|p-aidgpd|discovery questions|lesson-editor|lesson-html)\b/.test(low) && !/\b(launch announcement|shared drive|course map|course quiz)\b/.test(low)) {
+    // 4. Partner Enablement HTML5 lessons / GitHub / Component Catalog / Cloud Run / Bundle
+    if (/\b(html|html5|github|pls|partner enablement|component catalog|component library|component_catalog|stage mode|slide view|bundle|cloud run|preview|git push|pull request|commit|p-mragsd|p-mrkggd|p-gooapd|p-aidgpd|discovery questions|lesson-editor|lesson-html|blueprint)\b/.test(low)) {
       return makeResult({
         key: partnerProj ? partnerProj.id : "partner-repo",
-        label: partnerProj ? partnerProj.name : "Partner enablement github",
+        label: partnerProj ? partnerProj.name : "Partner Enablement Courses",
         projectObj: partnerProj,
-        reason: "This task touches HTML5 course pages, the Component Catalog, or GitHub branch commits inside Partner enablement github.",
+        reason: "This task works on Partner Enablement HTML5 lessons, synced Markdown and Google Docs, the Component Catalog, or GitHub commits.",
         skills: ["gdrive", "gdocs", "lesson-editor", "cls-master-style-guide", "cls-lesson-authoring-gate"],
       });
     }
 
-    // 6. Google Drive / Docs / Sheets / GSS / Scripts / Course Map / Quiz / Launch Announcement
-    if (/\b(drive\.google\.com|docs\.google\.com|sheets\.google\.com|shared drive|google drive|google doc|course map|course quiz|launch announcement|gss|google skills studio|course design doc|design doc|script|narration|outline|copyedit|cls style|pedagogical|email|gmail|calendar|chat)\b/.test(low)) {
+    // 5. Google Vids / video production (Drive Courses)
+    if (/\b(google vids|vids|mp4|animation|voiceover|storyboard|video edit|video production)\b/.test(low)) {
+      return makeResult({
+        key: driveProj ? driveProj.id : "drive-courses",
+        label: driveProj ? driveProj.name : "Drive Courses",
+        projectObj: driveProj,
+        reason: driveProj
+          ? "Google Vids and slide timing prep belong in Drive Courses (Courses/generic) with Google Drive and Slides tools."
+          : "Google Vids and slide timing prep belong in Drive Courses (Courses/generic). Create the Drive Courses Project in Jetski to open it directly.",
+        skills: ["gdrive", "gslides", "gdocs", "google-vids-animation-fix", "cls-master-style-guide"],
+      });
+    }
+
+    // 6. Google Slides / Drive courses / Docs / Course Map / Quiz / Launch Announcement
+    if (/\b(google slides|slide deck|slides|deck|speaker notes|slide production|drive\.google\.com|docs\.google\.com|sheets\.google\.com|shared drive|google drive|google doc|course map|course quiz|launch announcement|course design doc|design doc|script|narration|outline|copyedit|cls style|pedagogical)\b/.test(low)) {
+      return makeResult({
+        key: driveProj ? driveProj.id : "drive-courses",
+        label: driveProj ? driveProj.name : "Drive Courses",
+        projectObj: driveProj,
+        reason: driveProj
+          ? "This course authoring task uses Google Docs, Sheets, or Slides and fits cleanly in Drive Courses (Courses/generic)."
+          : "This course authoring task fits Drive Courses (Courses/generic). Create the Drive Courses Project in Jetski, or use No Project for a one-off Drive edit.",
+        skills: ["gdrive", "gdocs", "gslides", "gsheets", "cls-master-style-guide", "cls-lesson-authoring-gate"],
+      });
+    }
+
+    // 7. Generic chat, email, calendar, Chat
+    if (/\b(email|gmail|calendar|gcalendar|google chat|gchat|quick question|brainstorm)\b/.test(low)) {
       return makeResult({
         key: "no-project",
-        label: "No Project (Google Drive)",
+        label: "No Project (Generic chat)",
         projectObj: null,
-        reason: "All files for this task live in Google Drive and Google Workspace, so a No Project chat is the cleanest choice (no local repository needed).",
-        skills: ["gdrive", "gdocs", "gsheets", "cls-master-style-guide", "cls-lesson-authoring-gate", "cls-id-pedagogical-review"],
+        reason: "Use No Project for general chat, Gmail, Calendar, or quick questions so no course or app repo loads into context.",
+        skills: ["gmail", "gcalendar", "gchat"],
       });
     }
 
     // Fallback: use current page context
-    if (pageCtx.pageKey === "catalog" || pageCtx.pageKey === "viewer") {
+    if (pageCtx.pageKey === "catalog" || pageCtx.pageKey === "viewer" || pageCtx.pageKey === "blueprint") {
       return makeResult({
         key: partnerProj ? partnerProj.id : "partner-repo",
-        label: partnerProj ? partnerProj.name : "Partner enablement github",
+        label: partnerProj ? partnerProj.name : "Partner Enablement Courses",
         projectObj: partnerProj,
-        reason: `Based on your current page (${pageCtx.label}), Partner enablement github is the closest match. Mention Drive, GSS, Vids, or Hub UI if you want a different project.`,
+        reason: `Based on your current page (${pageCtx.label}), ${partnerProj ? partnerProj.name : "Partner Enablement Courses"} is the closest match. Mention GSS, Drive, Vids, or Hub UI for another project.`,
         skills: ["lesson-editor", "cls-master-style-guide", "gdocs"],
       });
     }
 
     return makeResult({
       key: "no-project",
-      label: "No Project (Google Drive)",
+      label: "No Project (Generic chat)",
       projectObj: null,
-      reason: "Start in No Project for general research or Google Workspace work, or mention a local repo (HTML5 course, Component Catalog, or Hub UI) to target a local Project.",
+      reason: "Start in No Project for general chat, or mention Partner Enablement, GSS, Drive/Slides/Vids, or CLS ID Hub to target a specific Project.",
       skills: ["gdrive", "gdocs", "cls-master-style-guide"],
     });
   }
@@ -456,7 +489,7 @@
       ui.currentProjSelect.innerHTML = "";
       const opts = [
         { value: "__unknown__", label: "Not set" },
-        { value: "no-project", label: "No Project (Google Drive)" },
+        { value: "no-project", label: "No Project (Generic chat)" },
         ...projects.map((p) => ({ value: p.id, label: p.name })),
       ];
       opts.forEach((o) => {
@@ -475,7 +508,7 @@
       noProjLink.href = boxUrl;
       noProjLink.target = "_blank";
       noProjLink.rel = "noopener";
-      noProjLink.innerHTML = `<span>No Project (Google Drive and Docs)</span><span class="jd-jump-sub">Open</span>`;
+      noProjLink.innerHTML = `<span>No Project (Generic chat)</span><span class="jd-jump-sub">Open</span>`;
       ui.projectsList.appendChild(noProjLink);
 
       projects.forEach((p) => {
@@ -484,7 +517,9 @@
         a.href = p.open_url;
         a.target = "_blank";
         a.rel = "noopener";
-        const folderHint = (p.folders && p.folders[0]) ? p.folders[0].split("/").pop() : "Local project";
+        const folderHint = (p.folders && p.folders.length > 1)
+          ? `${p.folders.length} folders`
+          : ((p.folders && p.folders[0]) ? p.folders[0].split("/").pop() : "Local project");
         a.innerHTML = `<span>${escapeHtml(p.name)}</span><span class="jd-jump-sub">${escapeHtml(folderHint)}</span>`;
         ui.projectsList.appendChild(a);
       });
