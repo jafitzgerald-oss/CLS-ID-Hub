@@ -1449,6 +1449,140 @@ body {
   margin-top: 4px;
 }
 
+.pr-solution-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.pr-solution-head .pr-col-label {
+  margin-bottom: 0;
+}
+
+.pr-sol-hint {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--pr-ink-sec);
+}
+
+.pr-solution-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.pr-sol-action-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 6px 8px;
+  margin-left: -8px;
+  margin-right: -8px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--pr-ink);
+  transition: background 0.12s ease;
+}
+
+.pr-sol-action-item:hover:not(.is-disabled) {
+  background: #eef4ff;
+}
+
+.pr-sol-action-item.is-checked {
+  background: #e8f0fe;
+  color: #122c7a;
+}
+
+.pr-finding-row.is-resolved .pr-sol-action-item.is-checked {
+  background: #dcfce7;
+  color: #0b5225;
+}
+
+.pr-sol-action-item.is-disabled {
+  cursor: default;
+}
+
+.pr-sol-action-check {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  flex-shrink: 0;
+  accent-color: var(--pr-blue);
+  cursor: pointer;
+}
+
+.pr-sol-action-check:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.pr-sol-action-text {
+  font-size: 1rem;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.pr-edit-actions-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--pr-border);
+}
+
+.pr-edit-actions-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pr-edit-sol-actions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pr-edit-sol-action-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pr-edit-sol-action-row .pr-sol-action-check {
+  margin-top: 0;
+}
+
+.pr-edit-sol-action-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.pr-edit-sol-remove-btn {
+  color: var(--pr-red);
+  border-color: var(--pr-border-strong);
+  font-size: 1.25rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.pr-edit-sol-remove-btn:hover:not(:disabled) {
+  background: var(--pr-red-soft);
+  border-color: var(--pr-red);
+  color: var(--pr-red);
+}
+
+.pr-edit-actions-empty {
+  font-size: 1rem;
+  color: var(--pr-ink-sec);
+  line-height: 1.45;
+}
+
 /* Finding card icon action buttons (Edit, Cut, Undo) + AAA tooltips */
 .pr-icon-act-btn {
   position: relative;
@@ -1766,6 +1900,104 @@ body {
 
 .pr-modal--sm { max-width: 440px; }
 .pr-modal--lg { max-width: 780px; }
+.pr-modal--xl { max-width: 900px; }
+
+/* Split Finding Modal */
+.pr-split-source-box {
+  border: 1px solid var(--pr-border);
+  border-radius: 10px;
+  background: var(--pr-subtle);
+  padding: 10px 14px;
+}
+
+.pr-split-source-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 1rem;
+  color: var(--pr-ink);
+  list-style: none;
+}
+
+.pr-split-source-summary::-webkit-details-marker {
+  display: none;
+}
+
+.pr-split-source-hint {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--pr-blue);
+  flex-shrink: 0;
+}
+
+.pr-split-source-body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--pr-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 1rem;
+  color: var(--pr-ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pr-split-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pr-split-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pr-split-item-card {
+  border: 1px solid var(--pr-border-strong);
+  border-radius: 10px;
+  background: var(--pr-surface);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pr-split-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--pr-border);
+}
+
+.pr-split-item-num {
+  font-family: var(--font-brand);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--pr-blue);
+}
+
+.pr-split-item-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pr-split-modal-foot {
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
 
 .pr-modal-head {
   padding: 16px 20px;

@@ -515,6 +515,17 @@
     quickEditBar: document.getElementById("quick-edit-bar"),
     quickEditBarText: document.getElementById("quick-edit-bar-text"),
     quickEditCountPill: document.getElementById("quick-edit-count-pill"),
+    quickEditBoldBtn: document.getElementById("quick-edit-bold-btn"),
+    quickEditLinkBtn: document.getElementById("quick-edit-link-btn"),
+    quickEditLinkBtnLabel: document.getElementById("quick-edit-link-btn-label"),
+    quickEditLinkPopover: document.getElementById("quick-edit-link-popover"),
+    quickEditLinkForm: document.getElementById("quick-edit-link-form"),
+    quickEditLinkText: document.getElementById("quick-edit-link-text"),
+    quickEditLinkUrl: document.getElementById("quick-edit-link-url"),
+    quickEditLinkError: document.getElementById("quick-edit-link-error"),
+    quickEditLinkApply: document.getElementById("quick-edit-link-apply"),
+    quickEditLinkRemove: document.getElementById("quick-edit-link-remove"),
+    quickEditLinkCancel: document.getElementById("quick-edit-link-cancel"),
     quickEditRevertBtn: document.getElementById("quick-edit-revert-btn"),
     quickEditSaveBtn: document.getElementById("quick-edit-save-btn"),
     quickEditDoneBtn: document.getElementById("quick-edit-done-btn"),
@@ -4401,6 +4412,451 @@
     return "";
   }
 
+  const quickEditSession = {
+    doc: null,
+    activeEl: null,
+    preFocusHtml: "",
+    linkPopoverOpen: false,
+    savedRange: null,
+    savedAnchor: null,
+    savedInitialText: "",
+  };
+
+  function normalizeSemanticTagsInEl(rootEl) {
+    if (!rootEl) return;
+    const ownerDoc = rootEl.ownerDocument || document;
+    rootEl.querySelectorAll("b, i").forEach((node) => {
+      const replacement = ownerDoc.createElement(node.tagName === "B" ? "strong" : "em");
+      while (node.firstChild) replacement.appendChild(node.firstChild);
+      node.replaceWith(replacement);
+    });
+    rootEl.querySelectorAll("span").forEach((span) => {
+      const hasSemantic = Array.from(span.attributes).some(
+        (attr) =>
+          attr.name !== "style" &&
+          attr.name !== "contenteditable" &&
+          !attr.name.startsWith("data-crh-")
+      );
+      if (hasSemantic) return;
+      const styleText = (span.getAttribute("style") || "").toLowerCase();
+      if (/font-weight\s*:\s*(?:bold|[6-9]00)\b/.test(styleText)) {
+        const strong = ownerDoc.createElement("strong");
+        while (span.firstChild) strong.appendChild(span.firstChild);
+        span.replaceWith(strong);
+      } else {
+        const frag = ownerDoc.createDocumentFragment();
+        while (span.firstChild) frag.appendChild(span.firstChild);
+        span.replaceWith(frag);
+      }
+    });
+  }
+
+  function serializeQuickEditHtml(el) {
+    if (!el) return "";
+    const clone = el.cloneNode(true);
+    normalizeSemanticTagsInEl(clone);
+    clone.querySelectorAll("*").forEach((node) => {
+      node.removeAttribute("contenteditable");
+      node.removeAttribute("spellcheck");
+      Array.from(node.attributes).forEach((attr) => {
+        if (attr.name.startsWith("data-crh-")) node.removeAttribute(attr.name);
+      });
+      if (node.tagName === "STRONG" || node.tagName === "EM" || node.tagName === "A") {
+        node.removeAttribute("style");
+      }
+      if (node.tagName === "A") {
+        const href = (node.getAttribute("href") || "").trim();
+        if (/^https?:\/\//i.test(href)) {
+          node.setAttribute("target", "_blank");
+          node.setAttribute("rel", "noopener noreferrer");
+        } else {
+          node.removeAttribute("target");
+          node.removeAttribute("rel");
+        }
+      }
+    });
+    const walker = (clone.ownerDocument || document).createTreeWalker(clone, NodeFilter.SHOW_TEXT);
+    let txtNode;
+    while ((txtNode = walker.nextNode())) {
+      if (txtNode.parentElement && txtNode.parentElement.closest("code, kbd")) continue;
+      if (txtNode.nodeValue && txtNode.nodeValue.includes("\u00a0")) {
+        txtNode.nodeValue = txtNode.nodeValue.replace(/\u00a0/g, " ");
+      }
+    }
+    return clone.innerHTML.trim();
+  }
+
+  function normalizeQuickEditHtmlForCompare(htmlStr) {
+    return String(htmlStr || "")
+      .replace(/\u00a0|&nbsp;/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function getQuickEditFormattingSignature(el) {
+    if (!el) return "";
+    const parts = [];
+    el.querySelectorAll("strong, b, em, i, a").forEach((node) => {
+      if (node.closest(".glossary-card, .cite-popover, sup")) return;
+      const tag = node.tagName === "B" ? "strong" : node.tagName === "I" ? "em" : node.tagName.toLowerCase();
+      const href = tag === "a" ? (node.getAttribute("href") || "").trim() : "";
+      const txt = getCleanVisibleText(node);
+      parts.push(`${tag}|${href}|${txt}`);
+    });
+    return parts.join("\n");
+  }
+
+  function getSelectionAnchorInEditable(doc, activeEl) {
+    if (!doc || !activeEl) return null;
+    const sel = doc.getSelection ? doc.getSelection() : null;
+    if (!sel || sel.rangeCount === 0) return null;
+    const range = sel.getRangeAt(0);
+    if (!activeEl.contains(range.commonAncestorContainer)) return null;
+    const checkNode = (node) => {
+      const elem = node && node.nodeType === 1 ? node : node && node.parentElement ? node.parentElement : null;
+      if (!elem || !activeEl.contains(elem)) return null;
+      const a = elem.closest("a");
+      if (!a || !activeEl.contains(a) || a.closest("sup, .glossary-card, .cite-popover")) return null;
+      return a;
+    };
+    const fromCommon = checkNode(range.commonAncestorContainer);
+    if (fromCommon) return fromCommon;
+    const fromStart = checkNode(range.startContainer);
+    if (fromStart) return fromStart;
+    return checkNode(range.endContainer);
+  }
+
+  function isSelectionBoldInEditable(doc, activeEl) {
+    if (!doc || !activeEl) return false;
+    const sel = doc.getSelection ? doc.getSelection() : null;
+    if (!sel || sel.rangeCount === 0) return false;
+    const range = sel.getRangeAt(0);
+    if (!activeEl.contains(range.commonAncestorContainer)) return false;
+    try {
+      if (typeof doc.queryCommandState === "function" && doc.queryCommandState("bold")) {
+        return true;
+      }
+    } catch (_) {}
+    const node = range.commonAncestorContainer;
+    const elem = node && node.nodeType === 1 ? node : node && node.parentElement ? node.parentElement : null;
+    if (!elem || !activeEl.contains(elem)) return false;
+    const strong = elem.closest("strong, b");
+    return Boolean(strong && activeEl.contains(strong));
+  }
+
+  function updateQuickEditFormatToolbar() {
+    if (!els.quickEditBoldBtn || !els.quickEditLinkBtn) return;
+    const doc = quickEditSession.doc;
+    const activeEl = quickEditSession.activeEl;
+    const hasActive = Boolean(state.quickEditOpen && doc && activeEl && activeEl.isConnected);
+    els.quickEditBoldBtn.disabled = !hasActive;
+    els.quickEditLinkBtn.disabled = !hasActive;
+
+    if (!hasActive) {
+      els.quickEditBoldBtn.classList.remove("is-active");
+      els.quickEditBoldBtn.setAttribute("aria-pressed", "false");
+      els.quickEditLinkBtn.classList.remove("is-active");
+      els.quickEditLinkBtn.setAttribute("aria-pressed", "false");
+      if (els.quickEditLinkBtnLabel) els.quickEditLinkBtnLabel.textContent = "Link";
+      return;
+    }
+
+    const boldOn = isSelectionBoldInEditable(doc, activeEl);
+    els.quickEditBoldBtn.classList.toggle("is-active", boldOn);
+    els.quickEditBoldBtn.setAttribute("aria-pressed", String(boldOn));
+
+    const anchor = quickEditSession.linkPopoverOpen
+      ? quickEditSession.savedAnchor
+      : getSelectionAnchorInEditable(doc, activeEl);
+    const linkOn = Boolean(anchor || quickEditSession.linkPopoverOpen);
+    els.quickEditLinkBtn.classList.toggle("is-active", linkOn);
+    els.quickEditLinkBtn.setAttribute("aria-pressed", String(linkOn));
+    if (els.quickEditLinkBtnLabel) {
+      els.quickEditLinkBtnLabel.textContent = anchor ? "Edit link" : "Link";
+    }
+  }
+
+  function syncEditableElState(el) {
+    if (!el || !el.isConnected) return;
+    const key = el.dataset.crhBlockKey || "";
+    const origText = el.dataset.crhOrigText || "";
+    const origHtml = el.dataset.crhOrigHtml || "";
+    const origNormHtml = el.dataset.crhOrigNormHtml || normalizeQuickEditHtmlForCompare(origHtml);
+    const origFmt = el.dataset.crhOrigFmt || "";
+    const newText = getCleanVisibleText(el);
+    const newHtml = serializeQuickEditHtml(el);
+    const newNormHtml = normalizeQuickEditHtmlForCompare(newHtml);
+    const curFmt = getQuickEditFormattingSignature(el);
+    const formattingChanged =
+      newNormHtml !== origNormHtml &&
+      (el.dataset.crhFmtDirty === "1" || curFmt !== origFmt || newText === origText);
+
+    if (!origText || (newText === origText && newNormHtml === origNormHtml)) {
+      if (state.inlineEdits.has(key)) {
+        state.inlineEdits.delete(key);
+      }
+      delete el.dataset.crhEdited;
+      delete el.dataset.crhFmtDirty;
+    } else {
+      state.inlineEdits.set(key, {
+        id: key,
+        el,
+        oldText: origText,
+        newText,
+        originalHtml: origHtml,
+        newHtml,
+        formattingChanged,
+        sectionHeading: getSectionHeadingForEl(el),
+        tagName: el.tagName.toLowerCase(),
+      });
+      el.dataset.crhEdited = "1";
+    }
+    updateQuickEditUi();
+  }
+
+  function commitEditableEl(el) {
+    if (!el || el.getAttribute("contenteditable") !== "true") return;
+    normalizeSemanticTagsInEl(el);
+    el.removeAttribute("contenteditable");
+    syncEditableElState(el);
+    if (quickEditSession.activeEl === el) {
+      quickEditSession.activeEl = null;
+    }
+    updateQuickEditFormatToolbar();
+  }
+
+  function normalizeQuickEditUrl(rawUrl) {
+    const trimmed = String(rawUrl || "").trim();
+    if (!trimmed) {
+      return { ok: false, url: "", error: "Enter a URL to apply this hyperlink." };
+    }
+    if (/^(?:javascript|data|vbscript):/i.test(trimmed)) {
+      return { ok: false, url: "", error: "That URL scheme is not allowed. Use https://, http://, /, #, or mailto:." };
+    }
+    let normalized = trimmed;
+    if (!/^(?:https?:\/\/|\/|#|mailto:)/i.test(normalized)) {
+      if (/^[a-z0-9.-]+\.[a-z]{2,}(?:[/:?#].*)?$/i.test(normalized)) {
+        normalized = `https://${normalized}`;
+      } else {
+        return { ok: false, url: "", error: "Enter a valid https://, http://, /, #, or mailto: URL." };
+      }
+    }
+    return { ok: true, url: normalized, error: "" };
+  }
+
+  function closeQuickEditLinkPopover({ restoreFocus = true } = {}) {
+    if (!els.quickEditLinkPopover) return;
+    els.quickEditLinkPopover.classList.add("hidden");
+    if (els.quickEditLinkError) {
+      els.quickEditLinkError.textContent = "";
+      els.quickEditLinkError.classList.add("hidden");
+    }
+    quickEditSession.linkPopoverOpen = false;
+    const doc = quickEditSession.doc;
+    const activeEl = quickEditSession.activeEl;
+    const savedRange = quickEditSession.savedRange;
+    quickEditSession.savedRange = null;
+    quickEditSession.savedAnchor = null;
+    quickEditSession.savedInitialText = "";
+
+    if (restoreFocus && doc && activeEl && activeEl.isConnected) {
+      activeEl.focus();
+      if (savedRange) {
+        try {
+          const sel = doc.getSelection ? doc.getSelection() : null;
+          if (sel) {
+            sel.removeAllRanges();
+            sel.addRange(savedRange);
+          }
+        } catch (_) {}
+      }
+    }
+    updateQuickEditFormatToolbar();
+  }
+
+  function openQuickEditLinkPopover() {
+    const doc = quickEditSession.doc;
+    const activeEl = quickEditSession.activeEl;
+    if (!state.quickEditOpen || !doc || !activeEl || !activeEl.isConnected || !els.quickEditLinkPopover) {
+      return;
+    }
+    const sel = doc.getSelection ? doc.getSelection() : null;
+    let range = null;
+    if (sel && sel.rangeCount > 0) {
+      const candidate = sel.getRangeAt(0);
+      if (activeEl.contains(candidate.commonAncestorContainer)) {
+        range = candidate.cloneRange();
+      }
+    }
+    const anchor = getSelectionAnchorInEditable(doc, activeEl);
+    const initialText = anchor ? (anchor.textContent || "") : range ? range.toString() : "";
+    const initialUrl = anchor ? anchor.getAttribute("href") || "" : "";
+
+    quickEditSession.linkPopoverOpen = true;
+    quickEditSession.savedRange = range;
+    quickEditSession.savedAnchor = anchor;
+    quickEditSession.savedInitialText = initialText;
+
+    if (els.quickEditLinkText) els.quickEditLinkText.value = initialText;
+    if (els.quickEditLinkUrl) els.quickEditLinkUrl.value = initialUrl;
+    if (els.quickEditLinkApply) {
+      els.quickEditLinkApply.textContent = anchor ? "Update link" : "Apply link";
+    }
+    if (els.quickEditLinkRemove) {
+      els.quickEditLinkRemove.classList.toggle("hidden", !anchor);
+    }
+    if (els.quickEditLinkError) {
+      els.quickEditLinkError.textContent = "";
+      els.quickEditLinkError.classList.add("hidden");
+    }
+    els.quickEditLinkPopover.classList.remove("hidden");
+    updateQuickEditFormatToolbar();
+
+    if (!initialText.trim() && els.quickEditLinkText) {
+      els.quickEditLinkText.focus();
+    } else if (els.quickEditLinkUrl) {
+      els.quickEditLinkUrl.focus();
+      els.quickEditLinkUrl.select();
+    }
+  }
+
+  function setQuickEditLinkAttrs(anchorEl, url) {
+    anchorEl.setAttribute("href", url);
+    if (/^https?:\/\//i.test(url)) {
+      anchorEl.setAttribute("target", "_blank");
+      anchorEl.setAttribute("rel", "noopener noreferrer");
+    } else {
+      anchorEl.removeAttribute("target");
+      anchorEl.removeAttribute("rel");
+    }
+  }
+
+  function applyQuickEditLinkFromPopover(e) {
+    if (e) e.preventDefault();
+    const doc = quickEditSession.doc;
+    const activeEl = quickEditSession.activeEl;
+    if (!doc || !activeEl || !activeEl.isConnected) {
+      closeQuickEditLinkPopover({ restoreFocus: false });
+      return;
+    }
+    const parsed = normalizeQuickEditUrl(els.quickEditLinkUrl ? els.quickEditLinkUrl.value : "");
+    if (!parsed.ok) {
+      if (els.quickEditLinkError) {
+        els.quickEditLinkError.textContent = parsed.error;
+        els.quickEditLinkError.classList.remove("hidden");
+      }
+      if (els.quickEditLinkUrl) els.quickEditLinkUrl.focus();
+      return;
+    }
+
+    const desiredText = els.quickEditLinkText ? els.quickEditLinkText.value : "";
+    const textModified = desiredText !== quickEditSession.savedInitialText;
+    let targetAnchor = quickEditSession.savedAnchor;
+
+    if (targetAnchor && targetAnchor.isConnected && activeEl.contains(targetAnchor)) {
+      setQuickEditLinkAttrs(targetAnchor, parsed.url);
+      if (textModified && desiredText.trim()) {
+        targetAnchor.textContent = desiredText;
+      }
+    } else {
+      const a = doc.createElement("a");
+      setQuickEditLinkAttrs(a, parsed.url);
+      const range = quickEditSession.savedRange;
+      if (range && activeEl.contains(range.commonAncestorContainer)) {
+        if (!range.collapsed) {
+          if (textModified && desiredText.trim()) {
+            range.deleteContents();
+            a.textContent = desiredText;
+          } else {
+            const frag = range.extractContents();
+            // Avoid illegal nested <a> inside <a>
+            frag.querySelectorAll("a").forEach((nestedA) => {
+              const innerFrag = doc.createDocumentFragment();
+              while (nestedA.firstChild) innerFrag.appendChild(nestedA.firstChild);
+              nestedA.replaceWith(innerFrag);
+            });
+            a.appendChild(frag);
+          }
+          range.insertNode(a);
+        } else {
+          a.textContent = desiredText.trim() || parsed.url;
+          range.insertNode(a);
+        }
+      } else {
+        a.textContent = desiredText.trim() || parsed.url;
+        activeEl.appendChild(doc.createTextNode(" "));
+        activeEl.appendChild(a);
+      }
+      targetAnchor = a;
+    }
+
+    activeEl.dataset.crhFmtDirty = "1";
+    closeQuickEditLinkPopover({ restoreFocus: false });
+    activeEl.focus();
+    try {
+      const sel = doc.getSelection ? doc.getSelection() : null;
+      if (sel && targetAnchor && targetAnchor.isConnected) {
+        const afterRange = doc.createRange();
+        afterRange.setStartAfter(targetAnchor);
+        afterRange.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(afterRange);
+      }
+    } catch (_) {}
+    syncEditableElState(activeEl);
+    updateQuickEditFormatToolbar();
+  }
+
+  function removeQuickEditLinkFromPopover() {
+    const doc = quickEditSession.doc;
+    const activeEl = quickEditSession.activeEl;
+    const anchor = quickEditSession.savedAnchor;
+    if (!doc || !activeEl || !anchor || !anchor.isConnected || !activeEl.contains(anchor)) {
+      closeQuickEditLinkPopover({ restoreFocus: true });
+      return;
+    }
+    const parent = anchor.parentNode;
+    const lastMoved = anchor.lastChild;
+    while (anchor.firstChild) {
+      parent.insertBefore(anchor.firstChild, anchor);
+    }
+    anchor.remove();
+    activeEl.dataset.crhFmtDirty = "1";
+    closeQuickEditLinkPopover({ restoreFocus: false });
+    activeEl.focus();
+    try {
+      const sel = doc.getSelection ? doc.getSelection() : null;
+      if (sel && lastMoved && lastMoved.isConnected) {
+        const afterRange = doc.createRange();
+        afterRange.setStartAfter(lastMoved);
+        afterRange.collapse(true);
+        sel.removeAllRanges();
+        sel.addRange(afterRange);
+      }
+    } catch (_) {}
+    syncEditableElState(activeEl);
+    updateQuickEditFormatToolbar();
+  }
+
+  function toggleQuickEditBold() {
+    const doc = quickEditSession.doc;
+    const activeEl = quickEditSession.activeEl;
+    if (!state.quickEditOpen || !doc || !activeEl || !activeEl.isConnected) return;
+    if (quickEditSession.linkPopoverOpen) {
+      closeQuickEditLinkPopover({ restoreFocus: true });
+    }
+    activeEl.focus();
+    try {
+      doc.execCommand("styleWithCSS", false, false);
+    } catch (_) {}
+    try {
+      doc.execCommand("bold", false, null);
+    } catch (_) {}
+    activeEl.dataset.crhFmtDirty = "1";
+    syncEditableElState(activeEl);
+    updateQuickEditFormatToolbar();
+  }
+
   function updateQuickEditUi() {
     const count = state.inlineEdits.size;
     els.quickEditBtn.classList.toggle("is-active", state.quickEditOpen);
@@ -4411,6 +4867,7 @@
     els.quickEditCountPill.textContent = `${count} edit${count === 1 ? "" : "s"}`;
     els.quickEditRevertBtn.disabled = count === 0;
     els.quickEditSaveBtn.disabled = count === 0;
+    updateQuickEditFormatToolbar();
     syncTopbarMenusUi();
   }
 
@@ -4426,6 +4883,12 @@
 
   function setQuickEditOpen(wantOpen, { announce = false } = {}) {
     const next = Boolean(wantOpen);
+    if (!next) {
+      closeQuickEditLinkPopover({ restoreFocus: false });
+      if (quickEditSession.activeEl) {
+        commitEditableEl(quickEditSession.activeEl);
+      }
+    }
     if (next && state.htmlEditOpen) {
       setHtmlEditOpen(false, { announce: false });
     }
@@ -4444,7 +4907,7 @@
     syncIframeOverlayClasses();
     updateQuickEditUi();
     if (announce) {
-      showToast(next ? "Quick edit on — click any text on the page to edit" : "Quick edit off");
+      showToast(next ? "Quick edit on: click any text on the page to edit" : "Quick edit off");
     }
   }
 
@@ -4453,15 +4916,20 @@
     if (confirm && !window.confirm(`Revert all ${state.inlineEdits.size} Quick Edit change${state.inlineEdits.size === 1 ? "" : "s"} on this page?`)) {
       return;
     }
+    closeQuickEditLinkPopover({ restoreFocus: false });
     state.inlineEdits.forEach((entry) => {
       if (entry.el && entry.el.isConnected) {
         entry.el.innerHTML = entry.originalHtml;
         delete entry.el.dataset.crhEdited;
         delete entry.el.dataset.crhOrigText;
         delete entry.el.dataset.crhOrigHtml;
+        delete entry.el.dataset.crhOrigNormHtml;
+        delete entry.el.dataset.crhOrigFmt;
+        delete entry.el.dataset.crhFmtDirty;
         entry.el.removeAttribute("contenteditable");
       }
     });
+    quickEditSession.activeEl = null;
     state.inlineEdits.clear();
     updateQuickEditUi();
     if (!silent) showToast("Reverted Quick Edit changes");
@@ -4547,11 +5015,14 @@
       doc.head.appendChild(style);
     }
 
+    quickEditSession.doc = doc;
     if (doc.documentElement.dataset.crhBridgeBound === "1") {
       syncIframeOverlayClasses();
       return;
     }
     doc.documentElement.dataset.crhBridgeBound = "1";
+    quickEditSession.activeEl = null;
+    closeQuickEditLinkPopover({ restoreFocus: false });
 
     const root = doc.querySelector("main") || doc.body;
     const excludedClosest =
@@ -4610,38 +5081,6 @@
       el.dataset.crhSwappable = "1";
     });
 
-    let activeEl = null;
-    let preFocusHtml = "";
-
-    const commitEditableEl = (el) => {
-      if (!el || el.getAttribute("contenteditable") !== "true") return;
-      el.removeAttribute("contenteditable");
-      const key = el.dataset.crhBlockKey || "";
-      const origText = el.dataset.crhOrigText || "";
-      const origHtml = el.dataset.crhOrigHtml || "";
-      const newText = getCleanVisibleText(el);
-
-      if (!origText || newText === origText) {
-        if (state.inlineEdits.has(key)) {
-          state.inlineEdits.delete(key);
-        }
-        delete el.dataset.crhEdited;
-      } else {
-        state.inlineEdits.set(key, {
-          id: key,
-          el,
-          oldText: origText,
-          newText,
-          originalHtml: origHtml,
-          sectionHeading: getSectionHeadingForEl(el),
-          tagName: el.tagName.toLowerCase(),
-        });
-        el.dataset.crhEdited = "1";
-      }
-      if (activeEl === el) activeEl = null;
-      updateQuickEditUi();
-    };
-
     doc.addEventListener(
       "click",
       (e) => {
@@ -4691,24 +5130,35 @@
         }
 
         if (state.quickEditOpen) {
+          if (quickEditSession.linkPopoverOpen) {
+            closeQuickEditLinkPopover({ restoreFocus: false });
+          }
           const target = e.target && e.target.closest ? e.target.closest("[data-crh-editable='1']") : null;
-          if (!target) return;
+          if (!target) {
+            if (quickEditSession.activeEl) {
+              commitEditableEl(quickEditSession.activeEl);
+            }
+            return;
+          }
           if (e.target.closest("a")) {
             e.preventDefault();
           }
           if (target.getAttribute("contenteditable") !== "true") {
-            if (activeEl && activeEl !== target) {
-              commitEditableEl(activeEl);
+            if (quickEditSession.activeEl && quickEditSession.activeEl !== target) {
+              commitEditableEl(quickEditSession.activeEl);
             }
             if (!target.dataset.crhOrigText) {
               target.dataset.crhOrigText = getCleanVisibleText(target);
               target.dataset.crhOrigHtml = target.innerHTML;
+              target.dataset.crhOrigNormHtml = normalizeQuickEditHtmlForCompare(serializeQuickEditHtml(target));
+              target.dataset.crhOrigFmt = getQuickEditFormattingSignature(target);
             }
-            preFocusHtml = target.innerHTML;
-            activeEl = target;
+            quickEditSession.preFocusHtml = target.innerHTML;
+            quickEditSession.activeEl = target;
             target.setAttribute("contenteditable", "true");
             target.focus();
           }
+          updateQuickEditFormatToolbar();
           return;
         }
 
@@ -4738,6 +5188,9 @@
     );
 
     doc.addEventListener("mouseup", () => {
+      if (state.quickEditOpen && quickEditSession.activeEl) {
+        updateQuickEditFormatToolbar();
+      }
       if (!state.reviewPickMode) return;
       const sel = doc.getSelection ? doc.getSelection() : null;
       const selText = sel ? sel.toString().trim() : "";
@@ -4760,15 +5213,32 @@
       } catch (_) {}
     });
 
+    doc.addEventListener("selectionchange", () => {
+      if (state.quickEditOpen && quickEditSession.activeEl && !quickEditSession.linkPopoverOpen) {
+        updateQuickEditFormatToolbar();
+      }
+    });
+
+    doc.addEventListener(
+      "input",
+      () => {
+        if (!state.quickEditOpen || !quickEditSession.activeEl) return;
+        syncEditableElState(quickEditSession.activeEl);
+        updateQuickEditFormatToolbar();
+      },
+      true
+    );
+
     doc.addEventListener(
       "paste",
       (e) => {
-        if (!state.quickEditOpen || !activeEl) return;
+        if (!state.quickEditOpen || !quickEditSession.activeEl) return;
         e.preventDefault();
         const plain = (e.clipboardData || window.clipboardData).getData("text/plain");
         if (typeof doc.execCommand === "function") {
           doc.execCommand("insertText", false, plain);
         }
+        syncEditableElState(quickEditSession.activeEl);
       },
       true
     );
@@ -4777,25 +5247,38 @@
       "keydown",
       (e) => {
         if (!state.quickEditOpen) return;
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        const lowerKey = (e.key || "").toLowerCase();
+        if ((e.ctrlKey || e.metaKey) && lowerKey === "s") {
           e.preventDefault();
-          if (activeEl) commitEditableEl(activeEl);
+          closeQuickEditLinkPopover({ restoreFocus: false });
+          if (quickEditSession.activeEl) commitEditableEl(quickEditSession.activeEl);
           openQuickEditDiffModal();
           return;
         }
+        const activeEl = quickEditSession.activeEl;
         if (!activeEl) return;
+        if ((e.ctrlKey || e.metaKey) && lowerKey === "b") {
+          e.preventDefault();
+          toggleQuickEditBold();
+          return;
+        }
+        if ((e.ctrlKey || e.metaKey) && lowerKey === "k") {
+          e.preventDefault();
+          openQuickEditLinkPopover();
+          return;
+        }
         if (e.key === "Escape") {
           e.preventDefault();
-          activeEl.innerHTML = preFocusHtml;
+          if (quickEditSession.linkPopoverOpen) {
+            closeQuickEditLinkPopover({ restoreFocus: true });
+            return;
+          }
+          activeEl.innerHTML = quickEditSession.preFocusHtml;
           activeEl.removeAttribute("contenteditable");
           const canceled = activeEl;
-          activeEl = null;
-          const key = canceled.dataset.crhBlockKey || "";
-          if (getCleanVisibleText(canceled) === (canceled.dataset.crhOrigText || "")) {
-            state.inlineEdits.delete(key);
-            delete canceled.dataset.crhEdited;
-          }
-          updateQuickEditUi();
+          quickEditSession.activeEl = null;
+          syncEditableElState(canceled);
+          updateQuickEditFormatToolbar();
           return;
         }
         if (
@@ -4810,9 +5293,19 @@
     );
 
     doc.addEventListener(
+      "keyup",
+      () => {
+        if (state.quickEditOpen && quickEditSession.activeEl) {
+          updateQuickEditFormatToolbar();
+        }
+      },
+      true
+    );
+
+    doc.addEventListener(
       "blur",
       (e) => {
-        if (!state.quickEditOpen) return;
+        if (!state.quickEditOpen || quickEditSession.linkPopoverOpen) return;
         const target = e.target;
         if (target && target.dataset && target.dataset.crhEditable === "1") {
           commitEditableEl(target);
@@ -6269,12 +6762,17 @@
   }
 
   async function openQuickEditDiffModal() {
-    try {
-      const iframeDoc = els.pageFrame.contentDocument;
-      if (iframeDoc && iframeDoc.activeElement && iframeDoc.activeElement.getAttribute("contenteditable") === "true") {
-        iframeDoc.activeElement.blur();
-      }
-    } catch (_) {}
+    closeQuickEditLinkPopover({ restoreFocus: false });
+    if (quickEditSession.activeEl) {
+      commitEditableEl(quickEditSession.activeEl);
+    } else {
+      try {
+        const iframeDoc = els.pageFrame.contentDocument;
+        if (iframeDoc && iframeDoc.activeElement && iframeDoc.activeElement.getAttribute("contenteditable") === "true") {
+          iframeDoc.activeElement.blur();
+        }
+      } catch (_) {}
+    }
 
     if (state.inlineEdits.size === 0) {
       showToast("No Quick Edit changes to save");
@@ -6289,6 +6787,9 @@
       id: e.id,
       old_text: e.oldText,
       new_text: e.newText,
+      old_html: e.originalHtml,
+      new_html: e.newHtml,
+      formatting_changed: Boolean(e.formattingChanged),
       section_heading: e.sectionHeading,
       tag_name: e.tagName,
     }));
@@ -11856,9 +12357,55 @@
     }
   });
 
+  if (els.quickEditBoldBtn) {
+    els.quickEditBoldBtn.addEventListener("mousedown", (e) => e.preventDefault());
+    els.quickEditBoldBtn.addEventListener("click", () => toggleQuickEditBold());
+  }
+  if (els.quickEditLinkBtn) {
+    els.quickEditLinkBtn.addEventListener("mousedown", (e) => e.preventDefault());
+    els.quickEditLinkBtn.addEventListener("click", () => {
+      if (quickEditSession.linkPopoverOpen) {
+        closeQuickEditLinkPopover({ restoreFocus: true });
+      } else {
+        openQuickEditLinkPopover();
+      }
+    });
+  }
+  if (els.quickEditLinkForm) {
+    els.quickEditLinkForm.addEventListener("submit", applyQuickEditLinkFromPopover);
+  }
+  if (els.quickEditLinkRemove) {
+    els.quickEditLinkRemove.addEventListener("click", removeQuickEditLinkFromPopover);
+  }
+  if (els.quickEditLinkCancel) {
+    els.quickEditLinkCancel.addEventListener("click", () => closeQuickEditLinkPopover({ restoreFocus: true }));
+  }
+  if (els.quickEditLinkPopover) {
+    els.quickEditLinkPopover.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeQuickEditLinkPopover({ restoreFocus: true });
+      }
+    });
+  }
+  document.addEventListener("mousedown", (e) => {
+    if (!quickEditSession.linkPopoverOpen || !els.quickEditLinkPopover) return;
+    if (
+      els.quickEditLinkPopover.contains(e.target) ||
+      (els.quickEditLinkBtn && els.quickEditLinkBtn.contains(e.target))
+    ) {
+      return;
+    }
+    closeQuickEditLinkPopover({ restoreFocus: false });
+  });
+
   els.quickEditRevertBtn.addEventListener("click", () => revertInlineEdits({ confirm: true }));
   els.quickEditSaveBtn.addEventListener("click", openQuickEditDiffModal);
   els.quickEditDoneBtn.addEventListener("click", () => {
+    closeQuickEditLinkPopover({ restoreFocus: false });
+    if (quickEditSession.activeEl) {
+      commitEditableEl(quickEditSession.activeEl);
+    }
     if (hasUnsavedInline()) {
       if (!window.confirm("Exit Quick Edit and discard your unsaved inline changes?")) return;
       revertInlineEdits({ confirm: false, silent: true });

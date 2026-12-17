@@ -175,6 +175,7 @@ Your team installs custom CLS skills, a review subagent, and CLS ID Hub on top o
 | `cls-master-style-guide` | CLS skill | Audits prose, titles, transcripts, and slides against all 9 CLS writing standards. |
 | `cls-lesson-authoring-gate` | CLS skill | Checks lesson order, worked examples, knowledge checks, and quiz distractors before publishing. |
 | `cls-id-pedagogical-review` | CLS skill | Runs a structured instructional design audit across all 7 pedagogical and accessibility principles. |
+| `cls-peer-review` | CLS skill | Runs a 3-lens (Writing, Graphics/UX, Technical Accuracy) peer review for HTML5 courses and syncs findings to CLS ID Hub, Google Docs, or Google Sheets. |
 | `cls-id-reviewer` | CLS subagent | Runs an unbiased cold-read review of a lesson in the background and returns a formatted issue list. |
 | `google-vids-animation-fix` | CLS skill | Prepares Google Slides for Google Vids, builds timing cues, and audits exported MP4 videos. |
 | `google-illustrator`, `adk-illustrator`, `ink-illustrator` | CLS skills | Create Google Cloud illustrations in approved CLS styles with zero embedded text. |

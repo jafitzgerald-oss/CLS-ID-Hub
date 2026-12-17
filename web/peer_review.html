@@ -624,6 +624,55 @@
   </div>
 
   <!-- =========================================================== -->
+  <!-- MODAL: SPLIT FINDING                                        -->
+  <!-- =========================================================== -->
+  <div id="pr-split-modal" class="pr-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pr-split-modal-title">
+    <div class="pr-modal pr-modal--xl">
+      <div class="pr-modal-head">
+        <div>
+          <h2 id="pr-split-modal-title" class="pr-modal-title">Split into separate findings</h2>
+          <p class="pr-modal-sub">Break a bundled finding into atomic rows so each one highlights its own location and can be applied or tracked independently.</p>
+        </div>
+        <button class="pr-icon-btn" type="button" data-close-modal="pr-split-modal" aria-label="Close modal">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="pr-split-form" class="pr-modal-body">
+        <div id="pr-split-error" class="pr-alert pr-alert--error hidden" role="alert"></div>
+
+        <details id="pr-split-source-details" class="pr-split-source-box">
+          <summary class="pr-split-source-summary">
+            <span>Original finding: <strong id="pr-split-source-loc"></strong></span>
+            <span class="pr-split-source-hint">Expand original text</span>
+          </summary>
+          <div id="pr-split-source-body" class="pr-split-source-body"></div>
+        </details>
+
+        <div class="pr-split-list-head">
+          <span id="pr-split-count-label" class="pr-label">New findings (2)</span>
+          <div class="pr-row-actions">
+            <button id="pr-split-autosplit-btn" class="pr-btn-link" type="button">Reset auto-split</button>
+            <button id="pr-split-add-row-btn" class="pr-btn pr-btn-outlined pr-btn-xs" type="button">+ Add finding row</button>
+          </div>
+        </div>
+
+        <div id="pr-split-items-list" class="pr-split-items-list"></div>
+
+        <div class="pr-modal-foot pr-split-modal-foot">
+          <span id="pr-split-foot-note" class="pr-hint">Replaces 1 finding in place.</span>
+          <div class="pr-row-actions">
+            <button class="pr-btn pr-btn-outlined" type="button" data-close-modal="pr-split-modal">Cancel</button>
+            <button id="pr-split-submit-btn" class="pr-btn pr-btn-primary" type="submit">Split into 2 findings</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================== -->
   <!-- MODAL: IMAGE LIGHTBOX                                       -->
   <!-- =========================================================== -->
   <div id="pr-img-modal" class="pr-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pr-img-modal-title">

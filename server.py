@@ -4213,16 +4213,21 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
 
   function isExcluded(el) {
     if (!el || el.nodeType !== 1) return true;
-    if (el.closest('#stageWindowRoot, .stage-window-root, .stage-walkthrough-topbar, script, style, noscript, template')) return true;
+    if (el.closest('#stageWindowRoot, .stage-window-root, .stage-walkthrough-topbar, script, style, noscript, template, .code-chunk-explainers')) return true;
     var tag = el.tagName;
     if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEMPLATE') return true;
-    // Allow elements inside collapsed <details> or hidden progressive steps since we can reveal them
     var cur = el;
     while (cur && cur !== document.body) {
       var cs = window.getComputedStyle(cur);
       if (cs.display === 'none' || cs.visibility === 'hidden') {
-        if (cur.closest('details') || cur.classList.contains('is-hidden-step') || cur.closest('.progressive-step-item')) {
-          // Revealable!
+        if (
+          cur.closest('details') ||
+          cur.classList.contains('is-hidden-step') ||
+          cur.closest('.progressive-step-item') ||
+          cur.classList.contains('lesson-tab-panel') ||
+          cur.closest('.lesson-tab-panel')
+        ) {
+          // Revealable
         } else {
           return true;
         }
@@ -4252,6 +4257,14 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
     while (cur && cur !== document.body) {
       if (cur.tagName === 'DETAILS' && !cur.open) {
         cur.open = true;
+      }
+      if (cur.classList && cur.classList.contains('lesson-tab-panel') && cur.hidden && cur.id) {
+        var tabBtn = document.querySelector('[aria-controls="' + cur.id + '"]');
+        if (tabBtn && typeof tabBtn.click === 'function') {
+          tabBtn.click();
+        } else {
+          cur.hidden = false;
+        }
       }
       if (cur.classList && cur.classList.contains('is-hidden-step')) {
         var card = cur.closest('.progressive-steps-card');
@@ -4309,6 +4322,267 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
     }, 4000);
   }
 
+  function mediaTargetFor(el) {
+    if (!el) return null;
+    return el.closest('figure.spot-illustration, figure, .diagram-container, .sequence-diagram-card, .labeled-graphic-widget') || el;
+  }
+
+  function mediaMetaText(el) {
+    if (!el) return '';
+    var parts = [el.id || '', el.getAttribute('aria-label') || '', el.getAttribute('title') || ''];
+    var imgs = (el.tagName === 'IMG') ? [el] : Array.prototype.slice.call(el.querySelectorAll('img'));
+    for (var m = 0; m < imgs.length; m++) {
+      var im = imgs[m];
+      parts.push(
+        im.getAttribute('alt') || '',
+        im.getAttribute('data-alt-without') || '',
+        im.getAttribute('data-alt-with') || '',
+        im.getAttribute('src') || '',
+        im.getAttribute('data-src-with') || '',
+        im.getAttribute('data-src-without') || ''
+      );
+    }
+    var svgs = (el.tagName === 'SVG') ? [el] : Array.prototype.slice.call(el.querySelectorAll('svg'));
+    for (var sv = 0; sv < svgs.length; sv++) {
+      parts.push(svgs[sv].getAttribute('aria-label') || '');
+      var svgTexts = svgs[sv].querySelectorAll('text');
+      for (var st = 0; st < svgTexts.length; st++) {
+        parts.push(svgTexts[st].textContent || '');
+      }
+    }
+    return parts.join(' ');
+  }
+
+  function figureContextText(fig) {
+    var parts = [mediaMetaText(fig), fig.textContent || ''];
+    var encSec = fig.closest('section');
+    if (encSec) {
+      parts.push(encSec.id || '', encSec.className || '');
+      var encH = encSec.querySelector('h1, h2, h3, .section-title, .training-scenario-pill');
+      if (encH) parts.push(encH.textContent || '');
+    } else {
+      var nextEl = fig.nextElementSibling;
+      if (nextEl && nextEl.tagName === 'SECTION') {
+        parts.push(nextEl.id || '', nextEl.className || '');
+        var nextH = nextEl.querySelector('h1, h2, h3, .section-title, .training-scenario-pill');
+        if (nextH) parts.push(nextH.textContent || '');
+      }
+      var prevSib = fig.previousElementSibling;
+      if (prevSib && prevSib.tagName === 'SECTION') {
+        var prevH = prevSib.querySelector('h2, h3, .section-title');
+        if (prevH) parts.push(prevH.textContent || '');
+      }
+    }
+    return normAlpha(parts.join(' '));
+  }
+
+  function getSubsectionNodes(headingEl) {
+    var nodes = [headingEl];
+    var level = parseInt(headingEl.tagName.replace(/^H/i, ''), 10) || 3;
+    var cur = headingEl.nextElementSibling;
+    while (cur) {
+      if (/^H[1-6]$/.test(cur.tagName)) {
+        var nextLvl = parseInt(cur.tagName.slice(1), 10);
+        if (nextLvl <= level) break;
+      }
+      if (cur.classList && cur.classList.contains('stage-section-header')) break;
+      nodes.push(cur);
+      cur = cur.nextElementSibling;
+    }
+    return nodes;
+  }
+
+  function queryInNodes(nodes, selector) {
+    var out = [];
+    var seen = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (!n || n.nodeType !== 1) continue;
+      if (n.matches && n.matches(selector) && !isExcluded(n) && seen.indexOf(n) === -1) {
+        seen.push(n);
+        out.push(n);
+      }
+      var found = n.querySelectorAll ? n.querySelectorAll(selector) : [];
+      for (var j = 0; j < found.length; j++) {
+        if (!isExcluded(found[j]) && seen.indexOf(found[j]) === -1) {
+          seen.push(found[j]);
+          out.push(found[j]);
+        }
+      }
+    }
+    return out;
+  }
+
+  function uniqueWords(alphaStr, extraStop) {
+    var stop = {
+      the:1, and:1, for:1, with:1, this:1, that:1, from:1, into:1, your:1, you:1,
+      section:1, lesson:1, page:1, card:1, cards:1, text:1, heading:1, headings:1,
+      prose:1, bullet:1, bullets:1, item:1, items:1, step:1, steps:1, stage:1, stages:1,
+      row:1, rows:1, controls:1, label:1, labels:1, cue:1, cues:1, box:1, panel:1,
+      tab:1, table:1, script:1, block:1, code:1, comments:1, comment:1, widget:1,
+      interactive:1, remaining:1, other:1, all:1, both:1, spot:1, cross:1, course:1,
+      consistency:1, intro:1, structure:1, throughout:1, multiple:1, sections:1
+    };
+    if (extraStop) {
+      for (var k in extraStop) stop[k] = 1;
+    }
+    var out = [];
+    var parts = String(alphaStr || '').split(/\s+/);
+    for (var i = 0; i < parts.length; i++) {
+      var w = parts[i];
+      if (w.length >= 3 && !stop[w] && out.indexOf(w) === -1) out.push(w);
+    }
+    return out;
+  }
+
+  function scoreHeadingMatch(headingEl, clauses) {
+    var hNorm = normAlpha(headingEl.textContent || '');
+    if (!hNorm) return 0;
+    var hLetterM = norm(headingEl.textContent || '').match(/^([a-d])\.\s+/);
+    var hLetter = hLetterM ? hLetterM[1] : '';
+    var hWords = uniqueWords(hNorm);
+    var best = 0;
+
+    for (var c = 0; c < clauses.length; c++) {
+      var rawClause = clauses[c];
+      var clNorm = normAlpha(rawClause);
+      if (clNorm.length < 3) continue;
+      var clLetterM = norm(rawClause).match(/(?:^|\b)([a-d])\.\s+/);
+      var clLetter = clLetterM ? clLetterM[1] : '';
+      var sc = 0;
+
+      if (hNorm === clNorm) {
+        sc = 220;
+      } else if (clNorm.length >= 6 && hNorm.indexOf(clNorm) !== -1) {
+        sc = 150 + Math.min(40, clNorm.length);
+      } else if (hNorm.length >= 6 && clNorm.indexOf(hNorm) !== -1) {
+        sc = 140 + Math.min(40, hNorm.length);
+      } else {
+        var clWords = uniqueWords(clNorm);
+        if (clWords.length > 0 && hWords.length > 0) {
+          var hits = 0;
+          for (var i = 0; i < clWords.length; i++) {
+            if (hWords.indexOf(clWords[i]) !== -1) hits++;
+          }
+          if (hits > 0) {
+            var ratioCl = hits / clWords.length;
+            var ratioH = hits / hWords.length;
+            if (hits >= 2 || (hits === 1 && clWords.length === 1 && clWords[0].length >= 5)) {
+              sc = Math.round(hits * 22 + ratioCl * 65 + ratioH * 45);
+            }
+          }
+        }
+      }
+
+      if (sc > 0 && clLetter && hLetter) {
+        sc += (clLetter === hLetter) ? 45 : -35;
+      }
+      if (sc > 0 && /^H[34]$/.test(headingEl.tagName) && clLetter) {
+        sc += 20;
+      }
+      if (sc > best) best = sc;
+    }
+    return best;
+  }
+
+  function splitLocationClauses(rawLoc) {
+    var clauses = [];
+    var s = String(rawLoc || '').trim();
+    if (!s) return clauses;
+    clauses.push(s);
+    var parenMatches = s.match(/\(([^)]+)\)/g) || [];
+    var withoutParens = s.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+    if (withoutParens && clauses.indexOf(withoutParens) === -1) clauses.push(withoutParens);
+    for (var i = 0; i < parenMatches.length; i++) {
+      var inner = parenMatches[i].slice(1, -1).trim();
+      if (inner) {
+        clauses.push(inner);
+        var innerParts = inner.split(/\s+(?:and|vs\.?|versus)\s+|,\s*/i);
+        for (var j = 0; j < innerParts.length; j++) {
+          var ip = innerParts[j].trim();
+          if (ip.length >= 4) clauses.push(ip);
+        }
+      }
+    }
+    var outerParts = withoutParens.split(/\s+(?:vs\.?|versus)\s+|,\s*/i);
+    for (var k = 0; k < outerParts.length; k++) {
+      var op = outerParts[k].trim();
+      if (op.length >= 4 && clauses.indexOf(op) === -1) clauses.push(op);
+    }
+    return clauses;
+  }
+
+  function findQuotedTextInNodes(scopeNodes, phraseList, locAlpha) {
+    if (!phraseList || phraseList.length === 0) return null;
+    var leafSel = 'h1,h2,h3,h4,h5,p,li,summary,td,th,dt,dd,figcaption,blockquote,pre,code,button,.summary-pill-text,.faq-a,.faq-q,.callout-body,.progressive-step-title,.progressive-step-text,.objective-text,.principle-def,.scenario-prompt-text,.diagram-subtitle,.interactive-widget-instruction';
+    var leafCands = queryInNodes(scopeNodes, leafSel);
+    var best = null;
+    var bestScore = 0;
+    var wantsHeading = /\bheading\b/.test(locAlpha);
+
+    for (var pIdx = 0; pIdx < phraseList.length; pIdx++) {
+      var pq = norm(phraseList[pIdx]);
+      var pqAlpha = normAlpha(phraseList[pIdx]);
+      if (pq.length < 3) continue;
+      for (var i = 0; i < leafCands.length; i++) {
+        var el = leafCands[i];
+        var txt = norm(el.textContent || '');
+        if (!txt || txt.length > 2600) continue;
+        var hit = (txt.indexOf(pq) !== -1) || (pqAlpha.length >= 4 && normAlpha(txt).indexOf(pqAlpha) !== -1);
+        if (!hit) continue;
+        var sc = 200 + Math.min(80, pq.length * 2) - Math.min(80, Math.floor(txt.length / 25));
+        if (wantsHeading && /^(H1|H2|H3|H4|SUMMARY)$/.test(el.tagName)) sc += 35;
+        if (sc > bestScore) {
+          bestScore = sc;
+          best = el;
+        }
+      }
+    }
+    if (best) return best;
+
+    // Also inspect SVG text inside diagram containers within scope
+    var diagrams = queryInNodes(scopeNodes, '.diagram-container, .sequence-diagram-card, figure');
+    for (var p2 = 0; p2 < phraseList.length; p2++) {
+      var pq2 = norm(phraseList[p2]);
+      var pq2Alpha = normAlpha(phraseList[p2]);
+      if (pq2.length < 3) continue;
+      for (var di = 0; di < diagrams.length; di++) {
+        var dtxt = norm(mediaMetaText(diagrams[di]));
+        if (!dtxt) continue;
+        if (dtxt.indexOf(pq2) !== -1 || (pq2Alpha.length >= 4 && normAlpha(dtxt).indexOf(pq2Alpha) !== -1)) {
+          return diagrams[di];
+        }
+      }
+    }
+    return null;
+  }
+
+  function findQuotedMediaInNodes(scopeNodes, phraseList, isMediaLoc) {
+    if (!phraseList || phraseList.length === 0) return null;
+    var mediaCands = queryInNodes(scopeNodes, 'figure.spot-illustration, figure, .diagram-container, .sequence-diagram-card, .labeled-graphic-widget, img[alt], svg[aria-label]');
+    var best = null;
+    var bestScore = 0;
+    for (var pIdx = 0; pIdx < phraseList.length; pIdx++) {
+      var pq = norm(phraseList[pIdx]);
+      var pqAlpha = normAlpha(phraseList[pIdx]);
+      if (pq.length < 3) continue;
+      for (var mi = 0; mi < mediaCands.length; mi++) {
+        var mel = mediaCands[mi];
+        var mtxt = norm(mediaMetaText(mel));
+        if (!mtxt) continue;
+        if (mtxt.indexOf(pq) !== -1 || (pqAlpha.length >= 4 && normAlpha(mtxt).indexOf(pqAlpha) !== -1)) {
+          var mtarget = mediaTargetFor(mel);
+          var msc = 220 + Math.min(80, pq.length * 2) + (isMediaLoc ? 50 : 0);
+          if (msc > bestScore) {
+            bestScore = msc;
+            best = mtarget;
+          }
+        }
+      }
+    }
+    return best;
+  }
+
   window.addEventListener('message', function(ev) {
     var d = ev && ev.data;
     if (!d || d.type !== 'crh-peer-highlight') return;
@@ -4316,7 +4590,14 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
     var rawLoc = String(d.location || d.query || '').trim();
     var locNorm = norm(rawLoc);
     var locAlpha = normAlpha(rawLoc);
-    var phrases = Array.isArray(d.quotedPhrases) ? d.quotedPhrases : [];
+    var category = norm(d.category || '');
+    var subCategory = norm(d.subCategory || '');
+    var issueQuotes = Array.isArray(d.issueQuotes) ? d.issueQuotes : [];
+    var solutionQuotes = Array.isArray(d.solutionQuotes) ? d.solutionQuotes : [];
+    var allQuotes = Array.isArray(d.quotedPhrases) ? d.quotedPhrases : issueQuotes.concat(solutionQuotes);
+    var primaryQuotes = issueQuotes.length > 0 ? issueQuotes : allQuotes;
+    var secondaryQuotes = issueQuotes.length > 0 ? solutionQuotes : [];
+
     var sectionNum = typeof d.sectionNum === 'number' ? d.sectionNum : null;
     if (sectionNum === null) {
       var sm = locAlpha.match(/\bsection\s+(\d+)\b/);
@@ -4326,106 +4607,438 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
     var root = document.querySelector('main') || document.body;
     var sections = getContentSections();
     var targetSection = (sectionNum && sectionNum >= 1 && sectionNum <= sections.length) ? sections[sectionNum - 1] : null;
-    var best = null;
-    var matchedTier = '';
 
-    // Tier 1: Exact quoted phrase match from Issue / Suggested solution
-    if (phrases.length > 0) {
-      var leafCands = Array.prototype.slice.call(
-        root.querySelectorAll('h1,h2,h3,h4,h5,p,li,summary,td,th,dt,dd,figcaption,blockquote,pre,code,.summary-pill-text,.faq-a,.faq-q,.callout-body,.progressive-step-title,.progressive-step-text')
-      ).filter(function(el) { return !isExcluded(el); });
+    var firstLocClause = normAlpha(rawLoc.split(',')[0] || rawLoc);
+    var isMediaLoc = (
+      category === 'images' ||
+      subCategory === 'alt text' ||
+      /\b(diagrams?|illustrations?|figures?|visuals?|graphics?|images?|alt\s+text|flowchart|sequence\s+diagram)\b/.test(firstLocClause)
+    );
 
-      var bestPhraseScore = 0;
-      for (var pIdx = 0; pIdx < phrases.length; pIdx++) {
-        var pq = norm(phrases[pIdx]);
-        var pqAlpha = normAlpha(phrases[pIdx]);
-        if (pq.length < 3) continue;
-        for (var i = 0; i < leafCands.length; i++) {
-          var el = leafCands[i];
-          var txt = norm(el.textContent || '');
-          if (!txt || txt.length > 2200) continue;
-          var hit = (txt.indexOf(pq) !== -1) || (pqAlpha.length >= 4 && normAlpha(txt).indexOf(pqAlpha) !== -1);
-          if (!hit) continue;
-          // Prefer exact/longer phrase match, more specific (shorter) container, and matching section
-          var sc = 200 + Math.min(80, pq.length * 2) - Math.min(90, Math.floor(txt.length / 20));
-          if (targetSection && targetSection.contains(el)) sc += 40;
-          if (/^(H1|H2|H3|H4|SUMMARY)$/.test(el.tagName) && locAlpha.indexOf('heading') !== -1) sc += 30;
-          if (sc > bestPhraseScore) {
-            bestPhraseScore = sc;
-            best = el;
-            matchedTier = 'quoted_text';
+    var isGenericLoc = (
+      !locAlpha ||
+      /^(multiple\s+sections?|throughout(\s+the\s+lesson)?|overall\s+lesson\s+structure|general|section\s+transitions?|page\s+section\s+order|headings\s+prose\s+and\s+interactive\s+cards)$/.test(locAlpha) ||
+      /^throughout\s+the\s+lesson\b/.test(locAlpha) ||
+      /^course\s+map\b/.test(locAlpha)
+    );
+
+    // -----------------------------------------------------------------------
+    // Step 1: Resolve locationScope FIRST (never let random text hijack section)
+    // -----------------------------------------------------------------------
+    var scopeNodes = null;
+    var scopeAnchor = null;
+    var scopeTier = '';
+
+    if (!isGenericLoc) {
+      // 1a. Explicit high-precision CLS landmarks
+      var mRef = locNorm.match(/\breference\s*\[?(\d+)\]?/);
+      if (mRef) {
+        var refEl = document.getElementById('cite_note-' + mRef[1]);
+        if (refEl && !isExcluded(refEl)) {
+          scopeNodes = [refEl];
+          scopeAnchor = refEl;
+          scopeTier = 'landmark';
+        }
+      }
+
+      if (!scopeAnchor && /\b(offer\s+your\s+own\s+pro\s+tip|pro\s+tip\s+dialog)\b/.test(locAlpha)) {
+        var ptEl = root.querySelector('.community-protip-box, .community-protip-cta, .protip-cta-btn, [id*="protip" i], [class*="community-protip"]');
+        if (ptEl && !isExcluded(ptEl)) {
+          scopeNodes = [ptEl];
+          scopeAnchor = ptEl;
+          scopeTier = 'landmark';
+        }
+      }
+
+      if (!scopeAnchor && /^faqs?\b/.test(locAlpha)) {
+        var allFaqs = Array.prototype.slice.call(root.querySelectorAll('.faq-card')).filter(function(el) { return !isExcluded(el); });
+        if (allFaqs.length > 0) {
+          var mFaqN = locAlpha.match(/\bfaq\s+(\d+)\b/);
+          var faqPick = (mFaqN && allFaqs[parseInt(mFaqN[1], 10) - 1]) ? allFaqs[parseInt(mFaqN[1], 10) - 1] : allFaqs[0];
+          scopeNodes = mFaqN ? [faqPick] : allFaqs;
+          scopeAnchor = faqPick;
+          scopeTier = 'landmark';
+        }
+      }
+
+      if (!scopeAnchor && /\b(put\s+it\s+into\s+practice|put\s+it\s+together|training\s+scenario|practice\s+scenario)\b/.test(locAlpha)) {
+        var scenSec = root.querySelector('.training-scenario-section, #scenario-with-without, .scenario-card');
+        if (scenSec && !isExcluded(scenSec)) {
+          if (/\bwhat\s+the\s+agent\s+receives\b/.test(locAlpha)) {
+            var pCall = scenSec.querySelector('.scenario-prompt-callout');
+            if (pCall && !isExcluded(pCall)) {
+              scopeNodes = [pCall];
+              scopeAnchor = pCall;
+              scopeTier = 'landmark';
+            }
+          }
+          if (!scopeAnchor) {
+            scopeNodes = [scenSec];
+            var prevFigS = scenSec.previousElementSibling;
+            if (isMediaLoc && prevFigS && prevFigS.tagName === 'FIGURE' && !scenSec.querySelector('figure')) {
+              scopeNodes.push(prevFigS);
+            }
+            scopeAnchor = scenSec;
+            scopeTier = 'landmark';
           }
         }
       }
+
+      if (!scopeAnchor && /^(learning\s+objectives?|learning\s+outcomes?)\b/.test(locAlpha)) {
+        var loSec = root.querySelector('#learning-objectives, #learning-outcomes, .objectives-section, .objectives-collapsible');
+        if (loSec && !isExcluded(loSec)) {
+          var mObj = locAlpha.match(/\b(?:objective|outcome)\s+(\d+)\b/);
+          if (mObj) {
+            var objCards = loSec.querySelectorAll('.objective-card');
+            var objIdx = parseInt(mObj[1], 10) - 1;
+            if (objCards[objIdx] && !isExcluded(objCards[objIdx])) {
+              scopeNodes = [objCards[objIdx]];
+              scopeAnchor = objCards[objIdx];
+              scopeTier = 'landmark';
+            }
+          }
+          if (!scopeAnchor) {
+            scopeNodes = [loSec];
+            scopeAnchor = loSec;
+            scopeTier = 'landmark';
+          }
+        }
+      }
+
+      if (!scopeAnchor && /^(to\s+know\s+before\s+you\s+begin|before\s+you\s+begin|prerequisites?)\b/.test(locAlpha)) {
+        var preSec = root.querySelector('#to-know-before-you-begin, .prerequisites-collapsible, .first-principles-card');
+        if (preSec && !isExcluded(preSec)) {
+          var mPre = locAlpha.match(/\b(?:item|concept)\s+(\d+)\b/);
+          if (mPre) {
+            var pItems = preSec.querySelectorAll('.principle-item');
+            var pIdx = parseInt(mPre[1], 10) - 1;
+            if (pItems[pIdx] && !isExcluded(pItems[pIdx])) {
+              scopeNodes = [pItems[pIdx]];
+              scopeAnchor = pItems[pIdx];
+              scopeTier = 'landmark';
+            }
+          }
+          if (!scopeAnchor) {
+            scopeNodes = [preSec];
+            scopeAnchor = preSec;
+            scopeTier = 'landmark';
+          }
+        }
+      }
+
+      if (!scopeAnchor && /^apply\s+what\s+you\s+learned\b/.test(locAlpha)) {
+        var appSec = root.querySelector('#apply-what-you-learned');
+        if (appSec && !isExcluded(appSec)) {
+          var mApp = locAlpha.match(/\bitem\s+(\d+)\b/);
+          if (mApp) {
+            var aItems = appSec.querySelectorAll('.principle-item, li');
+            var aIdx = parseInt(mApp[1], 10) - 1;
+            if (aItems[aIdx] && !isExcluded(aItems[aIdx])) {
+              scopeNodes = [aItems[aIdx]];
+              scopeAnchor = aItems[aIdx];
+              scopeTier = 'landmark';
+            }
+          }
+          if (!scopeAnchor) {
+            scopeNodes = [appSec];
+            scopeAnchor = appSec;
+            scopeTier = 'landmark';
+          }
+        }
+      }
+
+      if (!scopeAnchor && /^(overview|introduction|intro|lesson\s+opening|lesson\s+title)\b/.test(locAlpha) && !/\band\b/.test(locAlpha.split('(')[0])) {
+        var heroSec = root.querySelector('#overview, .lesson-hero');
+        if (heroSec && !isExcluded(heroSec)) {
+          if (/^lesson\s+title\b/.test(locAlpha)) {
+            var h1El = heroSec.querySelector('h1') || root.querySelector('h1');
+            if (h1El) { scopeNodes = [h1El]; scopeAnchor = h1El; scopeTier = 'landmark'; }
+          } else {
+            var mPara = locAlpha.match(/\bparagraph\s+(\d+)\b/);
+            var mBul = locAlpha.match(/\bbullet\s+(\d+)\b/);
+            if (mPara) {
+              var ps = heroSec.querySelectorAll('p');
+              var pi = parseInt(mPara[1], 10) - 1;
+              if (ps[pi] && !isExcluded(ps[pi])) { scopeNodes = [ps[pi]]; scopeAnchor = ps[pi]; scopeTier = 'landmark'; }
+            } else if (mBul) {
+              var lis = heroSec.querySelectorAll('li');
+              var liIdx = parseInt(mBul[1], 10) - 1;
+              if (lis[liIdx] && !isExcluded(lis[liIdx])) { scopeNodes = [lis[liIdx]]; scopeAnchor = lis[liIdx]; scopeTier = 'landmark'; }
+            }
+            if (!scopeAnchor) { scopeNodes = [heroSec]; scopeAnchor = heroSec; scopeTier = 'landmark'; }
+          }
+        }
+      }
+
+      if (!scopeAnchor && /^summary\b/.test(locAlpha)) {
+        var sumSec = root.querySelector('#summary-takeaways, .summary-card');
+        if (sumSec && !isExcluded(sumSec)) {
+          var mTak = locAlpha.match(/\btakeaway\s+(\d+)\b/);
+          if (mTak) {
+            var tItems = sumSec.querySelectorAll('.summary-pill, .takeaway-item, li');
+            var tIdx = parseInt(mTak[1], 10) - 1;
+            if (tItems[tIdx] && !isExcluded(tItems[tIdx])) { scopeNodes = [tItems[tIdx]]; scopeAnchor = tItems[tIdx]; scopeTier = 'landmark'; }
+          }
+          if (!scopeAnchor) { scopeNodes = [sumSec]; scopeAnchor = sumSec; scopeTier = 'landmark'; }
+        }
+      }
+
+      if (!scopeAnchor && /^references\b/.test(locAlpha) && !/sequence\s+diagram/.test(locAlpha)) {
+        var refsSec = root.querySelector('#references, .references-section');
+        if (refsSec && !isExcluded(refsSec)) { scopeNodes = [refsSec]; scopeAnchor = refsSec; scopeTier = 'landmark'; }
+      }
+
+      if (!scopeAnchor && /^code\s+walkthrough\b/.test(locAlpha)) {
+        var codeSec = root.querySelector('#production-code-implementation');
+        if (codeSec && !isExcluded(codeSec)) {
+          scopeNodes = [codeSec];
+          scopeAnchor = codeSec.querySelector('.code-container') || codeSec;
+          scopeTier = 'landmark';
+        }
+      }
+
+      if (!scopeAnchor && /\barchitecture\s+detail\s+cards?\b/.test(locAlpha)) {
+        var archCard = root.querySelector('#warranty-agents-flashcards, .decomp-detail-card, #decompCardDesc');
+        if (archCard && !isExcluded(archCard)) {
+          scopeNodes = [archCard];
+          scopeAnchor = archCard;
+          scopeTier = 'landmark';
+        }
+      }
+
+      // 1b. Match explicit heading / subsection title in location
+      if (!scopeAnchor) {
+        var clauses = splitLocationClauses(rawLoc);
+        var headings = Array.prototype.slice.call(
+          root.querySelectorAll('h1, h2, h3, h4, .section-title, .collapsible-card-title')
+        ).filter(function(el) { return !isExcluded(el); });
+
+        var bestH = null;
+        var bestHScore = 0;
+        for (var hi = 0; hi < headings.length; hi++) {
+          var hEl = headings[hi];
+          var hs = scoreHeadingMatch(hEl, clauses);
+          if (hs > bestHScore) {
+            bestHScore = hs;
+            bestH = hEl;
+          }
+        }
+
+        if (bestH && bestHScore >= 65) {
+          if (/^H[34]$/.test(bestH.tagName)) {
+            scopeNodes = getSubsectionNodes(bestH);
+            scopeAnchor = bestH;
+            scopeTier = 'subsection';
+          } else {
+            var parentSec = bestH.closest('section');
+            if (parentSec) {
+              scopeNodes = [parentSec];
+              var prevFig = parentSec.previousElementSibling;
+              if (isMediaLoc && prevFig && prevFig.tagName === 'FIGURE') {
+                scopeNodes.push(prevFig);
+              }
+              scopeAnchor = /\bheading\b/.test(locAlpha) ? bestH : parentSec;
+            } else {
+              scopeNodes = [bestH];
+              scopeAnchor = bestH;
+            }
+            scopeTier = 'section_heading';
+          }
+        }
+      }
+
+      // 1c. Secondary landmarks (comparison board, recap, step-through, numbered section)
+      if (!scopeAnchor && /\bcomparison\b/.test(locAlpha)) {
+        var compEl = (targetSection || root).querySelector('.product-comp-board, .comparison-board, .comparison-grid, #roadmap-fixes-table, [class*="comparison"]');
+        if (compEl && !isExcluded(compEl)) { scopeNodes = [compEl]; scopeAnchor = compEl; scopeTier = 'landmark'; }
+      }
+      if (!scopeAnchor && /\b(step\s+through|progressive|stepper|python\s+rules\s+stepper)\b/.test(locAlpha)) {
+        var stEl = (targetSection || root).querySelector('.progressive-steps-card, #shopper-journey-steps');
+        if (stEl && !isExcluded(stEl)) { scopeNodes = [stEl]; scopeAnchor = stEl; scopeTier = 'landmark'; }
+      }
+      if (!scopeAnchor && targetSection) {
+        scopeNodes = [targetSection];
+        var prevFigT = targetSection.previousElementSibling;
+        if (isMediaLoc && prevFigT && prevFigT.tagName === 'FIGURE') scopeNodes.push(prevFigT);
+        scopeAnchor = /\bheading\b/.test(locAlpha) ? (targetSection.querySelector('h2, h3, .stage-section-header') || targetSection) : targetSection;
+        scopeTier = 'section_index';
+      }
     }
 
-    // Tier 2: Semantic CLS landmark alias match
-    if (!best && locAlpha) {
-      var aliasMap = [
-        { rx: /\b(summary|takeaway|takeaways)\b/, sel: '#summary-takeaways .summary-card, #summary-takeaways, .summary-card' },
-        { rx: /\blearning\s+objective/, sel: '.objectives-section, .objectives-collapsible' },
-        { rx: /\b(prerequisite|before\s+you\s+begin)\b/, sel: '.prerequisites-collapsible, .first-principles-card' },
-        { rx: /\b(step\s+through|progressive|walkthrough)\b/, sel: '.progressive-steps-card, #shopper-journey-steps' },
-        { rx: /\bcomparison\b/, sel: '.comparison-board, .comparison-grid, [class*="comparison"]' },
-        { rx: /\bfaq\b/, sel: '.faq-section, .faq-card, .faq-disclosure' },
-        { rx: /\b(knowledge\s+check|quiz)\b/, sel: '.kc-card, .quiz-card, [class*="knowledge-check"]' },
-        { rx: /\b(diagram|illustration|figure|visual|image|alt\s+text)\b/, sel: 'figure.spot-illustration, .diagram-container, figure' },
-        { rx: /\b(hero|overview|overall|throughout|title|intro|introduction)\b/, sel: '.lesson-hero, h1' }
-      ];
-      for (var a = 0; a < aliasMap.length; a++) {
-        if (aliasMap[a].rx.test(locAlpha)) {
-          var scope = targetSection || root;
-          var foundEl = scope.querySelector(aliasMap[a].sel) || root.querySelector(aliasMap[a].sel);
-          if (foundEl && !isExcluded(foundEl)) {
-            best = foundEl;
-            matchedTier = 'landmark';
+    // Refine inside resolved scope for explicit sub-targets (filename, tab, table, step/stage N)
+    if (scopeNodes && scopeNodes.length > 0) {
+      var mFile = rawLoc.match(/\b([a-z0-9_/-]+\.(?:py|json|ya?ml|sh|txt))\b/i);
+      if (mFile) {
+        var fKey = norm(mFile[1]);
+        var codeBlocks = queryInNodes(scopeNodes, '.code-container, pre');
+        for (var cb = 0; cb < codeBlocks.length; cb++) {
+          if (norm(codeBlocks[cb].textContent || '').indexOf(fKey) !== -1) {
+            scopeNodes = [codeBlocks[cb]];
+            scopeAnchor = codeBlocks[cb];
             break;
           }
         }
       }
+      var mTab = rawLoc.match(/\(([^)]+?)\s+tab\)/i);
+      if (mTab) {
+        var tabKey = normAlpha(mTab[1]);
+        var tabBtns = queryInNodes(scopeNodes, '[role="tab"], .lesson-tab-btn, button');
+        for (var tb = 0; tb < tabBtns.length; tb++) {
+          if (normAlpha(tabBtns[tb].textContent || '').indexOf(tabKey) !== -1) {
+            scopeAnchor = tabBtns[tb];
+            var ctrlId = tabBtns[tb].getAttribute('aria-controls');
+            var panelEl = ctrlId ? document.getElementById(ctrlId) : null;
+            scopeNodes = panelEl ? [tabBtns[tb], panelEl] : [tabBtns[tb]];
+            break;
+          }
+        }
+      }
+      if (/\btable\b/.test(locAlpha)) {
+        var tbls = queryInNodes(scopeNodes, 'table');
+        if (tbls.length > 0) {
+          scopeNodes = [tbls[0]];
+          scopeAnchor = tbls[0];
+        }
+      }
+      var mStepN = locAlpha.match(/\b(?:step|stage)\s+(\d+)\b/);
+      if (mStepN) {
+        var stepItems = queryInNodes(scopeNodes, '.progressive-step-item');
+        var sIdx = parseInt(mStepN[1], 10) - 1;
+        if (stepItems[sIdx]) {
+          scopeNodes = [stepItems[sIdx]];
+          scopeAnchor = stepItems[sIdx];
+        }
+      }
+      if (/\b(diagram|flowchart|sequence\s+diagram)\b/.test(locAlpha)) {
+        var diagInScope = queryInNodes(scopeNodes, '.diagram-container, .sequence-diagram-card, .labeled-graphic-widget');
+        if (diagInScope.length > 0) {
+          scopeNodes = [diagInScope[0]];
+          scopeAnchor = diagInScope[0];
+        }
+      }
     }
 
-    // Tier 3: Numbered section match (e.g. "Section 1 (...)", "Section 2 heading")
-    if (!best && targetSection) {
-      if (locAlpha.indexOf('heading') !== -1) {
-        best = targetSection.querySelector('h2, h3, .stage-section-header') || targetSection;
+    // -----------------------------------------------------------------------
+    // Step 2: Match target element cleanly (media-isolated & scope-respecting)
+    // -----------------------------------------------------------------------
+    var best = null;
+    var matchedTier = '';
+
+    if (isMediaLoc) {
+      var mediaScopeNodes = scopeNodes || [root];
+      // 2a. Quoted phrase against media metadata/SVG inside scope
+      best = findQuotedMediaInNodes(mediaScopeNodes, primaryQuotes, true) ||
+             findQuotedMediaInNodes(mediaScopeNodes, secondaryQuotes, true);
+      if (best) {
+        matchedTier = 'quoted_media';
       } else {
-        best = targetSection;
-      }
-      matchedTier = 'section_index';
-    }
-
-    // Tier 4: Weighted keyword match across visible lesson elements
-    if (!best && locAlpha) {
-      var stop = { the:1, and:1, for:1, with:1, this:1, that:1, from:1, into:1, section:1, lesson:1, page:1, heading:1, card:1, text:1 };
-      var words = locAlpha.split(/\s+/).filter(function(w) { return w.length >= 3 && !stop[w]; });
-      var cands = Array.prototype.slice.call(
-        root.querySelectorAll('h1,h2,h3,h4,summary,section,article,figure,pre,table,p,li')
-      ).filter(function(el) { return !isExcluded(el); });
-      var bestScore = 0;
-      for (var k = 0; k < cands.length; k++) {
-        var cel = cands[k];
-        var ct = normAlpha(cel.textContent || '');
-        if (!ct || ct.length > 1800) continue;
-        var s = 0;
-        if (locAlpha.length >= 4 && ct.indexOf(locAlpha) !== -1) s += 100;
-        for (var w = 0; w < words.length; w++) {
-          if (ct.indexOf(words[w]) !== -1) s += 12;
+        // 2b. Context-scored figure/diagram inside scope (fallback to root if scope had none)
+        var figs = queryInNodes(mediaScopeNodes, 'figure.spot-illustration, .diagram-container, .sequence-diagram-card, .labeled-graphic-widget, figure');
+        var forceMediaFallback = (category === 'images' || subCategory === 'alt text' || /\b(illustrations?|figures?|images?|diagrams?|flowchart|sequence\s+diagram)\b/.test(firstLocClause));
+        if (figs.length === 0 && (forceMediaFallback || !scopeAnchor) && mediaScopeNodes[0] !== root) {
+          figs = queryInNodes([root], 'figure.spot-illustration, .diagram-container, .sequence-diagram-card, .labeled-graphic-widget, figure');
         }
-        if (s > 0 && /^(H1|H2|H3|H4|SUMMARY)$/.test(cel.tagName)) s += 18;
-        if (s > bestScore) {
-          bestScore = s;
-          best = cel;
-          matchedTier = 'keyword';
+        if (figs.length > 0) {
+          var mWords = uniqueWords(locAlpha, { diagram:1, diagrams:1, illustration:1, illustrations:1, figure:1, figures:1, visual:1, visuals:1, graphic:1, graphics:1, image:1, images:1, alt:1, top:1, middle:1, bottom:1, spot:1, remaining:1, five:1, six:1, seven:1, other:1, section:1 });
+          var bestFScore = 0;
+          var bestByWords = null;
+          for (var fi = 0; fi < figs.length; fi++) {
+            var fg = figs[fi];
+            var fctx = figureContextText(fg);
+            var fsc = 0;
+            for (var mw = 0; mw < mWords.length; mw++) {
+              if (fctx.indexOf(mWords[mw]) !== -1) fsc += 25;
+            }
+            if (/\b(scenario|practice|together)\b/.test(locAlpha) && fg.closest('.scenario-card, #scenario-with-without, .training-scenario-section')) fsc += 40;
+            if (/\b(diagram|flowchart|sequence)\b/.test(locAlpha) && (fg.classList.contains('diagram-container') || fg.classList.contains('sequence-diagram-card'))) fsc += 35;
+            if (fsc > bestFScore) {
+              bestFScore = fsc;
+              bestByWords = fg;
+            }
+          }
+          if (bestByWords && bestFScore > 0) {
+            best = bestByWords;
+            matchedTier = 'media_context';
+          } else if (/\bbottom\b/.test(locAlpha)) {
+            best = figs[figs.length - 1];
+            matchedTier = 'media_context';
+          } else if (/\bmiddle\b/.test(locAlpha) && figs.length >= 2) {
+            best = figs[Math.floor((figs.length - 1) / 2)];
+            matchedTier = 'media_context';
+          } else {
+            best = figs[0];
+            matchedTier = 'landmark';
+          }
         }
       }
-      if (bestScore < 12) best = null;
+      if (!best && scopeAnchor) {
+        best = scopeAnchor;
+        matchedTier = scopeTier || 'landmark';
+      }
+    } else if (scopeNodes && scopeNodes.length > 0) {
+      // Non-media with resolved locationScope: refine INSIDE scope first, NEVER jump outside scope!
+      best = findQuotedTextInNodes(scopeNodes, primaryQuotes, locAlpha) ||
+             findQuotedTextInNodes(scopeNodes, secondaryQuotes, locAlpha);
+      if (best) {
+        matchedTier = 'scoped_quoted_text';
+      } else {
+        best = scopeAnchor || scopeNodes[0];
+        matchedTier = scopeTier || 'landmark';
+      }
+    } else {
+      // Generic / page-wide location: search text globally (NEVER let media alt hijack!)
+      best = findQuotedTextInNodes([root], primaryQuotes, locAlpha) ||
+             findQuotedTextInNodes([root], secondaryQuotes, locAlpha);
+      if (best) {
+        matchedTier = 'quoted_text';
+      } else if (/^section\s+transitions?$/.test(locAlpha)) {
+        var firstSec = sections[0];
+        if (firstSec) {
+          var secPs = firstSec.querySelectorAll('p');
+          best = secPs.length > 0 ? secPs[secPs.length - 1] : firstSec;
+          matchedTier = 'landmark';
+        }
+      } else if (locAlpha) {
+        // Weighted keyword fallback across headings and concise elements
+        var words = uniqueWords(locAlpha);
+        var cands = queryInNodes([root], 'h1,h2,h3,h4,summary,article,pre,table,p,li');
+        var bestKScore = 0;
+        for (var ki = 0; ki < cands.length; ki++) {
+          var cel = cands[ki];
+          var ct = normAlpha(cel.textContent || '');
+          if (!ct || ct.length > 2200) continue;
+          var ks = 0;
+          if (locAlpha.length >= 4 && ct.indexOf(locAlpha) !== -1) ks += 100;
+          for (var wi = 0; wi < words.length; wi++) {
+            if (ct.indexOf(words[wi]) !== -1) ks += 14;
+          }
+          if (ks > 0 && /^(H1|H2|H3|H4|SUMMARY)$/.test(cel.tagName)) ks += 20;
+          if (ks > bestKScore) {
+            bestKScore = ks;
+            best = cel;
+            matchedTier = 'keyword';
+          }
+        }
+        if (bestKScore < 14) best = null;
+      }
+      if (!best) {
+        var heroFallback = root.querySelector('.lesson-hero, h1');
+        if (heroFallback && !isExcluded(heroFallback)) {
+          best = heroFallback;
+          matchedTier = 'overview_fallback';
+        }
+      }
     }
 
     var snippet = '';
     if (best) {
       highlightElement(best);
-      snippet = String(best.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 70);
+      var bestTxt = String(best.textContent || '').replace(/\s+/g, ' ').trim();
+      if (!bestTxt) {
+        var bImg = best.tagName === 'IMG' ? best : best.querySelector('img');
+        if (bImg) bestTxt = bImg.getAttribute('alt') || bImg.getAttribute('src') || '';
+      }
+      snippet = bestTxt.slice(0, 70);
     }
 
     try {
@@ -4439,6 +5052,13 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
       }, window.location.origin);
     } catch (_) {}
   });
+
+  try {
+    window.parent.postMessage({
+      type: 'crh-peer-bridge-ready',
+      pathname: window.location.pathname
+    }, window.location.origin);
+  } catch (_) {}
 })();</script>"""
                 if "</body>" in html_text.lower():
                     idx = html_text.lower().rfind("</body>")
@@ -5427,8 +6047,18 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
             action = str(body.get("action") or "").strip()
             page_slug = str(body.get("page_slug") or "").strip()
             try:
-                updated = peer_review_engine.mutate_finding(code, action, page_slug, body)
-                self.send_json({"ok": True, "review": updated})
+                if action == "toggle_solution_action":
+                    res = peer_review_engine.toggle_solution_action_fast(
+                        code,
+                        page_slug,
+                        str(body.get("id") or "").strip(),
+                        str(body.get("action_id") or "").strip(),
+                        body.get("checked") if "checked" in body else None,
+                    )
+                    self.send_json(res)
+                else:
+                    updated = peer_review_engine.mutate_finding(code, action, page_slug, body)
+                    self.send_json({"ok": True, "review": updated})
             except Exception as exc:
                 self.send_json({"ok": False, "error": str(exc)}, status=HTTPStatus.BAD_REQUEST)
             return
@@ -5608,7 +6238,7 @@ class CourseReviewHandler(BaseHTTPRequestHandler):
                 self.send_json({"ok": False, "error": body_err or "Invalid request"}, status=body_status)
                 return
             try:
-                review = peer_review_engine.load_review(code, repo_dir=self.repo_dir)
+                review = peer_review_engine.load_review_light(code)
                 if not review:
                     self.send_json({"ok": False, "error": f"Peer review not found for {code}"}, status=HTTPStatus.NOT_FOUND)
                     return

@@ -101,13 +101,28 @@ def resolve_target_html(
     return None, f"Unknown fix mode: {fix_mode}"
 
 
+def get_checked_solution_actions(finding: dict[str, Any]) -> list[str]:
+    """Return the user-checked action texts for a finding, or [] if none are checked."""
+    raw = finding.get("solution_actions")
+    if not isinstance(raw, list):
+        return []
+    out: list[str] = []
+    for item in raw:
+        if isinstance(item, dict) and item.get("checked"):
+            txt = str(item.get("text") or "").strip()
+            if txt:
+                out.append(txt)
+    return out
+
+
 def extract_replacement_ops(finding: dict[str, Any]) -> list[tuple[str, str, str]]:
     """Infer safe, deterministic (find, replace, reason) text operations from a finding."""
     section = str(finding.get("section") or "p1")
     category = str(finding.get("category") or "Writing")
     subcat = str(finding.get("sub_category") or "").strip()
     issue = str(finding.get("issue") or "")
-    sol = str(finding.get("suggested_solution") or "")
+    checked_actions = get_checked_solution_actions(finding)
+    sol = "\n".join(checked_actions) if checked_actions else str(finding.get("suggested_solution") or "")
 
     if category in NON_AUTOFIX_CATEGORIES or subcat in NON_AUTOFIX_SUBCATS:
         return []
@@ -355,6 +370,7 @@ def preview_batch_apply(
                 "location": f.get("location") or "",
                 "issue": f.get("issue") or "",
                 "suggested_solution": f.get("suggested_solution") or "",
+                "chosen_actions": get_checked_solution_actions(f),
             }
             for f in jetski_items
         ],
@@ -881,7 +897,7 @@ def build_fix_prompt(
     engine_py = APP_DIR / "peer_review_engine.py"
 
     lines = [
-        f"Apply the following {len(findings)} peer-review recommendation{'s' if len(findings) == 1 else ''} to **{code}** ({title}), **{tab_title}**.",
+        f"Apply the following {len(findings)} peer-review recommendation{'s' if len(findings) != 1 else ''} to **{code}** ({title}), **{tab_title}**.",
         "",
     ]
     if target_path and fix_mode != "readonly":
@@ -908,12 +924,20 @@ def build_fix_prompt(
         loc = str(f.get("location") or "General")
         issue = str(f.get("issue") or "").strip()
         sol = str(f.get("suggested_solution") or "").strip()
+        chosen_actions = get_checked_solution_actions(f)
         links = [lk for lk in (f.get("issue_links") or []) if isinstance(lk, dict) and lk.get("url")]
 
         id_tag = f" (ID: `{fid}`)" if fid else ""
         lines.append(f"{idx}. **[{tag}] {loc}**{id_tag}")
         lines.append(f"   - Issue: {issue}")
-        lines.append(f"   - Suggested solution: {sol}")
+        if len(chosen_actions) == 1:
+            lines.append(f"   - Chosen action: {chosen_actions[0]}")
+        elif len(chosen_actions) > 1:
+            lines.append("   - Chosen actions:")
+            for act in chosen_actions:
+                lines.append(f"     - {act}")
+        else:
+            lines.append(f"   - Suggested solution: {sol}")
         for lk in links:
             lines.append(f"   - Official doc reference: {lk.get('label') or lk['url']} ({lk['url']})")
         lines.append("")

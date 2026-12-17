@@ -959,13 +959,51 @@
                 </div>
                 <div id="quick-edit-bar" class="pane-draft-banner quick-edit-bar hidden" role="status">
                   <div class="quick-edit-bar-left">
-                    <span id="quick-edit-bar-text" class="pane-draft-text">Quick edit on — click any text on the page to edit in place</span>
+                    <span id="quick-edit-bar-text" class="pane-draft-text">Quick edit on: click any text on the page to edit in place</span>
                     <span id="quick-edit-count-pill" class="unsaved-pill hidden">0 edits</span>
                   </div>
-                  <div class="pane-status-actions">
-                    <button id="quick-edit-revert-btn" class="btn-inline" type="button" disabled>Revert</button>
-                    <button id="quick-edit-save-btn" class="btn-inline btn-inline-primary" type="button" disabled>Review diff &amp; save</button>
-                    <button id="quick-edit-done-btn" class="btn-inline" type="button">Done</button>
+                  <div class="quick-edit-bar-right">
+                    <div id="quick-edit-format-toolbar" class="quick-edit-format-toolbar" role="toolbar" aria-label="Text formatting">
+                      <button id="quick-edit-bold-btn" class="btn-inline quick-edit-fmt-btn" type="button" aria-pressed="false" title="Bold selected text (Ctrl+B / Cmd+B)" disabled>
+                        <strong class="quick-edit-fmt-b" aria-hidden="true">B</strong>
+                        <span>Bold</span>
+                      </button>
+                      <button id="quick-edit-link-btn" class="btn-inline quick-edit-fmt-btn" type="button" aria-pressed="false" title="Add or edit hyperlink (Ctrl+K / Cmd+K)" disabled>
+                        <svg class="quick-edit-fmt-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                        </svg>
+                        <span id="quick-edit-link-btn-label">Link</span>
+                      </button>
+                    </div>
+                    <div class="pane-status-actions">
+                      <button id="quick-edit-revert-btn" class="btn-inline" type="button" disabled>Revert</button>
+                      <button id="quick-edit-save-btn" class="btn-inline btn-inline-primary" type="button" disabled>Review diff &amp; save</button>
+                      <button id="quick-edit-done-btn" class="btn-inline" type="button">Done</button>
+                    </div>
+                  </div>
+                  <div id="quick-edit-link-popover" class="quick-edit-link-popover hidden" role="dialog" aria-label="Add or edit hyperlink">
+                    <form id="quick-edit-link-form" class="quick-edit-link-form" novalidate>
+                      <div class="quick-edit-link-fields">
+                        <label class="quick-edit-link-field" for="quick-edit-link-text">
+                          <span class="quick-edit-link-label">Text</span>
+                          <input id="quick-edit-link-text" class="quick-edit-link-input" type="text" placeholder="Link label" autocomplete="off" />
+                        </label>
+                        <label class="quick-edit-link-field quick-edit-link-field--url" for="quick-edit-link-url">
+                          <span class="quick-edit-link-label">URL</span>
+                          <input id="quick-edit-link-url" class="quick-edit-link-input" type="url" placeholder="https://docs.cloud.google.com/..." autocomplete="off" />
+                        </label>
+                      </div>
+                      <div id="quick-edit-link-error" class="quick-edit-link-error hidden" role="alert"></div>
+                      <div class="quick-edit-link-footer">
+                        <span class="quick-edit-link-hint">External links open in a new tab automatically.</span>
+                        <div class="quick-edit-link-actions">
+                          <button id="quick-edit-link-remove" class="btn-inline btn-inline-danger hidden" type="button">Remove link</button>
+                          <button id="quick-edit-link-cancel" class="btn-inline" type="button">Cancel</button>
+                          <button id="quick-edit-link-apply" class="btn-inline btn-inline-primary" type="submit">Apply link</button>
+                        </div>
+                      </div>
+                    </form>
                   </div>
                 </div>
                 <div id="pick-review-bar" class="pane-draft-banner pick-review-bar hidden" role="status">

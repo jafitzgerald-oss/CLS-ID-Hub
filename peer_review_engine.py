@@ -80,6 +80,198 @@ def is_finding_resolved(finding: dict[str, Any]) -> bool:
     if finding.get("section") == "tech":
         return status == "Fixed"
     return status == "Resolved"
+
+
+_SOLUTION_ACTION_VERBS = (
+    "adapt|add|align|apply|ask|bold|break|change|check|clarify|confirm|convert|create|cut|"
+    "define|delete|describe|display|document|edit|enforce|ensure|expand|explain|expose|"
+    "fix|grant|group|hide|hyphenate|include|inject|introduce|keep|link|list|make|mark|"
+    "match|merge|move|name|narrow|nest|note|open|order|pair|parameterize|pass|pin|place|"
+    "provide|put|register|remove|rename|reorder|replace|require|restrict|revise|rewrite|"
+    "route|scope|separate|set|shorten|show|specify|spell|split|state|swap|switch|tighten|"
+    "trim|turn|unexpand|update|use|validate|verify|wrap|write"
+)
+
+
+def _cap_action_first(text: str) -> str:
+    s = (text or "").strip()
+    if not s:
+        return ""
+    return (s[0].upper() + s[1:]) if s[0].islower() else s
+
+
+def _ensure_action_period(text: str) -> str:
+    s = (text or "").strip().rstrip(";").strip()
+    if not s:
+        return ""
+    if s[-1] in ".?!:":
+        return s
+    if len(s) >= 2 and s[-1] in '"\u201d\'' and s[-2] in ".?!:":
+        return s
+    return s + "."
+
+
+def parse_solution_actions(text: str) -> list[str]:
+    """Split a multi-option or multi-step Suggested solution into clean selectable action strings.
+
+    Returns an empty list for single-action solutions so ordinary cards stay uncluttered plain text.
+    """
+    raw = (text or "").strip()
+    if not raw:
+        return []
+
+    # 1. Multi-line bullet or numbered action lists (excluding illustrative "for example:" lists)
+    lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+    bullet_lines = [ln for ln in lines if re.match(r"^(?:[\u2022\-*]|\d+\.)\s+", ln)]
+    if len(bullet_lines) >= 2:
+        header = lines[0] if not re.match(r"^(?:[\u2022\-*]|\d+\.)\s+", lines[0]) else ""
+        if not re.search(r"\bfor example\b\s*:?\s*$", header, re.I):
+            cleaned = [
+                _ensure_action_period(_cap_action_first(re.sub(r"^(?:[\u2022\-*]|\d+\.)\s+", "", bl)))
+                for bl in bullet_lines
+            ]
+            cleaned = [c for c in cleaned if c]
+            if len(cleaned) >= 2:
+                return cleaned
+
+    # 2. Parenthetical "(or <alternative...>)"
+    m_paren = re.search(r"\(\s*or\s+([^()]{6,})\)", raw, re.I)
+    if m_paren:
+        before = raw[: m_paren.start()].strip()
+        alt = m_paren.group(1).strip()
+        after = raw[m_paren.end() :].strip()
+        is_verb_alt = bool(re.match(rf"^(?:{_SOLUTION_ACTION_VERBS})\b", alt, re.I))
+        is_quoted_alt = alt.startswith('"') or alt.startswith("\u201c")
+        quoted_before = re.findall(r'["\u201c][^"\u201d]+["\u201d]', before)
+        if not (len(quoted_before) >= 3 and not is_verb_alt):
+            if is_verb_alt:
+                if re.match(r"^,?\s*and\s+", after, re.I):
+                    shared_and = " " + after.lstrip(", ")
+                    opt1 = _ensure_action_period(_cap_action_first(before + shared_and))
+                    opt2 = _ensure_action_period(_cap_action_first(alt + shared_and))
+                else:
+                    tail = ""
+                    if after and not after.startswith("."):
+                        tail = after if after.startswith(",") else (" " + after)
+                    opt1 = _ensure_action_period(_cap_action_first(before + tail))
+                    opt2 = _ensure_action_period(_cap_action_first(alt + tail))
+                if opt1 and opt2 and opt1 != opt2:
+                    return [opt1, opt2]
+            elif is_quoted_alt or re.match(r"^(?:main\b|the\b|a\b|an\b|all\b)", alt, re.I):
+                m_prefix = re.match(
+                    r"^((?:.*?\b)?(?:points\s+directly\s+to|to|with|as|specify|use)\s+)",
+                    before,
+                    re.I,
+                )
+                if m_prefix:
+                    prefix = m_prefix.group(1)
+                    tail = ""
+                    if after and not after.startswith("."):
+                        tail = after if after.startswith(",") else (" " + after)
+                    opt1 = _ensure_action_period(_cap_action_first(before + tail))
+                    opt2 = _ensure_action_period(_cap_action_first(prefix + alt + tail))
+                    if opt1 and opt2 and opt1 != opt2:
+                        return [opt1, opt2]
+
+    # 3. "either <A> or <B>"
+    m_either = re.search(r"\beither\s+(.+?)\s+or\s+(.+)$", raw, re.I)
+    if m_either:
+        prefix = raw[: m_either.start()].strip()
+        opt_a = m_either.group(1).strip().rstrip(",")
+        opt_b = m_either.group(2).strip()
+        if prefix:
+            opt1 = _ensure_action_period(_cap_action_first(f"{prefix} {opt_a}"))
+            opt2 = _ensure_action_period(_cap_action_first(f"{prefix} {opt_b}"))
+        else:
+            opt1 = _ensure_action_period(_cap_action_first(opt_a))
+            opt2 = _ensure_action_period(_cap_action_first(opt_b))
+        if opt1 and opt2 and opt1 != opt2:
+            return [opt1, opt2]
+
+    # 4. ", or <imperative verb> ..." or ") or <imperative verb> ..." (skipping noun lists like "comma, colon, or separate sentence")
+    m_comma_or = re.search(rf"(?:,|\))\s+or\s+((?:{_SOLUTION_ACTION_VERBS})\b.+)$", raw, re.I)
+    if m_comma_or:
+        cut_end = m_comma_or.start() + (1 if raw[m_comma_or.start()] == ")" else 0)
+        before = raw[:cut_end].strip()
+        alt = m_comma_or.group(1).strip()
+        is_adj_separate = bool(re.match(r"^separate\s+sentences?\b", alt, re.I))
+        is_example_list = bool(re.search(r"\b(?:such as|for example)\b[^.)]*$", before, re.I))
+        if not is_adj_separate and not is_example_list:
+            opt1 = _ensure_action_period(_cap_action_first(before))
+            opt2 = _ensure_action_period(_cap_action_first(alt))
+            if opt1 and opt2 and opt1 != opt2:
+                return [opt1, opt2]
+
+    # 5. Quoted alternative list: Rename/Change/Replace X to/with "A", "B", or "C"
+    m_qlist = re.match(
+        r'^(.+?\b(?:to|with|as)\s+)((?:["\u201c][^"\u201d]{2,80}["\u201d](?:,\s*|\s+))+or\s+["\u201c][^"\u201d]{2,80}["\u201d])(.*)$',
+        raw,
+        re.I,
+    )
+    if m_qlist:
+        prefix, qgroup, tail = m_qlist.group(1), m_qlist.group(2), m_qlist.group(3).strip()
+        quoted_opts = re.findall(r'["\u201c][^"\u201d]{2,80}["\u201d]', qgroup)
+        if 2 <= len(quoted_opts) <= 4 and not re.search(r"\b(?:such as|for example)\b", prefix, re.I):
+            tail_s = "" if (not tail or tail == ".") else (tail if tail.startswith(",") else " " + tail)
+            opts = [_ensure_action_period(_cap_action_first(prefix + q + tail_s)) for q in quoted_opts]
+            if len(set(opts)) >= 2:
+                return opts
+
+    return []
+
+
+def _normalize_solution_actions(raw: Any) -> list[dict[str, Any]]:
+    if not isinstance(raw, list):
+        return []
+    out: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for idx, item in enumerate(raw, start=1):
+        if isinstance(item, str):
+            text = item.strip()
+            aid = f"act-{idx}"
+            checked = False
+        elif isinstance(item, dict):
+            text = str(item.get("text") or "").strip()
+            aid = str(item.get("id") or f"act-{idx}").strip() or f"act-{idx}"
+            checked = bool(item.get("checked", False))
+        else:
+            continue
+        if not text:
+            continue
+        if aid in seen_ids:
+            aid = f"act-{idx}-{uuid.uuid4().hex[:4]}"
+        seen_ids.add(aid)
+        out.append({"id": aid, "text": text, "checked": checked})
+    return out
+
+
+def hydrate_finding_solution_actions(finding: dict[str, Any]) -> None:
+    """Populate `solution_actions` on a finding (preserving custom lists and saved check states)."""
+    stored = _normalize_solution_actions(finding.get("solution_actions"))
+    is_custom = bool(finding.get("solution_actions_custom", False))
+    if is_custom:
+        finding["solution_actions"] = stored
+        finding["solution_actions_custom"] = True
+        return
+
+    finding["solution_actions_custom"] = False
+    parsed_texts = parse_solution_actions(str(finding.get("suggested_solution") or ""))
+    if len(parsed_texts) < 2:
+        finding["solution_actions"] = []
+        return
+
+    checked_by_id = {a["id"]: bool(a["checked"]) for a in stored}
+    checked_by_text = {a["text"].strip().lower(): bool(a["checked"]) for a in stored}
+    hydrated: list[dict[str, Any]] = []
+    for idx, txt in enumerate(parsed_texts, start=1):
+        aid = f"act-{idx}"
+        key_txt = txt.strip().lower()
+        if key_txt in checked_by_text:
+            chk = checked_by_text[key_txt]
+        else:
+            chk = checked_by_id.get(aid, False)
+        hydrated.append({"id": aid, "text": txt, "checked": chk})
+    finding["solution_actions"] = hydrated
 VALID_TA_PRIORITIES = ("P0", "Check")
 COURSE_CODE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{1,63}$")
 SHEET_URL_ID_RE = re.compile(r"/spreadsheets/d/([A-Za-z0-9_-]{15,})")
@@ -1166,27 +1358,89 @@ def run_page_prechecks(course_code: str, filename: str, existing_promoted: dict[
             "Consider inspecting each illustration in the Images & alt text tab and writing accurate alt text under 125 characters (or marking decorative art as decorative).",
         )
 
-    # 6. Product naming / unapproved abbreviation check
+    # 6. Course-level product naming & first-mention-only expansion check
+    slug_cur, _, order_cur = _slug_and_tab_for_filename(code, html_path.name)
+    is_course_intro = slug_cur == "course_intro"
     cxas_count = len(re.findall(r"\bCXAS\b", combined_copy))
     has_cx_short = "CX Agent Studio" in visible
-    has_cx_full = "Customer Experience Agent Studio" in visible
-    if cxas_count > 0 or (has_cx_short and not has_cx_full):
-        parts = []
-        if has_cx_short and not has_cx_full:
-            parts.append("uses 'CX Agent Studio' without spelling out 'Customer Experience Agent Studio' on first mention")
-        if cxas_count > 0:
-            parts.append(f"uses unapproved abbreviation 'CXAS' ({cxas_count} times)")
+    has_cx_intact = bool(re.search(r"Customer Experience Agent Studio\s*\(CX Agent Studio\)", visible))
+    has_cx_split = bool(re.search(r"Customer Experience\s*\(CX\)\s*Agent Studio", visible))
+
+    naming_parts: list[str] = []
+    if has_cx_split:
+        naming_parts.append("splits the product name as 'Customer Experience (CX) Agent Studio'")
+    if cxas_count > 0:
+        naming_parts.append(f"uses unapproved abbreviation 'CXAS' ({cxas_count} times)")
+    if is_course_intro and has_cx_short and not has_cx_intact:
+        naming_parts.append(
+            "uses 'CX Agent Studio' in Course introduction without defining 'Customer Experience Agent Studio (CX Agent Studio)' on first course mention"
+        )
+    elif not is_course_intro and has_cx_intact:
+        naming_parts.append(
+            "re-expands 'Customer Experience Agent Studio (CX Agent Studio)' after Course introduction (use 'CX Agent Studio' only)"
+        )
+
+    # Cross-course duplicate acronym/product expansion check (compare against earlier pages in course order)
+    _exp_re = re.compile(
+        r"\b([A-Z][A-Za-z0-9\-]+(?:\s+(?:and|of|for|to|in|as|the|[A-Z0-9][A-Za-z0-9\-]*)){0,6})\s*\(([A-Z][A-Za-z0-9\-]{1,12})\)"
+    )
+
+    def _main_expansions(raw_text: str) -> dict[str, str]:
+        m_main = re.search(r"<main\b[^>]*>(.*?)</main>", raw_text, re.I | re.S)
+        scope = m_main.group(1) if m_main else raw_text
+        scope = re.sub(r"<(script|style|pre|svg)\b[^>]*>.*?</\1>", " ", scope, flags=re.I | re.S)
+        scope = re.sub(r"<[^>]+>", " ", scope)
+        found: dict[str, str] = {}
+        for mm in _exp_re.finditer(scope):
+            abbr = mm.group(2).strip()
+            # Keep genuine acronyms/short codes (at least 2 uppercase letters or digits, e.g. MCP, A2A, ADK, OIDC, SCRAPI, IDOR, RAG)
+            if sum(1 for ch in abbr if ch.isupper() or ch.isdigit()) < 2:
+                continue
+            found.setdefault(abbr.upper(), f"{mm.group(1).strip()} ({abbr})")
+        return found
+
+    earlier_defined: dict[str, str] = {}
+    if not is_course_intro:
+        siblings = sorted(
+            course_dir.glob(f"{code}_*.html"),
+            key=lambda p: (_slug_and_tab_for_filename(code, p.name)[2], p.name),
+        )
+        for sib in siblings:
+            s_slug, s_tab, s_order = _slug_and_tab_for_filename(code, sib.name)
+            if s_order >= order_cur or sib.name == html_path.name:
+                continue
+            if s_slug == "index" or "discovery" in sib.name.lower() or "quiz" in sib.name.lower():
+                continue
+            try:
+                sib_exps = _main_expansions(sib.read_text(encoding="utf-8", errors="replace"))
+                for k, v in sib_exps.items():
+                    earlier_defined.setdefault(k, f"{v} in {s_tab}")
+            except OSError:
+                continue
+
+    cur_exps = _main_expansions(raw)
+    dup_exps = [
+        f"'{cur_exps[k]}' (already defined as {earlier_defined[k]})"
+        for k in cur_exps
+        if k in earlier_defined and k not in ("CX AGENT STUDIO",)
+    ]
+    if dup_exps:
+        naming_parts.append("re-expands terms already defined earlier in the course: " + ", ".join(dup_exps[:5]))
+
+    if naming_parts:
+        detail_str = "; ".join(naming_parts)
+        detail_str = (detail_str[0].upper() + detail_str[1:]) if detail_str else ""
         add_hit(
             "product_naming",
-            "Product naming check (CX Agent Studio / CXAS)",
-            "error",
-            max(1, cxas_count),
-            "; ".join(parts).capitalize() + ".",
+            "Course-level product naming and first-mention check",
+            "error" if (has_cx_split or cxas_count > 0 or (is_course_intro and has_cx_short and not has_cx_intact)) else "warning",
+            max(1, cxas_count + len(dup_exps) + (1 if (has_cx_split or (not is_course_intro and has_cx_intact) or (is_course_intro and has_cx_short and not has_cx_intact)) else 0)),
+            detail_str + ".",
             "Writing",
-            "p0",
+            "p0" if (has_cx_split or cxas_count > 0) else "p1",
             "Introduction and body text",
-            "Product naming needs cleanup: " + "; ".join(parts) + ".",
-            "Consider writing 'Customer Experience Agent Studio (CX Agent Studio)' intact on first mention and using 'CX Agent Studio' afterward instead of 'CXAS'.",
+            "Course-level naming needs cleanup: " + "; ".join(naming_parts) + ".",
+            "Define each Google Cloud product name and domain acronym intact once at its first course mention (usually Course introduction), then use only the short form across subsequent lessons and the Course summary.",
         )
 
     # 7. Footnote sequential ordering check
@@ -1388,6 +1642,77 @@ def list_reviews() -> list[dict[str, Any]]:
     return summaries
 
 
+def load_review_light(course_code: str) -> dict[str, Any] | None:
+    """Fast JSON-only load for prompt generation (skips Git worktree & full-course HTML autofix scans)."""
+    path = review_file_path(course_code)
+    if not path.is_file():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        return None
+    for pg in data.get("pages") or []:
+        for f in pg.get("findings") or []:
+            hydrate_finding_solution_actions(f)
+    data["file_mtime"] = path.stat().st_mtime
+    return data
+
+
+def toggle_solution_action_fast(
+    course_code: str,
+    page_slug: str,
+    finding_id: str,
+    action_id: str,
+    checked: bool | None = None,
+) -> dict[str, Any]:
+    """Fast atomic toggle of a single Suggested solution action checkbox without full-course HTML re-annotation."""
+    code = normalize_course_code(course_code)
+    path = review_file_path(code)
+    with _get_lock(code):
+        if not path.is_file():
+            raise ValueError(f"Peer review not found for {code}")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        page = next((p for p in data.get("pages") or [] if p.get("slug") == page_slug), None)
+        if page is None:
+            raise ValueError(f"Page tab not found: {page_slug}")
+        target = next((f for f in page.get("findings") or [] if f.get("id") == finding_id), None)
+        if target is None:
+            raise ValueError(f"Finding not found: {finding_id}")
+        if is_finding_resolved(target):
+            raise ValueError("This finding is resolved. Undo it first before changing selected actions.")
+        if target.get("cut"):
+            raise ValueError("Restore this cut finding before changing selected actions.")
+
+        hydrate_finding_solution_actions(target)
+        acts = list(target.get("solution_actions") or [])
+        matched = next((a for a in acts if a.get("id") == action_id), None)
+        if matched is None:
+            raise ValueError(f"Action option not found: {action_id}")
+        matched["checked"] = (not bool(matched.get("checked"))) if checked is None else bool(checked)
+
+        now = _now_iso()
+        target["updated_at"] = now
+        is_custom = bool(target.get("solution_actions_custom", False))
+        if is_custom:
+            target["solution_actions"] = acts
+            target["solution_actions_custom"] = True
+        elif any(a.get("checked") for a in acts):
+            target["solution_actions"] = acts
+            target.pop("solution_actions_custom", None)
+        else:
+            target.pop("solution_actions", None)
+            target.pop("solution_actions_custom", None)
+
+        data["updated_at"] = now
+        _atomic_write_json(path, data)
+        return {
+            "ok": True,
+            "file_mtime": path.stat().st_mtime,
+            "finding_id": finding_id,
+            "solution_actions": acts,
+            "solution_actions_custom": is_custom,
+        }
+
+
 def load_review(course_code: str, repo_dir: Path | None = None) -> dict[str, Any] | None:
     path = review_file_path(course_code)
     if not path.is_file():
@@ -1452,6 +1777,7 @@ def load_review(course_code: str, repo_dir: Path | None = None) -> dict[str, Any
                     f["status"] = "Open"
                 f.setdefault("sub_category", "")
             f.setdefault("notes", "")
+            hydrate_finding_solution_actions(f)
             f["has_html_undo"] = f.get("id") in html_undo_ids
             f["guardrails"] = validate_finding_guardrails(f)
         peer_review_autofix.annotate_page_autofix(repo, course_code, pg, mode, wt["path"], desk_path=saved_desk_path)
@@ -1480,6 +1806,17 @@ def save_review(course_code: str, data: dict[str, Any]) -> dict[str, Any]:
             f.pop("guardrails", None)
             f.pop("autofix", None)
             f.pop("has_html_undo", None)
+            acts = _normalize_solution_actions(f.get("solution_actions"))
+            is_custom = bool(f.get("solution_actions_custom", False))
+            if is_custom:
+                f["solution_actions"] = acts
+                f["solution_actions_custom"] = True
+            elif acts and any(a.get("checked") for a in acts):
+                f["solution_actions"] = acts
+                f.pop("solution_actions_custom", None)
+            else:
+                f.pop("solution_actions", None)
+                f.pop("solution_actions_custom", None)
     clean["updated_at"] = _now_iso()
     _atomic_write_json(path, clean)
     return load_review(code) or clean
@@ -1726,6 +2063,18 @@ def mutate_finding(
                     target["issue"] = str(payload["issue"] or "").strip()
                 if "suggested_solution" in payload:
                     target["suggested_solution"] = str(payload["suggested_solution"] or "").strip()
+                if "solution_actions_custom" in payload or "solution_actions" in payload:
+                    req_custom = bool(payload.get("solution_actions_custom", False))
+                    req_acts = _normalize_solution_actions(payload.get("solution_actions"))
+                    if req_custom:
+                        target["solution_actions"] = req_acts
+                        target["solution_actions_custom"] = True
+                    else:
+                        target["solution_actions_custom"] = False
+                        target["solution_actions"] = req_acts
+                        hydrate_finding_solution_actions(target)
+                elif "suggested_solution" in payload and not target.get("solution_actions_custom"):
+                    hydrate_finding_solution_actions(target)
                 if "notes" in payload:
                     target["notes"] = str(payload["notes"] or "").strip()
                 if "issue_links" in payload:
@@ -1735,6 +2084,23 @@ def mutate_finding(
                 if is_finding_resolved(target):
                     target["prev_status"] = old_status
                 target["updated_at"] = now
+        elif action == "toggle_solution_action":
+            if was_resolved:
+                raise ValueError("This finding is resolved. Undo it first before changing selected actions.")
+            if target.get("cut"):
+                raise ValueError("Restore this cut finding before changing selected actions.")
+            hydrate_finding_solution_actions(target)
+            acts = list(target.get("solution_actions") or [])
+            act_id = str(payload.get("action_id") or "").strip()
+            matched = next((a for a in acts if a.get("id") == act_id), None)
+            if matched is None:
+                raise ValueError(f"Action option not found: {act_id}")
+            if "checked" in payload:
+                matched["checked"] = bool(payload.get("checked"))
+            else:
+                matched["checked"] = not bool(matched.get("checked"))
+            target["solution_actions"] = acts
+            target["updated_at"] = now
         elif action == "move":
             if was_resolved:
                 raise ValueError("This finding is resolved. Undo it first before moving it to another table.")
@@ -1760,6 +2126,81 @@ def mutate_finding(
                 raise ValueError("This finding is resolved. Undo it first before cutting it.")
             target["cut"] = not bool(target.get("cut"))
             target["updated_at"] = now
+        elif action == "split":
+            if was_resolved:
+                raise ValueError("This finding is resolved. Undo it first before splitting it.")
+            if target.get("cut"):
+                raise ValueError("Restore this cut finding before splitting it.")
+            raw_items = payload.get("items")
+            if not isinstance(raw_items, list) or len(raw_items) < 2:
+                raise ValueError("Provide at least 2 findings to split this row.")
+            parent_sec = str(target.get("section") or "p1")
+            if parent_sec not in VALID_SECTIONS:
+                parent_sec = "p1"
+            parent_cat = str(target.get("category") or ("Technical accuracy" if parent_sec == "tech" else "Writing"))
+            parent_sub = str(target.get("sub_category") or "")
+            parent_loc = str(target.get("location") or "").strip()
+            parent_links = _normalize_links(target.get("issue_links"))
+            parent_source = str(target.get("source") or "manual")
+
+            new_items: list[dict[str, Any]] = []
+            for idx, entry in enumerate(raw_items):
+                if not isinstance(entry, dict):
+                    raise ValueError(f"Finding {idx + 1} has an invalid format.")
+                issue_txt = str(entry.get("issue") or "").strip()
+                if not issue_txt:
+                    raise ValueError(f"Finding {idx + 1} needs an Issue description.")
+                sec = str(entry.get("section") or parent_sec).strip()
+                if sec not in VALID_SECTIONS:
+                    sec = parent_sec
+                is_tech = sec == "tech"
+                if is_tech:
+                    cat = "Technical accuracy"
+                    sub = ""
+                    ta_prio = str(entry.get("ta_priority") or target.get("ta_priority") or ("P0" if parent_sec == "p0" else "Check")).strip()
+                    if ta_prio not in VALID_TA_PRIORITIES:
+                        ta_prio = "Check"
+                    status_val = "Needs TA check"
+                else:
+                    cat = str(entry.get("category") or parent_cat or "Writing").strip()
+                    if cat not in VALID_ID_CATEGORIES:
+                        cat = "Writing"
+                    sub = str(entry.get("sub_category") if "sub_category" in entry else parent_sub or "style & clarity").strip()
+                    ta_prio = ""
+                    status_val = "Open"
+                loc_txt = str(entry.get("location") or parent_loc).strip()
+                sol_txt = str(entry.get("suggested_solution") or "").strip()
+                notes_txt = str(entry.get("notes") or "").strip()
+                links = _normalize_links(entry.get("issue_links")) if "issue_links" in entry else [dict(lk) for lk in parent_links]
+                item = {
+                    "id": f"f-{uuid.uuid4().hex[:8]}",
+                    "section": sec,
+                    "ta_priority": ta_prio,
+                    "category": cat,
+                    "sub_category": sub,
+                    "location": loc_txt,
+                    "issue": issue_txt,
+                    "suggested_solution": sol_txt,
+                    "issue_links": links,
+                    "status": status_val,
+                    "notes": notes_txt,
+                    "source": parent_source,
+                    "cut": False,
+                    "split_from_id": fid,
+                    "created_at": now,
+                    "updated_at": now,
+                }
+                hydrate_finding_solution_actions(item)
+                new_items.append(item)
+
+            target_idx = next((i for i, f in enumerate(findings) if f.get("id") == fid), -1)
+            if target_idx < 0:
+                raise ValueError(f"Finding not found: {fid}")
+            findings[target_idx:target_idx + 1] = new_items
+            for hit in (page.get("prechecks") or {}).get("items") or []:
+                if hit.get("promoted_finding_id") == fid:
+                    hit["promoted_finding_id"] = new_items[0]["id"]
+            page["findings"] = findings
         elif action == "delete":
             if was_resolved:
                 raise ValueError("This finding is resolved. Undo it first before deleting it.")

@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updated_at": "2026-12-16T17:35:13.389686+00:00",
+  "updated_at": "2026-12-17T17:29:35.789301+00:00",
   "jobs": [
     {
       "id": "job-075a84b9",
@@ -32,8 +32,8 @@
           "done": false,
           "state": "in_progress",
           "priority": 1,
-          "completed_summary": "Applied 36 Lesson 1 findings total (23 earlier + 13 UI/graphics refinements across FAQ cards, Learning objectives card, and interactive architecture diagram + detail card), verified live in headless Chrome, and synced all 13 back to Peer Review Studio with Undo snapshot.",
-          "outstanding_summary": "Review the 3 remaining Open and 10 Needs TA check Lesson 1 items in Peer Review Studio, plus confirm the new retail support illustration and Original (GitHub) vs. Local split diff.",
+          "completed_summary": "Applied 65 Lesson 1 findings total on Desk 2 (0 active Open, 1 Not an issue, 2 Cut), including standardized Before you begin card, 15.5px minimum Reader floor, sentence-case UI pills/badges, widened comparison label column, top-aligned 220px split layouts, and SVG/narrative polish.",
+          "outstanding_summary": "1 remaining P2 alt-text/SVG polish item (f-a61d87e9) plus await external Technical Architect sign-off on 3 Needs TA check items (f-a99adaea, f-428196d9, f-10a31b84).",
           "actions": [
             {
               "kind": "url",
@@ -47,7 +47,7 @@
               "filename": "P-ECXAT-A_1_enterprise_retail_agent_case_study.html"
             }
           ],
-          "conversation_id": "3242b2ff-3917-4985-9641-d78ccb5f85ee",
+          "conversation_id": "e2992aaa-d966-4d21-b8b2-3e2f29e9690a",
           "history": [
             {
               "id": "hist-e80ed78b",
@@ -62,10 +62,220 @@
               "author": "jetski",
               "kind": "progress",
               "summary": "Applied 13 Component/UI and graphics peer-review fixes to Lesson 1 (FAQ pill toggles, pointer cursors, FAQ hierarchy, outlined FAQ icon, architecture diagram cues/pill readability/arrow clearance/vertical padding/click focus fix, flush detail card with even 1px borders and sentence-case sub-boxes, and Learning objectives collapsible count pill and divider list). Verified live in headless Chrome and marked all 13 Resolved in Peer Review Studio (36 total resolved on Lesson 1)."
+            },
+            {
+              "id": "hist-9378a74e",
+              "timestamp": "2026-12-16T22:49:55.415088+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Added P1 Component/UI Open finding f-10bb56f5 on Lesson 1 for the course-wide FAQ standard (Reveal answer / Hide answer button label and uniform 6px FAQ badge pill spacing)."
+            },
+            {
+              "id": "hist-b69245cd",
+              "timestamp": "2026-12-16T22:58:49.741328+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Added P1 Component/UI Open finding f-a0a19514 on Lesson 1 for the course-wide Primary/Secondary clickable button and pill color standard."
+            },
+            {
+              "id": "hist-e04b4f5a",
+              "timestamp": "2026-12-16T23:17:15.672775+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied course-wide FAQ standardization (f-10bb56f5: Reveal answer / Hide answer + uniform 6px badge spacing) and Primary/Secondary button color standard (f-a0a19514) to Lesson 1 on Desk 2; verified live in headless Chrome and synced Resolved with Undo snapshot (Lesson 1 now 0 active Open)."
+            },
+            {
+              "id": "hist-f589e35b",
+              "timestamp": "2026-12-16T23:32:54.909519+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied course-wide Learning objectives standardization (f-383af253: blue header icon with 18px circle-checkmark SVG, uniform blue top-aligned circles, clean borderless rows without divider lines, collapsed-only count pill) to Lesson 1 on Desk 2; verified live in Chrome and synced Resolved with Hub Undo snapshot."
+            },
+            {
+              "id": "hist-2686e743",
+              "timestamp": "2026-12-16T23:51:20.752769+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied P-MRAGSD-A 7-step Reader type scale, WCAG AAA/AA contrast, sentence-case labels, and 2 .ln-hr section dividers to Lesson 1 (f-5aebdc84) on Desk 2 with Hub Undo snapshot; verified live in Chrome (0 AA contrast failures, 0 JS exceptions) and synced Resolved."
+            },
+            {
+              "id": "hist-fb64ddac",
+              "timestamp": "2026-12-17T00:06:53.128704+00:00",
+              "author": "user",
+              "kind": "chat",
+              "summary": "Linked Jetski conversation to this task."
+            },
+            {
+              "id": "hist-2b7f8aef",
+              "timestamp": "2026-12-17T00:06:53.136647+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Added right-hand Learning objectives illustration (reference-assets/project-management-01.webp in 320px split layout) and locked 28px numbered circles flush left (0px delta) with the 34px blue header icon badge on Lesson 1 (f-1ef5f74b) with Hub Undo snapshot; verified live in Chrome (light, dark, and mobile) and synced Resolved."
+            },
+            {
+              "id": "hist-c82ccfd0",
+              "timestamp": "2026-12-17T00:22:45.402394+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Raised Reader 14px UI and metadata text (--fs-ui from 0.875rem to 0.96875rem / 15.5px plus remaining shell 14px Reader selectors) on Lesson 1 (f-9095b104) with Hub Undo snapshot while keeping 28px circles, fixed SVG text, and inline code unchanged; verified live in Chrome (0 remaining 14px elements, 0px overflow) and synced Resolved."
+            },
+            {
+              "id": "hist-c2420605",
+              "timestamp": "2026-12-17T08:11:49.229653+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Added Google Sans Code stylesheet link in <head> and overrode --font-mono to 'Google Sans Code', 'JetBrains Mono', 'Roboto Mono', Menlo, monospace on Lesson 1 (f-541154b7) with Hub Undo snapshot; verified live in Chrome (Google Sans Code loaded and rendered on all code elements, 0px overflow) and synced Resolved."
+            },
+            {
+              "id": "hist-c52f1abe",
+              "timestamp": "2026-12-17T08:34:33.173352+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied white card surface standard (#ffffff light / var(--bg-card) dark, 1px semantic borders) to all tinted cards containing inline code on Lesson 1 (f-0547b47d) with Hub Undo snapshot; verified live in Chrome and synced Resolved."
+            },
+            {
+              "id": "hist-9e423855",
+              "timestamp": "2026-12-17T09:15:59.496165+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Replaced the Reveal answer pill button with the 18px .collapsible-card-chevron at top-left before the FAQ badge across all 3 Lesson 1 FAQs (f-0b9e8853) and synced proportional inline code CSS with Hub Undo snapshot; verified live in Chrome and Studio highlights."
+            },
+            {
+              "id": "hist-a65d8add",
+              "timestamp": "2026-12-17T09:16:11.402746+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Replaced the Reveal answer pill button with the 18px .collapsible-card-chevron at top-left before the FAQ badge across all 3 Lesson 1 FAQs (f-0b9e8853) and synced proportional inline code CSS with Hub Undo snapshot; verified live in Chrome and Studio highlights."
+            },
+            {
+              "id": "hist-72c5cc08",
+              "timestamp": "2026-12-17T09:29:12.704947+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied course-level first-mention-only term cleanup on Lesson 1 (f-cdb5f0cb Fixed, f-0d2def89 Resolved) with Hub Undo snapshot: replaced split 'Customer Experience (CX) Agent Studio' with 'CX Agent Studio' and shortened duplicate MCP, ADK, and A2A expansions in architecture detail cards."
+            },
+            {
+              "id": "hist-276f40c6",
+              "timestamp": "2026-12-17T10:55:47.813217+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied author-approved Lesson 1 opening rewrite and replaced remaining visual verbs (view, shows, showing) and spatial under-traffic metaphors across Lesson 1 (f-1d536850) with Hub Undo snapshot; verified 0 remaining visual verbs and 325/325 live Studio highlights."
+            },
+            {
+              "id": "hist-66912089",
+              "timestamp": "2026-12-17T12:39:14.832653+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied 5 author-approved Lesson 1 wording and consistency TA fixes (f-ec2643d1, f-0527abf4, f-28041a1f, f-d7d4109d, f-6be82cda) with Hub Undo snapshot, marked f-248326e7 Not an issue (keep Store knowledge), removed repeated cymbal-direct-concierge-scene.png banner, standardized shopper to customer with digits (3, 4, 6-digit), fixed 6 missing compound hyphens, and preserved L17733 untouched. Verified 60/60 live Lesson 1 highlights with 0 issues and 0 JS exceptions."
+            },
+            {
+              "id": "hist-82849d38",
+              "timestamp": "2026-12-17T12:53:40.611921+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Updated Lesson 1 interactive SVG diagram (removed Selected and Select to inspect cues, matched all 3 subtitles to 12.2px, widened bottom boxes to 400px) and raised Attached tools and Trust boundary detail boxes (.agent-tools-box, .agent-boundary-box) from 13.5px to 16.5px main body size (f-814af82b Resolved with Hub Undo snapshot). Verified live in Chrome (61/61 highlights, 0px overflow, 0 JS exceptions)."
+            },
+            {
+              "id": "hist-3543ffcc",
+              "timestamp": "2026-12-17T13:29:16.118562+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Updated Lesson 1 Section 2 narrative and layout (clarified customer pronouns, split 2 security boundaries into a numbered list, moved scenario-retail-support.webp into a 2-column split, replaced walkthrough wording, aligned stepper on steps, replaced moves in FAQ 2) and moved the remaining 2 above-heading spot illustrations (static-blueprint.webp and subhead-5.webp) below their h2 headings into 2-column .section-intro-split layouts (f-263b51c3 Resolved with Hub Undo snapshot). Verified all 3 Lesson 1 split layouts live in Chrome (0px desktop/mobile overflow, 0 JS exceptions)."
+            },
+            {
+              "id": "hist-4201366a",
+              "timestamp": "2026-12-17T13:35:32.554342+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Replaced internal component jargon \"in the following board.\" with \"in the following comparison.\" in Lesson 1 Section 3 (f-1ef3f6c8 Resolved with Hub Undo snapshot)."
+            },
+            {
+              "id": "hist-efb5498e",
+              "timestamp": "2026-12-17T13:36:54.111544+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Renamed Lesson 1 Section 3 heading to \"Prototype failures and production patterns\" and Column 1 header to \"Prototype failure\" (f-bbca78b8 Resolved with Hub Undo snapshot)."
+            },
+            {
+              "id": "hist-01f972e6",
+              "timestamp": "2026-12-17T13:59:51.810482+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied course-wide product-comparison-grid label column fix on Lesson 1 (f-8d37f9db Resolved with Hub Undo snapshot): widened label column to 180px (2-card) / 164px (3-card), switched corner label from monospace to sans-serif, set labels to 15.5px (--fs-ui) bold, and verified 0px overlap live in Chrome."
+            },
+            {
+              "id": "hist-56ca09e5",
+              "timestamp": "2026-12-17T14:09:10.229164+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Switched .section-intro-split to align-items: start with margin-top: 0 on first child on Lesson 1 (f-123e0821 Resolved with Hub Undo snapshot)."
+            },
+            {
+              "id": "hist-aa5175ba",
+              "timestamp": "2026-12-17T14:14:03.970389+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Unified .section-intro-split and .section-intro-split--compact to a uniform 220px image column + 28px gap on Lesson 1 (f-52d5d41d Resolved with Hub Undo snapshot)."
+            },
+            {
+              "id": "hist-af6f2d26",
+              "timestamp": "2026-12-17T14:28:11.293592+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Expanded sentence-case pill/badge overrides and sans-serif UI badge rules in course-component-standards on Lesson 1 (f-59192356 Resolved with Hub Undo snapshot)."
+            },
+            {
+              "id": "hist-d2281eb3",
+              "timestamp": "2026-12-17T14:38:50.825728+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Raised --fs-badge to 0.96875rem (15.5px) and expanded Tier 3 minimum floor selectors on Lesson 1 (f-68c08037 Resolved with Hub Undo snapshot); verified 0 remaining non-code UI/prose elements under 15.5px and 0px overflow live in Chrome."
+            },
+            {
+              "id": "hist-08f4f1c4",
+              "timestamp": "2026-12-17T15:06:08.105952+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Standardized Before you begin card on Lesson 1 (f-358b785a Resolved with Hub Undo snapshot): set .principle-name h3 to 16.5px, removed all 3 numbered circles, set .principle-item background to #f1f3f4 (elevated surface in dark mode), and removed .principle-item hover state."
+            },
+            {
+              "id": "hist-e03869f1",
+              "timestamp": "2026-12-17T15:31:44.729684+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Added edge-to-edge click target and blue hover/focus state to all 3 FAQ cards on Lesson 1 (f-5f4b94f4 Resolved with Hub Undo snapshot); verified live in headless Chrome."
+            },
+            {
+              "id": "hist-b7cbe3a5",
+              "timestamp": "2026-12-17T15:35:59.649089+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Restored the diagram Expand button (.diagram-expand-btn) to its original neutral shell color on Lesson 1 (f-f62ac1ff Resolved with Hub Undo snapshot)."
+            },
+            {
+              "id": "hist-1e6e93ee",
+              "timestamp": "2026-12-17T16:28:58.899397+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Removed the blue hover background fill on FAQ cards on Lesson 1 (f-5f4b94f4 updated with Hub Undo snapshot), keeping pure white/card surface with blue border, subtle shadow, blue chevron, and blue question text."
+            },
+            {
+              "id": "hist-5e40e8cd",
+              "timestamp": "2026-12-17T17:03:35.774556+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Updated local rules (added cls-course-ui-standards.md, refined anti-ai-slop-ui.md) and local CLS skills (cls-peer-review, cls-master-style-guide, cls-lesson-authoring-gate, cls-id-pedagogical-review, cls-id-reviewer), then ran a fresh cold-read and live Chrome final peer review on Lesson 1: 0 UI/layout/overflow issues; logged 3 new writing/alt-text findings (f-dca474d1, f-3ea32e46, f-a61d87e9)."
+            },
+            {
+              "id": "hist-93230ac8",
+              "timestamp": "2026-12-17T17:10:04.280179+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied 2 Lesson 1 final-review findings (f-dca474d1, f-3ea32e46 Resolved with Hub Undo snapshot): aligned ORD-88412 phrasing ('asks why the shipment was delayed'), renamed Section 2 heading to 'Trace one multi-turn customer support call', and renamed Summary Pill 3 to '4 progressive engineering patterns'. Lesson 1 now has 1 P2 Open item left (f-a61d87e9)."
             }
           ],
           "created_at": "2026-12-16T16:33:35.809739+00:00",
-          "updated_at": "2026-12-16T17:08:50.661268+00:00",
+          "updated_at": "2026-12-17T17:10:04.287456+00:00",
           "completed_at": ""
         },
         {
@@ -74,8 +284,8 @@
           "done": false,
           "state": "in_progress",
           "priority": 1,
-          "completed_summary": "Started Lesson 2 peer-review fixes on Desk 2: rewrote all 4 Learning objectives (f-86b7bf02) with approved CLS Level 1-4 verbs and synced back to Peer Review Studio.",
-          "outstanding_summary": "Continue triaging and applying remaining Lesson 2 findings and Lessons 3 through 5, Course intro, and Course summary.",
+          "completed_summary": "Applied Studio fix batches across Course intro (f-b885410b), Lesson 1 (f-dca474d1, f-3ea32e46), Lesson 4 (f-2022d0b4), Lesson 5 (f-c71057ca, f-2b7193a5, f-a6208d8f, f-b4e815d0), and Course summary (f-77e4f1e5, f-ef8e4386, f-49edf339 with bespoke summary-production-architecture.webp), plus all prior Reader UI, FAQ hover/click, Expand button, and illustration polish. Studio totals: 300 Resolved, 8 Fixed.",
+          "outstanding_summary": "40 active Open items across all 7 pages (Course intro: 1, Lesson 1: 3, Lesson 2: 2, Lesson 3: 4, Lesson 4: 3, Lesson 5: 17, Course summary: 10) plus 73 Needs TA check items.",
           "actions": [
             {
               "kind": "url",
@@ -83,7 +293,7 @@
               "url": "/peer-review#/P-ECXAT-A/lesson_2"
             }
           ],
-          "conversation_id": "3242b2ff-3917-4985-9641-d78ccb5f85ee",
+          "conversation_id": "8ccf636c-9e78-4151-9640-99e12c303603",
           "history": [
             {
               "id": "hist-ce7d5050",
@@ -105,10 +315,402 @@
               "author": "user",
               "kind": "status",
               "summary": "Changed status to In progress."
+            },
+            {
+              "id": "hist-31e8b00a",
+              "timestamp": "2026-12-16T18:04:56.314972+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied 10 Lesson 2 writing fixes (em dashes, via, Once, idioms/qualifiers, LLM/IAM/FAQ unexpansion, CXAS removal, root agent naming, heading digits, sequential footnotes [1]-[7], and official CX Agent Studio and BigQuery doc links). Passed verify_html_output.py and synced all 10 Resolved in Peer Review Studio (15 resolved on Lesson 2)."
+            },
+            {
+              "id": "hist-4c84cba9",
+              "timestamp": "2026-12-16T18:15:57.451155+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied 6 Lesson 3 P1 writing fixes (replaced 7 prose uses of via, reframed prerequisite Item 2 as standalone, unexpanded LLM/IAM/VPC, removed duplicate SCRAPI expansion, bolded interactive button cues matching on-screen labels, and linked first mentions of Service Directory, Cloud Run, and Gemini to official Google Cloud docs). Verified JS via gjs and synced all 6 Resolved in Peer Review Studio (Lesson 3 now: 6 Resolved, 19 Open, 10 Needs TA check)."
+            },
+            {
+              "id": "hist-ac107899",
+              "timestamp": "2026-12-16T18:24:21.268269+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied 4 Lesson 4 P1 writing and accessibility fixes (non-visual FAQ/interactive labels with post-shell label sync, h4 nesting for Text and Voice modality comparison headings, first-mention official doc links for Cloud Run, CX Agent Studio, BigQuery, Integration Connectors, and ADK while keeping existing AI Applications search analytics link, and tightened Section 2 heading to Best practices for data store instructions). Verified live in headless Chrome and synced all 4 Resolved in Peer Review Studio (Lesson 4 now: 4 Resolved, 22 Open, 10 Needs TA check)."
+            },
+            {
+              "id": "hist-53d62ca4",
+              "timestamp": "2026-12-16T20:27:02.745992+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied 5 Course intro P1 peer-review fixes (added target audience and course format paragraph, expanded prerequisites into 2 items covering Customer Experience Agent Studio: Fundamentals and Python/OpenAPI basics, replaced spelled-out IAM with IAM, lowercased Python controllers/data facades/controller patterns, and removed inner box borders in Learning objectives and To know before you begin using clean horizontal dividers and collapsed-only count pills). Verified live in headless Chrome and synced all 5 Resolved in Peer Review Studio (Course intro now: 5 Resolved, 12 Open, 9 Needs TA check)."
+            },
+            {
+              "id": "hist-97c527fa",
+              "timestamp": "2026-12-16T21:05:50.234277+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied 5 Lesson 2 peer-review fixes (Production code illustration alt text updated to 87 chars matching graphic; all 3 FAQ toggles upgraded to styled pill buttons with Open answer/Close answer and pointer cursor; Python rules stepper standardized to Next step, bordered Expand all, and Start over with post-shell label sync; and Learning objectives / To know before you begin count pills hidden when open). Verified via verify_html_output.py, gjs, CSS/shell boundary checks, and live headless Chrome; synced all 5 Resolved in Peer Review Studio (Lesson 2 now: 20 Resolved, 5 Open, 11 Needs TA check)"
+            },
+            {
+              "id": "hist-789f0b96",
+              "timestamp": "2026-12-16T21:09:47.765913+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied Lesson 2 finding f-1ef20596 (updated Training scenario illustration alt and data-alt-without for threat-deflect.webp to 81 chars and paired data-alt-with for foiled-with.webp to 96 chars). Passed verify_html_output.py and synced Resolved in Peer Review Studio (Lesson 2 now: 21 Resolved, 4 Open, 11 Needs TA check)."
+            },
+            {
+              "id": "hist-b3ff2a49",
+              "timestamp": "2026-12-16T21:19:07.047245+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied Lesson 2 finding f-d27b0add (standardized the Cymbal Direct scenario on customer across L16686, L17399, L17428-L17430, and L17451 per author direction). Passed verify_html_output.py, CSS/JS checks, and diff checks; synced Resolved in Peer Review Studio (Lesson 2 now: 22 Resolved, 1 Open, 13 Needs TA check)."
+            },
+            {
+              "id": "hist-8d7cc793",
+              "timestamp": "2026-12-16T21:28:17.929395+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Split bundled Lesson 3 P0 finding f-9e8b793d (visual/sensory verbs across 5 locations) into 6 atomic P0 findings (FAQ toggles, Progressive steppers, Latency comparison board, Interactive flowchart, Training scenario closing text, and b. Stream UI updates walkthrough card 2). Lesson 3 now: 6 Resolved, 24 Open, 10 Needs TA check."
+            },
+            {
+              "id": "hist-f15b36e9",
+              "timestamp": "2026-12-16T21:30:56.495967+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Updated the 4 inline knowledge check findings (Lesson 2 f-ead4dd85, Lesson 3 f-60898bbe, Lesson 4 f-9feb55fb, Lesson 5 f-be6dc716) in Peer Review Studio to offer a second selectable action checkbox: update learning objectives to comprehension-level CLS verbs instead of adding an inline knowledge check."
+            },
+            {
+              "id": "hist-f1e5ce6d",
+              "timestamp": "2026-12-16T21:44:35.698229+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied 3 Lesson 3 P0 fixes (f-572d1ffd, f-8ce3540b, f-c94fbaf5): upgraded all 5 FAQ toggles to styled blue pill buttons with Read answer / Close answer and pointer cursor (via post-shell lesson-3-ui-overrides), and replaced vague alt text on 5 spot illustrations with concise visual descriptions (80 to 114 chars). Verified live in headless Chrome (0px overflow, 0 JS errors) and synced all 3 Resolved in Peer Review Studio (Lesson 3 now: 13 Resolved, 17 Open, 10 Needs TA check)."
+            },
+            {
+              "id": "hist-0805b710",
+              "timestamp": "2026-12-16T21:54:05.650632+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied 5 Lesson 3 P1 fixes (f-18435597, f-71d4306b, f-fe52aa61, f-c6e76801, f-f541845b): hyphenated command-line and least-privilege, renamed To know before you begin to Before you begin, standardized interactive flowchart controls and SVG badge to sentence case with post-shell MutationObserver sync, added clear secondary borders and Expand all label sync to both steppers, and simplified Training scenario nested borders to 1 clean outer border with soft Off/On status tints. Verified live in headless Chrome and synced all 5 Resolved in Peer Review Studio (Lesson 3 now: 18 Resolved, 10 Open, 12"
+            },
+            {
+              "id": "hist-937fe061",
+              "timestamp": "2026-12-16T21:57:36.945721+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied Lesson 3 P2 finding f-6e7daab8 (hid Learning objectives and Before you begin count pills when expanded via post-shell lesson-3-ui-overrides). Validated CSS/JS/diff and synced Resolved in Peer Review Studio (Lesson 3 now: 19 Resolved, 8 Open, 13 Needs TA check)."
+            },
+            {
+              "id": "hist-460ee2ed",
+              "timestamp": "2026-12-16T22:10:47.230845+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied 11 Lesson 4 peer-review fixes (f-99a49a32, f-16267fbf, f-76ae3e5d, f-3023c8df, f-ab7fa9a8, f-547624c3, f-9d08f178, f-604c043e, f-3052494a, f-d92298c0, f-f281f9cb): updated all 8 illustration alt texts (81 to 105 chars + paired scenario data-alt-with), replaced 3 uses of via with using, replaced rather than with instead of and contrastive while with but, verified bold stepper cue labels, unexpanded SQL/IAM/LLM (clearing the pre-existing verify_html_output.py warning), renamed To know before you begin to Before you begin, simplified Training scenario nested borders and hid expanded count"
+            },
+            {
+              "id": "hist-1b29d225",
+              "timestamp": "2026-12-16T22:49:55.407722+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Logged the first cross-lesson component standardization change in Peer Review Studio (P1 Component/UI, Open, no HTML edits yet): standardized FAQ design across Lessons 1 through 5 (added f-10bb56f5 on Lesson 1, f-0b0fc2a2 on Lesson 2, f-5d7b15b6 on Lesson 3; replaced outdated Open rows f-0b274458 on Lesson 4 and f-3b04f50e on Lesson 5). Verified 253/253 highlights live in headless Chrome with 0 issues and 0 JS exceptions."
+            },
+            {
+              "id": "hist-1f524488",
+              "timestamp": "2026-12-16T22:58:49.734306+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Logged the second cross-course component standardization change in Peer Review Studio (P1 Component/UI, Open, no HTML edits yet): unified Primary (CLS Blue 700 #1967d2 / #ffffff) and Secondary (Blue 50 tonal #e8f0fe / #aecbfa border / #174ea6 text) clickable button/pill colors across 6 pages (added f-a0a19514 on Lesson 1, f-9449a012 on Lesson 2, f-3fc52f64 on Lesson 3; replaced f-963ed3ab on Lesson 4, f-4eed9bc3 on Lesson 5, f-1d7ae13e on Course summary). Verified 256/256 highlights live in headless Chrome with 0 issues and 0 JS exceptions."
+            },
+            {
+              "id": "hist-42d3981c",
+              "timestamp": "2026-12-16T23:17:15.665335+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied both course-wide component standardization batches on Desk 2 and synced all 11 rows Resolved in Peer Review Studio with Undo snapshots: (1) FAQ standardization across all 19 FAQs in Lessons 1 to 5 (removed Q:/A:, Reveal answer / Hide answer, Lesson 1 outlined 14px icon, uniform 6px FAQ badge spacing, unified DOM + typography + pointer cursor), and (2) Primary/Secondary clickable button color standard across Lessons 1 to 5 and Course summary (Primary CLS Blue 700 #1967d2 / #ffffff; Secondary Blue 50 #e8f0fe / #aecbfa / #174ea6). Verified live in headless Chrome (0px overflow, 0 JS excep"
+            },
+            {
+              "id": "hist-22efa085",
+              "timestamp": "2026-12-16T23:32:54.903308+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied course-wide Learning Objectives / Outcomes standardization matching P-MRAGSD-A across all 7 P-ECXAT-A pages on Desk 2 with per-page Hub Undo snapshots (7/7 recorded) and marked all 7 P1 Component/UI rows Resolved (f-d819ec14, f-383af253, f-9ee62944, f-6b778241, f-a86d535a, f-5a15a931, f-ae9c67ba): blue header icon badge with 18px circle-checkmark SVG, uniform blue 26px numbered circles aligned flush (0px delta) to the top of each objective, clean transparent borderless rows with no divider lines, and collapsed-only count pills. Verified live in Chrome (0px overflow, 0 JS exceptions, 26"
+            },
+            {
+              "id": "hist-6d2da7e8",
+              "timestamp": "2026-12-16T23:51:20.759327+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied P-MRAGSD-A 7-step Reader type scale (48/34/20/18/16.5/14/12px), WCAG AAA/AA contrast, sentence-case UI labels, and 23 .ln-hr dividers (L1: 2, L2: 4, L3: 7, L4: 5, L5: 5; Intro/Summary: 0) across all 7 P-ECXAT-A pages on Desk 2 with 7/7 Hub Undo snapshots and synced all 7 rows Resolved (f-ea8462c1, f-5aebdc84, f-979589b0, f-377c9873, f-0ced931a, f-b977a61b, f-b9c987c9). Verified live in Chrome (0 AA failures across 1,839 elements, 270/270 Studio highlights passing)."
+            },
+            {
+              "id": "hist-f56fe276",
+              "timestamp": "2026-12-17T00:06:53.144162+00:00",
+              "author": "user",
+              "kind": "chat",
+              "summary": "Linked Jetski conversation to this task."
+            },
+            {
+              "id": "hist-902f4ee4",
+              "timestamp": "2026-12-17T00:06:53.151653+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Added P-MRAGSD-A right-hand objectives illustration (reference-assets/project-management-01.webp copied to Desk 2, 320px split layout, white dark-mode backing, hidden below 780px and in Stage mode) and locked 28px numbered circles flush left (0px delta) with the 34px blue header icon badge across all 7 P-ECXAT-A pages with 7/7 Hub Undo snapshots and synced all 7 P1 Component/UI rows Resolved (f-85f47321, f-1ef5f74b, f-ac6c8115, f-39411014, f-987dd96b, f-e5062ea2, f-5330db71). Verified live in Chrome (0px left/top deltas, 0 errors across desktop/dark/mobile; 277/277 Studio highlights passing)."
+            },
+            {
+              "id": "hist-068c7edc",
+              "timestamp": "2026-12-17T00:22:45.414232+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Raised all Reader 14px UI and metadata text (--fs-ui from 0.875rem / 14px to 0.96875rem / 15.5px plus remaining shell 14px Reader selectors) across all 7 P-ECXAT-A pages on Desk 2 with 7/7 Hub Undo snapshots and synced all 7 P1 Component/UI rows Resolved (f-1421fae6, f-9095b104, f-8d1879e5, f-6c06d351, f-def407e4, f-e9cb97e9, f-032e92d4), keeping 28px circles, fixed SVG text, and inline code unchanged. Verified live in Chrome (128 UI elements at 15.5px, 0 remaining 14px elements, 0px overflow; 284/284 Studio highlights passing)."
+            },
+            {
+              "id": "hist-584402db",
+              "timestamp": "2026-12-17T00:27:17.469319+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied 3 Lesson 3 P0 peer-review fixes on Desk 2 (f-eef8bdf8, f-60898bbe, f-2463b714) with Hub Undo snapshot: rewrote all 4 Learning objectives around transferable skills using approved CLS verbs (Apply, Identify, Apply, Describe) and replaced inaccurate alt text on 3 spot illustrations (diagrams-trace.webp 86 chars, threat-deflect.webp 81 chars plus paired foiled-with.webp data-alt-with 96 chars, static-blueprint.webp 87 chars). Verified statically and via live Studio highlights (284/284 passing, 0 issues); Lesson 3 now has 28 Resolved, 3 Open, 2 Cut, 13 Needs TA check."
+            },
+            {
+              "id": "hist-9187798e",
+              "timestamp": "2026-12-17T08:11:49.242147+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Switched all monospace text across all 7 P-ECXAT-A pages on Desk 2 to Google Sans Code with 7/7 Hub Undo snapshots and synced all 7 P1 Component/UI rows Resolved (f-0d05a2cf, f-541154b7, f-595d8bdd, f-92e7e1b7, f-bf4518d9, f-bf09921c, f-480e7ac1): added Google Sans Code (ital,wght@0,400..700;1,400..700) in <head>, overrode --font-mono to 'Google Sans Code', 'JetBrains Mono', 'Roboto Mono', Menlo, monospace (plus SVG monospace text CSS override for dynamic flowchart badges), and updated 22 static SVG labels across Lessons 3 to 5. Verified live in Chrome (237 kbd, 362 inline code, 9 pre blocks,"
+            },
+            {
+              "id": "hist-92ab4ce9",
+              "timestamp": "2026-12-17T08:34:33.185332+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied white card surface standard (#ffffff in light mode, var(--bg-card) in dark mode, background-image: none) with crisp 1px semantic borders (blue, green, red, amber, or neutral subtle; no thick left stripes or extra nested .faq-a borders) to all tinted cards containing inline code (:has(> code, :not(pre) > code, code.kbd)) across all 7 P-ECXAT-A pages, logging and resolving 5 P1 Component/UI rows on Lessons 1 to 5 with per-page Hub Undo snapshots (f-0547b47d, f-e4772614, f-ade95cc6, f-8cec4ed2, f-cf83a769). Verified live in Chrome across default, scenario-ON, expanded-FAQ, and dark states"
+            },
+            {
+              "id": "hist-592a039c",
+              "timestamp": "2026-12-17T08:42:15.781297+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Removed all 24 outline letter prefixes (a., b., c.) from <h3 class='stage-subsection-header'> headings across Lessons 2 to 5 (Lesson 2: 6, Lesson 3: 3, Lesson 4: 7, Lesson 5: 8) with 4/4 per-page Hub Undo snapshots and synced all 4 P1 Component/UI rows Resolved (f-5994ef75, f-a39f48e7, f-ed989ccd, f-5d4f8f7c). Verified 0 lettered headings remaining across all 7 pages and 300/300 Peer Review Studio highlights passing with 0 issues."
+            },
+            {
+              "id": "hist-6553c471",
+              "timestamp": "2026-12-17T08:54:22.978288+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Removed background fill, border, and horizontal pill padding from inline code inside headings (h1-h6 and title classes), tab buttons (.lesson-tab-btn / [role='tab']), table headers (th), and FAQ question headings (.faq-q) in light and dark modes across all 7 P-ECXAT-A pages (54 instances across Lessons 2 to 5), logging and resolving 4 P1 Component/UI rows with per-page Hub Undo snapshots (f-1d91af7d, f-0ea719cd, f-261ed1f7, f-2fc5ee4d). Verified live in Chrome (all 46 visible heading/tab code tokens transparent with 0px padding and Google Sans Code; prose pills preserved; 304/304 Studio highli"
+            },
+            {
+              "id": "hist-34ae46f9",
+              "timestamp": "2026-12-17T09:16:11.409468+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Replaced Reveal answer buttons with top-left 18px .collapsible-card-chevron before the FAQ badge across all 19 FAQs (Lessons 1 to 5: f-0b9e8853, f-656e2e88, f-dd5d0ab4, f-11da3849, f-407f2587) and replaced hardcoded 11px .kbd-micro sizing across all 133 instances with proportional 0.86em body / 0.92em heading and FAQ question code sizing (Lessons 2 to 5: f-7eac3684, f-2526532e, f-68dd4c73, f-7ac726f8; synced CSS on all 7 pages) with 5/5 per-page Hub Undo snapshots. Verified live in Chrome (0 errors, 0 JS exceptions) and Studio highlights (313/313 passing)."
+            },
+            {
+              "id": "hist-cc271b2e",
+              "timestamp": "2026-12-17T09:29:12.711674+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied course-level first-mention-only product and acronym cleanup across all 7 P-ECXAT-A pages with 7/7 per-page Hub Undo snapshots: defined Customer Experience Agent Studio (CX Agent Studio) intact on first mention in Course intro (f-28b3afe4 Fixed) and hyphenated Retrieval-Augmented Generation (RAG); shortened CX Agent Studio on Lessons 1 and 2, removed all duplicate MCP/A2A/ADK/RAG/SCRAPI/OIDC/IDOR re-expansions across Lessons 1 to 5 and Course summary (f-0d2def89, f-a08f569e, f-d9117d93, f-7285e44c, f-644f707d, f-b8cc00e6), resolved elementary IAM/LLM rows (f-8e881fce, f-96b464fd, f-ca66"
+            },
+            {
+              "id": "hist-a5669a49",
+              "timestamp": "2026-12-17T10:55:47.820694+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Cleaned up all learner-facing visual/sensory verbs (look, spot, view, shows/showed/shown/showing, Show all, look for), ableist blindly (Lesson 3), spatial under-traffic metaphors (Lessons 1 and 2), and unqualified opening generalizations across all 7 P-ECXAT-A pages with 7/7 per-page Hub Undo snapshots (resolved 6 new P1 Writing rows f-e0471a57, f-1d536850, f-8a7e7497, f-31f5f296, f-8d59e5e7, f-6226a84c plus 5 existing Open rows f-792818b4, f-e5770acb, f-db9bbfa3, f-cf1e688f, f-bc82a548), added post-shell Display all label sync scripts on Lesson 5 and Course summary, and verified 325/325 live"
+            },
+            {
+              "id": "hist-49617d04",
+              "timestamp": "2026-12-17T11:31:51.243395+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Restructured P-ECXAT-A Course introduction on Desk 2 with Hub Undo snapshot (10 findings resolved/applied: f-28b40dc1, f-0855f9db, f-dcb2e6f7, f-39d73fe5, f-815efa7b, f-e1dc14c8, f-99f40812, f-16838827, f-dc65b27c, f-b0f5a64d). Moved Course objectives below the 2-paragraph Overview, replaced the To know before you begin card with Who this course is for + Prerequisites, added Scenario: Cymbal Direct with embedded illustration, added Course structure, moved RAG and ADK first-mention expansions into Course objectives, and verified statically, visually in Chrome (0px desktop/mobile overflow, 0 JS"
+            },
+            {
+              "id": "hist-e5216b7e",
+              "timestamp": "2026-12-17T11:47:53.384981+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Cleared all 10 remaining active Open peer-review findings across Course intro (3: f-28230f5f, f-db8155d8, f-791eda4d), Lesson 3 (3: f-37a63446, f-2ff27c55, f-ac38eea0), and Lesson 4 (4: f-c7fb6a01, f-cacacf7f, f-a4d15789, f-bfd73d9e) on Desk 2 with per-page Hub Undo snapshots. Verified statically and live in headless Chrome (326/326 Studio highlights passing across all 7 pages, 0 issues, 0 JS exceptions). 5 of 7 pages now have 0 active Open items."
+            },
+            {
+              "id": "hist-9b8d8ce5",
+              "timestamp": "2026-12-17T12:39:14.840162+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Finished Lesson 1 wording/consistency pass (54 resolved/fixed, 0 active Open, 3 external TA items remaining) and updated Course intro Scenario: Cymbal Direct to Option 2 with 2-column split illustration."
+            },
+            {
+              "id": "hist-b888d2c7",
+              "timestamp": "2026-12-17T12:53:40.619072+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Standardized detail and explanation box font sizes to 16.5px (var(--fs-body)) across all 7 P-ECXAT-A pages (architecture detail boxes, Lesson 5 sequence summary, Training scenario impact lists, code walkthrough cards, and code reference cards) and raised Training scenario toggle buttons and slider label to 15.5px (var(--fs-ui)), logging and resolving 5 P1 Component/UI rows (f-814af82b, f-5a0ba912, f-9b83775d, f-2d4f323d, f-587aacba) with per-page Hub Undo snapshots. Verified live in Chrome (114 elements at 16.5px, 12 scenario UI controls at 15.5px, 0px overflow, 0 JS exceptions)."
+            },
+            {
+              "id": "hist-02f21773",
+              "timestamp": "2026-12-17T13:29:16.133799+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Moved all 31 remaining above-heading spot illustrations across Lessons 1 to 5 (Lesson 1: 2, Lesson 2: 6, Lesson 3: 9, Lesson 4: 7, Lesson 5: 7; 22 teaching sections + 5 Summary cards + 4 Training scenario cards) below their h2 headings into responsive 2-column .section-intro-split layouts (32 total splits including Lesson 1 Section 2) with 5/5 per-page Hub Undo snapshots and resolved 5 P1 Component/UI rows (f-263b51c3, f-d8fe0607, f-cffcf911, f-2b11acc8, f-bdb8b877). Verified all 32/32 splits live in headless Chrome on desktop (1440px, side-by-side, 16.5px text) and mobile (390px, stacked, 0px"
+            },
+            {
+              "id": "hist-3110032c",
+              "timestamp": "2026-12-17T13:46:16.122487+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Removed all 7 remaining prose occurrences of the idiom \"pitfall(s)\" across P-ECXAT-A: updated Lesson 2 L17712 to \"prevent these failures\" and L18330-L18410 to \"7 common tooling mistakes\" / \"Mistake\" (f-a5717c8d Resolved), and updated Lesson 5 L17784/L17800/L17818 to \"Mistake to avoid\" (f-588fbd1a Resolved), both with Hub Undo snapshots."
+            },
+            {
+              "id": "hist-db4dc6be",
+              "timestamp": "2026-12-17T13:48:35.512281+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Removed mismatched mcp-toolbox.webp spot illustration and its 2-column split wrapper from Lesson 2 Section 1 (pointed Stage header data-stage-image to cxas-tool-categories-diagram.png) and updated \"four\" / \"three\" to \"4\" / \"3\" (f-1b013cfa Resolved with Hub Undo snapshot)."
+            },
+            {
+              "id": "hist-c30f21db",
+              "timestamp": "2026-12-17T13:51:08.026475+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Moved knowledge-scale.webp from Lesson 2 Section 2 (unwrapping .section-intro-split) down to Section 3 (Define well-written tool contracts) replacing policy-seal.webp with matching alt text and data-stage-image (f-d49f9b4d Resolved with Hub Undo snapshot)."
+            },
+            {
+              "id": "hist-404b0bba",
+              "timestamp": "2026-12-17T13:59:51.826550+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Fixed comparison-grid label text overlapping adjacent cards across all 5 lessons (Lessons 1 to 5 in course-component-standards: f-8d37f9db, f-94991dc6, f-dc9e5f4b, f-b863e404, f-e153942f Resolved with 5/5 Hub Undo snapshots): widened left label track from 92px/112px to 164px (3-card) / 180px (2-card), switched corner labels from monospace to Google Sans Flex, set labels to 15.5px (--fs-ui) bold, and added a 960px stack breakpoint for 3-card comparisons. Verified all 6 boards x 4 viewports (1440px, 1024px, 900px, 390px) live in headless Chrome: 0 overlap, 0 overflow, 0 mono corner labels, 0 JS"
+            },
+            {
+              "id": "hist-26bd5c3e",
+              "timestamp": "2026-12-17T14:03:54.443028+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Cropped top and bottom white/transparent space (keeping full original width and a clean 12px top/bottom margin at -fuzz 1% to preserve soft drop shadows) on all 16 beside-text illustrations in Desk 2 (15 .webp split illustrations plus cymbal-direct-concierge-scene.png), removing 4,366px of dead vertical whitespace total across Lessons 1 to 5 and Course intro."
+            },
+            {
+              "id": "hist-83059de8",
+              "timestamp": "2026-12-17T14:09:10.242094+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Top-aligned all beside-text split layouts (Course intro .scenario-layers-split plus .section-intro-split across Lessons 1 to 5: align-items: start and margin-top: 0 on first text child; kept Learning objectives .objectives-body-split centered), syncing 6 rows Resolved with 6/6 Hub Undo snapshots (f-6a240840, f-123e0821, f-b6d1ecad, f-19ef582a, f-30743f84, f-9944d472)."
+            },
+            {
+              "id": "hist-214fe78f",
+              "timestamp": "2026-12-17T14:14:03.984660+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Standardized all 30 .section-intro-split and .section-intro-split--compact blocks across Lessons 1 to 5 to a uniform 220px image column + 28px gap (eliminating the 64px width jump between standard and compact splits), syncing 5 rows Resolved with 5/5 Hub Undo snapshots (f-52d5d41d, f-a4f24c90, f-5947b888, f-6e8cc3d1, f-aa9c164b)."
+            },
+            {
+              "id": "hist-51c0918c",
+              "timestamp": "2026-12-17T14:19:34.222176+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Moved threat-deflect.webp inside all 4 Training Scenario cards (Lessons 2, 3, 4, and 5) below .scenario-title and to the right of .scenario-lead inside the standardized 220px top-aligned .section-intro-split, added data-src-without on Lessons 2 and 3 to guarantee Pattern Off/On swap, and updated shopper->customer and six-digit/three->6-digit/3 in those leads (f-6f8bb99a, f-cede4d29, f-b3cb98b4, f-59c79029 Resolved with 4/4 Hub Undo snapshots)."
+            },
+            {
+              "id": "hist-d1361464",
+              "timestamp": "2026-12-17T14:28:11.309977+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Neutralized all remaining forced text-transform: uppercase shell CSS selectors (over 45 non-FAQ pill, badge, and label selectors including .code-ref-pill, .tool-badge, .training-scenario-pill, .scenario-prompt-header, .scenario-slider-title, .code-references-under-header, .code-lang-tag, .step-counter-badge) and switched monospace UI badges to Google Sans Flex across all 7 P-ECXAT-A pages; also fixed Lesson 3 Brittle Prompt to Engineered Agent to sentence case and Lesson 4 STEP 1 OF 6 to Step 1 of 6 (with post-shell MutationObserver sync). Synced 7/7 rows Resolved with Hub Undo snapshots (f-fc"
+            },
+            {
+              "id": "hist-dcc53a45",
+              "timestamp": "2026-12-17T14:31:59.957477+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Added margin-bottom: 24px !important to .code-references-under-block across Lessons 2 to 5 (9 Code reference blocks total) so following paragraphs have clean vertical spacing below the card border (f-09b6bd7b, f-930ae982, f-75715d27, f-2ac8bb12 Resolved with 4/4 Hub Undo snapshots)."
+            },
+            {
+              "id": "hist-783e310f",
+              "timestamp": "2026-12-17T14:38:50.841818+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Raised all visible non-code, non-SVG, non-superscript, non-pin HTML text under 15.5px to 15.5px (--fs-badge = 0.96875rem plus expanded Tier 3 selectors across all 7 pages, and updated Course summary Apply list from 14.5px to var(--fs-body)), keeping code blocks (13.5px), inline code, fixed SVG labels, citation superscripts, and hotspot pins untouched. Synced 7/7 rows Resolved with Hub Undo snapshots (f-1c5e4e02, f-68c08037, f-402a38c6, f-66c096b7, f-8ee7d54f, f-6cf7cd52, f-1e42a48e) and verified live in Chrome across all 7 pages (0 elements under 15.5px, 0px overflow, code blocks preserved at"
+            },
+            {
+              "id": "hist-b33aeb11",
+              "timestamp": "2026-12-17T14:47:43.756846+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Restored original shell font-sizing on all .code-container chrome (.code-lang-tag 12px, .copy-btn 12px, code tooltips and drawer controls 11px-14px; pre.code-block remains 13.5px) across all 7 P-ECXAT-A pages while preserving sentence case and keeping prose explanation cards (.code-walkthrough-card and .code-ref-card) at 16.5px. Synced 7/7 rows Resolved with Hub Undo snapshots (f-c73c9c43, f-56d3f138, f-c0ee5487, f-6bd3764c, f-dd7d1388, f-f5326caa, f-0a4f4e8b)."
+            },
+            {
+              "id": "hist-25cef29d",
+              "timestamp": "2026-12-17T15:06:08.118776+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Standardized Before you begin cards across Lessons 1 to 5 (renamed Lesson 5 To know before you begin to Before you begin resolving f-d303af4c, hid expanded count pills on Lesson 5 resolving f-9f3e019c, set .principle-name h3 to 16.5px, removed all 15 numbered circles, set .principle-item background to #f1f3f4 with AAA #202124 ink in light mode and elevated dark surface in dark mode, and removed .principle-item hover state). Synced 7 rows Resolved with 5/5 Hub Undo snapshots (f-358b785a, f-c536774d, f-a6b2fbd7, f-0b45aa29, f-c01f2eb6, f-d303af4c, f-9f3e019c); active Open items down from 34 to 3"
+            },
+            {
+              "id": "hist-3b5450fa",
+              "timestamp": "2026-12-17T15:09:39.826678+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Updated Before you begin .principle-item background across Lessons 1 to 5 to pure white (#ffffff in light mode, var(--bg-card) in dark mode) with no hover state and 5/5 Hub Undo snapshots."
+            },
+            {
+              "id": "hist-6255ca83",
+              "timestamp": "2026-12-17T15:31:44.736812+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Added edge-to-edge click target (moved 20px 24px padding onto summary) and blue hover/focus state (#1967d2 border, #f3f7fe summary tint, subtle shadow, blue chevron and #174ea6 question text; dark mode #8ab4f8) across all 19 FAQ cards in Lessons 1 to 5 (f-5f4b94f4, f-8bd4ba73, f-1ae73b2a, f-28eecc26, f-04cb2f04 Resolved with 7/7 Hub Undo snapshots and shared CSS synced across all 7 pages). Verified 19/19 cards live in headless Chrome with 0 failures."
+            },
+            {
+              "id": "hist-7629c423",
+              "timestamp": "2026-12-17T15:35:59.655999+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Restored all 6 diagram Expand buttons (.diagram-expand-btn) across Lessons 1 to 5 (and synced Course summary) to their original neutral shell colors (var(--bg-secondary) / var(--border-subtle) / var(--text-primary) at rest, blue accent on hover with readable #8ab4f8 dark-mode hover contrast) while preserving the 15.5px font size (f-f62ac1ff, f-d48f075c, f-3ec924af, f-ce705e38, f-1e7acdec Resolved with 6/6 Hub Undo snapshots)."
+            },
+            {
+              "id": "hist-9450f024",
+              "timestamp": "2026-12-17T16:28:58.906088+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Removed the blue hover background tint (#f3f7fe light / rgba(138,180,248,0.10) dark) from summary.faq-disclosure-summary:hover across all 7 P-ECXAT-A pages (with 7/7 Hub Undo snapshots), keeping pure white/card surface on hover with blue border, subtle shadow, blue chevron, blue question text, and edge-to-edge click target."
+            },
+            {
+              "id": "hist-242a5251",
+              "timestamp": "2026-12-17T17:03:35.788651+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Codified all settled P-ECXAT-A standards into local rules (new cls-course-ui-standards.md, updated anti-ai-slop-ui.md), local CLS skills (cls-peer-review, cls-master-style-guide, cls-lesson-authoring-gate, cls-id-pedagogical-review), cls-id-reviewer agent, and CLS ID Hub JETSKI_ID_GUIDE.md (leaving external gcp-partner-enablement skills untouched). Conducted full final peer review across all 7 P-ECXAT-A pages (2 cold-read subagents + static audit + live headless Chrome audit across 1440px/900px/390px + dark mode): 0px overflow across all 7 pages x 3 viewports, 0 broken images, 0 comparison ove"
+            },
+            {
+              "id": "hist-ec007001",
+              "timestamp": "2026-12-17T17:07:22.418402+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Fixed P0 duplicate-word typo and suite capitalization on Course intro (f-b885410b Resolved with Hub Undo snapshot: 'It's part of Gemini for customer experience'). Active Open items down to 54 (1 P2 remaining on Course intro)."
+            },
+            {
+              "id": "hist-92f78724",
+              "timestamp": "2026-12-17T17:16:58.530788+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Updated Lesson 4 Learning objectives 2 and 4 (f-2022d0b4 Resolved with Hub Undo snapshot): aligned verbs to classic CLS Bloom's Level 3 Application (Apply, Use) and narrowed RAG evaluations to conceptual Level 1 (describe). Lesson 4 now has 4 active Open items remaining."
+            },
+            {
+              "id": "hist-1428d0b4",
+              "timestamp": "2026-12-17T17:18:50.161038+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied 4 Lesson 5 P0 peer-review fixes (f-c71057ca, f-2b7193a5, f-a6208d8f, f-b4e815d0 Resolved with Hub Undo snapshot): rewrote all 4 Learning objectives around transferable skills using approved CLS verbs and replaced all 8 inaccurate Editorial ink illustration alt texts (plus paired data-alt-without and data-alt-with) with visually verified descriptions under 125 characters. Lesson 5 now has 18 active Open items remaining (1 P0 left: f-0b861024)."
+            },
+            {
+              "id": "hist-79bdc2cf",
+              "timestamp": "2026-12-17T17:29:35.789141+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Applied 3 Course summary peer-review recommendations (f-77e4f1e5, f-ef8e4386, f-49edf339) with Hub Undo snapshot: lowercased Python controllers and data facades, aligned Stage 1 heading to Lesson 1 with realistic retail scenario copy, and replaced the reused Course intro image with a distinct CLS production architecture illustration (summary-production-architecture.webp)."
             }
           ],
           "created_at": "2026-12-16T16:33:35.815890+00:00",
-          "updated_at": "2026-12-16T17:35:13.389529+00:00",
+          "updated_at": "2026-12-17T17:29:35.789141+00:00",
           "completed_at": ""
         },
         {
@@ -156,7 +758,7 @@
         }
       ],
       "created_at": "2026-12-16T16:33:22.976940+00:00",
-      "updated_at": "2026-12-16T17:35:13.389529+00:00",
+      "updated_at": "2026-12-17T17:29:35.789141+00:00",
       "closed_at": ""
     },
     {
@@ -1202,10 +1804,10 @@
           "done": false,
           "state": "in_progress",
           "priority": 2,
-          "completed_summary": "Enforced 16.5px minimum font size across all Hub views; upgraded Peer Review Studio cards with icon buttons + tooltips, jump-to-location highlights, green resolved cards with collapsible solutions and per-row Undo, automatic Jetski sync, Desk-aware Home dashboard, and right-pane priority tabs (P0, P1, P2, TA check, All) with open/total badges and Hide resolved filter.",
-          "outstanding_summary": "Test the new right-pane priority tabs and Hide resolved toggle live in Peer Review Studio and note any further UI polish.",
+          "completed_summary": "Enforced 16.5px minimum font size across all Hub views; upgraded Peer Review Studio cards with icon buttons + tooltips, green resolved cards with collapsible solutions and per-row Undo, automatic Jetski sync, Desk-aware Home dashboard, right-pane priority tabs with Hide resolved filter, Suggested solution action checkboxes, 1-click Split finding modal, reliable right-pane to left-pane HTML element highlight syncing across all 7 lessons (eliminating iframe reload races and wrong-section jumps), and permanent 250-finding Chrome regression verifier verify_peer_highlights.py (250/250 passing).",
+          "outstanding_summary": "Try the new Split finding button on any remaining bundled cards in Peer Review Studio and note any further UI polish.",
           "actions": [],
-          "conversation_id": "3242b2ff-3917-4985-9641-d78ccb5f85ee",
+          "conversation_id": "edca77c9-6c3e-4b12-988c-806d44565008",
           "history": [
             {
               "id": "hist-d643c960",
@@ -1269,10 +1871,45 @@
               "author": "jetski",
               "kind": "progress",
               "summary": "Added right-pane priority tabs (P0, P1, P2, TA check, All) with WCAG AAA open/total count pills (green when all done), a Hide resolved filter checkbox, scroll-to-top on tab/lesson switch, and tab-scoped bulk selection and + Add finding in Peer Review Studio. Verified live in headless Chrome (16.5px font floor, 0px overflow)."
+            },
+            {
+              "id": "hist-c7b40c12",
+              "timestamp": "2026-12-16T20:09:50.744321+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Added Suggested solution action checkboxes in Peer Review Studio: smart parser splits multi-option and multi-step solutions (43 findings across P-ECXAT-A) while keeping single-action cards plain text; checkboxes start unchecked, persist via a fast JSON toggle path (<20ms), auto-select the finding card when ticked, send only checked action(s) to Jetski prompts while keeping full text for Google Sheet export, and support editing/adding/removing/clearing actions in the finding editor. Verified live in headless Chrome (16.5px floor, 0px overflow, 0 JS errors)."
+            },
+            {
+              "id": "hist-beb6c7a7",
+              "timestamp": "2026-12-16T20:41:03.363861+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Expanded Suggested solution action-checkbox splitter in peer_review_engine.py and peer_review.js to handle \") or <verb>\" patterns without a preceding comma (catching 5 more multi-option findings across Lesson 2, Lesson 4, and Course summary, including f-1ef20596; 48 total multi-action findings across P-ECXAT-A). Restarted CLS ID Hub service."
+            },
+            {
+              "id": "hist-d0c47615",
+              "timestamp": "2026-12-16T20:48:26.471056+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Fixed Peer Review Studio jump-to-location highlight bug in server.py where illustration/image findings all jumped to the first figure on the page. Added quoted img alt/src/svg aria-label matching (Tier 1) and section-context figure scoring (Tier 2). Verified live in headless Chrome that Lesson 2 Training scenario illustration (threat-deflect.webp) and Production code illustration (static-blueprint.webp) jump to their exact distinct figures."
+            },
+            {
+              "id": "hist-0d878926",
+              "timestamp": "2026-12-16T21:28:17.922422+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Added Split finding capability to Peer Review Studio (backend action=split in peer_review_engine.py plus card Split icon button and WCAG AAA Split modal with bullet/solution auto-splitting, per-row Priority/Category/Sub-category, + Add row, and Remove row). Restarted CLS ID Hub and verified live in headless Chrome (16.5px min font, 0px overflow, 0 JS exceptions)."
+            },
+            {
+              "id": "hist-8a2db4c1",
+              "timestamp": "2026-12-16T22:34:55.789062+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Overhauled Peer Review Studio right-pane to left-pane HTML element highlight syncing across all 7 pages: eliminated double iframe reload and stale cross-lesson race in web/peer_review.js, added instant crh-peer-bridge-ready delivery, rebuilt server.py crh-peer-highlight with location-first scoping, subsection slicing, numbered-item targeting, strict media isolation, and context-first figure ranking, and added permanent regression verifier verify_peer_highlights.py (verified 250/250 findings across all 7 P-ECXAT-A pages with 0 issues and 0 JS exceptions)."
             }
           ],
           "created_at": "2026-12-14T21:58:39.406429+00:00",
-          "updated_at": "2026-12-16T17:23:00.738744+00:00",
+          "updated_at": "2026-12-16T22:35:32.266893+00:00",
           "completed_at": ""
         },
         {
@@ -1550,7 +2187,7 @@
         }
       ],
       "created_at": "2026-12-11T14:04:58.815024+00:00",
-      "updated_at": "2026-12-16T17:23:00.738744+00:00",
+      "updated_at": "2026-12-16T22:35:32.266893+00:00",
       "closed_at": "",
       "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
       "conversation_title": "Course Review Hub & Active Jobs",

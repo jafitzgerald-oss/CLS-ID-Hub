@@ -58,18 +58,145 @@
     selectedIds: new Set(),
     expandedSolutionIds: new Set(),
     pendingHighlight: null,
+    iframeReadyUrl: "",
     lastApplyPreview: null,
     assetsCache: new Map(),
     lastAuditPrompt: "",
     pollTimer: null,
+    pendingActionSaves: new Set(),
+    splitSourceFinding: null,
+    splitDraftItems: [],
   };
 
   const ICON_PROMPT_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.7 4.4 2.6 6.3 7 7-4.4.7-6.3 2.6-7 7-.7-4.4-2.6-6.3-7-7 4.4-.7 6.3-2.6 7-7Z"/><path d="M18.5 14.5c.35 2.1 1.3 3.05 3.5 3.4-2.2.35-3.15 1.3-3.5 3.4-.35-2.1-1.3-3.05-3.5-3.4 2.2-.35 3.15-1.3 3.5-3.4Z"/><path d="M5.5 15.5c.25 1.5.9 2.15 2.5 2.4-1.6.25-2.25.9-2.5 2.4-.25-1.5-.9-2.15-2.5-2.4 1.6-.25 2.25-.9 2.5-2.4Z"/></svg>`;
+  const ICON_SPLIT_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.17-2.83L3 3"/><path d="m15 9 6-6"/></svg>`;
   const ICON_EDIT_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>`;
   const ICON_CUT_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>`;
   const ICON_RESTORE_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`;
   const ICON_UNDO_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>`;
   const ICON_CHEVRON_SVG = `<svg class="pr-solution-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>`;
+
+  const SOLUTION_ACTION_VERBS_RE = /^(?:adapt|add|align|apply|ask|bold|break|change|check|clarify|confirm|convert|create|cut|define|delete|describe|display|document|edit|enforce|ensure|expand|explain|expose|fix|grant|group|hide|hyphenate|include|inject|introduce|keep|link|list|make|mark|match|merge|move|name|narrow|nest|note|open|order|pair|parameterize|pass|pin|place|provide|put|register|remove|rename|reorder|replace|require|restrict|revise|rewrite|route|scope|separate|set|shorten|show|specify|spell|split|state|swap|switch|tighten|trim|turn|unexpand|update|use|validate|verify|wrap|write)\b/i;
+
+  function capActionFirst(text) {
+    const s = String(text || "").trim();
+    if (!s) return "";
+    return s[0] === s[0].toLowerCase() && s[0] !== s[0].toUpperCase()
+      ? s[0].toUpperCase() + s.slice(1)
+      : s;
+  }
+
+  function ensureActionPeriod(text) {
+    const s = String(text || "").trim().replace(/;+$/, "").trim();
+    if (!s) return "";
+    if (/[.?!:]$/.test(s)) return s;
+    if (s.length >= 2 && /["\u201d']$/.test(s) && /[.?!:]/.test(s[s.length - 2])) return s;
+    return s + ".";
+  }
+
+  function splitSolutionActionsText(rawText) {
+    const raw = String(rawText || "").trim();
+    if (!raw) return [];
+
+    const lines = raw.split(/\r?\n/).map((ln) => ln.trim()).filter(Boolean);
+    const bulletLines = lines.filter((ln) => /^(?:[\u2022\-*]|\d+\.)\s+/.test(ln));
+    if (bulletLines.length >= 2) {
+      const header = /^(?:[\u2022\-*]|\d+\.)\s+/.test(lines[0]) ? "" : lines[0];
+      if (!/\bfor example\b\s*:?\s*$/i.test(header)) {
+        const cleaned = bulletLines
+          .map((bl) => ensureActionPeriod(capActionFirst(bl.replace(/^(?:[\u2022\-*]|\d+\.)\s+/, ""))))
+          .filter(Boolean);
+        if (cleaned.length >= 2) return cleaned;
+      }
+    }
+
+    const mParen = raw.match(/\(\s*or\s+([^()]{6,})\)/i);
+    if (mParen) {
+      const idx = mParen.index;
+      const before = raw.slice(0, idx).trim();
+      const alt = mParen[1].trim();
+      const after = raw.slice(idx + mParen[0].length).trim();
+      const isVerbAlt = SOLUTION_ACTION_VERBS_RE.test(alt);
+      const isQuotedAlt = alt.startsWith('"') || alt.startsWith("\u201c");
+      const quotedBefore = before.match(/["\u201c][^"\u201d]+["\u201d]/g) || [];
+      if (!(quotedBefore.length >= 3 && !isVerbAlt)) {
+        if (isVerbAlt) {
+          if (/^,?\s*and\s+/i.test(after)) {
+            const sharedAnd = " " + after.replace(/^,?\s*/, "");
+            const o1 = ensureActionPeriod(capActionFirst(before + sharedAnd));
+            const o2 = ensureActionPeriod(capActionFirst(alt + sharedAnd));
+            if (o1 && o2 && o1 !== o2) return [o1, o2];
+          } else {
+            const tail = after && !after.startsWith(".") ? (after.startsWith(",") ? after : " " + after) : "";
+            const o1 = ensureActionPeriod(capActionFirst(before + tail));
+            const o2 = ensureActionPeriod(capActionFirst(alt + tail));
+            if (o1 && o2 && o1 !== o2) return [o1, o2];
+          }
+        } else if (isQuotedAlt || /^(?:main|the|a|an|all)\b/i.test(alt)) {
+          const mPrefix = before.match(/^((?:.*?\b)?(?:points\s+directly\s+to|to|with|as|specify|use)\s+)/i);
+          if (mPrefix) {
+            const prefix = mPrefix[1];
+            const tail = after && !after.startsWith(".") ? (after.startsWith(",") ? after : " " + after) : "";
+            const o1 = ensureActionPeriod(capActionFirst(before + tail));
+            const o2 = ensureActionPeriod(capActionFirst(prefix + alt + tail));
+            if (o1 && o2 && o1 !== o2) return [o1, o2];
+          }
+        }
+      }
+    }
+
+    const mEither = raw.match(/\beither\s+(.+?)\s+or\s+(.+)$/i);
+    if (mEither) {
+      const prefix = raw.slice(0, mEither.index).trim();
+      const optA = mEither[1].trim().replace(/,$/, "");
+      const optB = mEither[2].trim();
+      const o1 = ensureActionPeriod(capActionFirst(prefix ? `${prefix} ${optA}` : optA));
+      const o2 = ensureActionPeriod(capActionFirst(prefix ? `${prefix} ${optB}` : optB));
+      if (o1 && o2 && o1 !== o2) return [o1, o2];
+    }
+
+    const mCommaOr = raw.match(/(?:,|\))\s+or\s+((?:adapt|add|align|apply|ask|bold|break|change|check|clarify|confirm|convert|create|cut|define|delete|describe|display|document|edit|enforce|ensure|expand|explain|expose|fix|grant|group|hide|hyphenate|include|inject|introduce|keep|link|list|make|mark|match|merge|move|name|narrow|nest|note|open|order|pair|parameterize|pass|pin|place|provide|put|register|remove|rename|reorder|replace|require|restrict|revise|rewrite|route|scope|separate|set|shorten|show|specify|spell|split|state|swap|switch|tighten|trim|turn|unexpand|update|use|validate|verify|wrap|write)\b.+)$/i);
+    if (mCommaOr) {
+      const cutEnd = mCommaOr.index + (raw[mCommaOr.index] === ")" ? 1 : 0);
+      const before = raw.slice(0, cutEnd).trim();
+      const alt = mCommaOr[1].trim();
+      const isAdjSeparate = /^separate\s+sentences?\b/i.test(alt);
+      const isExampleList = /\b(?:such as|for example)\b[^.)]*$/i.test(before);
+      if (!isAdjSeparate && !isExampleList) {
+        const o1 = ensureActionPeriod(capActionFirst(before));
+        const o2 = ensureActionPeriod(capActionFirst(alt));
+        if (o1 && o2 && o1 !== o2) return [o1, o2];
+      }
+    }
+
+    const mQlist = raw.match(/^(.+?\b(?:to|with|as)\s+)((?:["\u201c][^"\u201d]{2,80}["\u201d](?:,\s*|\s+))+or\s+["\u201c][^"\u201d]{2,80}["\u201d])(.*)$/i);
+    if (mQlist) {
+      const prefix = mQlist[1];
+      const qgroup = mQlist[2];
+      const tail = mQlist[3].trim();
+      const quotedOpts = qgroup.match(/["\u201c][^"\u201d]{2,80}["\u201d]/g) || [];
+      if (quotedOpts.length >= 2 && quotedOpts.length <= 4 && !/\b(?:such as|for example)\b/i.test(prefix)) {
+        const tailS = !tail || tail === "." ? "" : tail.startsWith(",") ? tail : " " + tail;
+        const opts = quotedOpts.map((q) => ensureActionPeriod(capActionFirst(prefix + q + tailS)));
+        if (new Set(opts).size >= 2) return opts;
+      }
+    }
+
+    return [];
+  }
+
+  function getDisplaySolutionActions(f) {
+    if (!f) return [];
+    const acts = Array.isArray(f.solution_actions) ? f.solution_actions.filter((a) => a && String(a.text || "").trim()) : [];
+    if (f.solution_actions_custom && acts.length >= 1) return acts;
+    if (acts.length >= 2) return acts;
+    return [];
+  }
+
+  async function flushPendingActionSaves() {
+    if (state.pendingActionSaves.size === 0) return;
+    await Promise.allSettled(Array.from(state.pendingActionSaves));
+  }
 
   function isFindingResolved(f) {
     if (!f) return false;
@@ -266,6 +393,19 @@
     manualTabModal: document.getElementById("pr-manual-tab-modal"),
     manualTabForm: document.getElementById("pr-manual-tab-form"),
     manualTabInput: document.getElementById("pr-manual-tab-input"),
+
+    splitModal: document.getElementById("pr-split-modal"),
+    splitForm: document.getElementById("pr-split-form"),
+    splitError: document.getElementById("pr-split-error"),
+    splitSourceDetails: document.getElementById("pr-split-source-details"),
+    splitSourceLoc: document.getElementById("pr-split-source-loc"),
+    splitSourceBody: document.getElementById("pr-split-source-body"),
+    splitCountLabel: document.getElementById("pr-split-count-label"),
+    splitAutosplitBtn: document.getElementById("pr-split-autosplit-btn"),
+    splitAddRowBtn: document.getElementById("pr-split-add-row-btn"),
+    splitItemsList: document.getElementById("pr-split-items-list"),
+    splitFootNote: document.getElementById("pr-split-foot-note"),
+    splitSubmitBtn: document.getElementById("pr-split-submit-btn"),
 
     imgModal: document.getElementById("pr-img-modal"),
     imgModalTitle: document.getElementById("pr-img-modal-title"),
@@ -617,6 +757,7 @@
     state.currentPageSlug = slug;
     state.editingFindingId = null;
     state.selectedIds.clear();
+    state.pendingHighlight = null;
     window.location.hash = `#/${encodeURIComponent(rev.course_code)}/${encodeURIComponent(slug)}`;
     renderStudio({ reloadIframe: true });
     if (els.findingsScroll) els.findingsScroll.scrollTop = 0;
@@ -770,6 +911,10 @@
       els.previewEmpty.classList.add("hidden");
       els.previewIframe.classList.remove("hidden");
       if (reloadIframe || els.previewIframe.dataset.loadedUrl !== frameUrl) {
+        if (els.previewIframe.dataset.loadedUrl !== frameUrl) {
+          state.pendingHighlight = null;
+        }
+        state.iframeReadyUrl = "";
         els.previewIframe.dataset.loadedUrl = frameUrl;
         els.previewIframe.src = frameUrl + `?t=${Date.now()}`;
       }
@@ -1157,6 +1302,12 @@
       : "Select recommendation to apply or build a Jetski prompt";
 
     const promptTip = isResolved ? "Already resolved" : "Build Jetski prompt";
+    const splitDisabled = Boolean(isResolved || f.cut);
+    const splitTip = isResolved
+      ? "Undo resolved status before splitting"
+      : f.cut
+      ? "Restore cut finding before splitting"
+      : "Split into separate findings";
     const editTip = isResolved ? "Edit notes (limited while resolved)" : "Edit finding";
     const cutTip = isResolved
       ? "Undo resolved status before cutting"
@@ -1172,20 +1323,58 @@
       : "";
 
     const solExpanded = !isResolved || state.expandedSolutionIds.has(f.id);
+    const solActions = getDisplaySolutionActions(f);
+    const solActionsDisabled = Boolean(f.cut || isResolved);
+    const checkedActionCount = solActions.filter((a) => a.checked).length;
+
+    const buildActionChecklistHtml = () => {
+      if (solActions.length === 0) {
+        return `<div class="pr-col-body">${escapeHtml(f.suggested_solution)}</div>`;
+      }
+      const itemsHtml = solActions
+        .map((act) => {
+          const checkedAttr = act.checked ? "checked" : "";
+          const disAttr = solActionsDisabled ? "disabled" : "";
+          const stateCls = (act.checked ? " is-checked" : "") + (solActionsDisabled ? " is-disabled" : "");
+          return `
+            <label class="pr-sol-action-item${stateCls}">
+              <input type="checkbox" class="pr-sol-action-check" data-action-id="${escapeHtml(act.id)}" ${checkedAttr} ${disAttr} />
+              <span class="pr-sol-action-text">${escapeHtml(act.text)}</span>
+            </label>
+          `;
+        })
+        .join("");
+      return `<div class="pr-solution-actions" role="group" aria-label="Choose actions for Suggested solution">${itemsHtml}</div>`;
+    };
+
+    const actionStatusHtml = solActions.length > 0
+      ? checkedActionCount > 0
+        ? `<span class="pr-pill pr-pill--blue pr-sol-count-pill tabular-nums">${checkedActionCount} of ${solActions.length} selected</span>`
+        : !solActionsDisabled
+        ? `<span class="pr-sol-hint">Choose 1 or more actions</span>`
+        : ""
+      : "";
+
     const solutionSectionHtml = isResolved
       ? `
         <div class="pr-solution-block">
-          <button class="pr-solution-toggle" type="button" data-act="toggle-solution" aria-expanded="${solExpanded ? "true" : "false"}">
-            ${ICON_CHEVRON_SVG}
-            <span>Suggested solution</span>
-          </button>
-          <div class="pr-col-body pr-solution-body${solExpanded ? "" : " hidden"}">${escapeHtml(f.suggested_solution)}</div>
+          <div class="pr-solution-head">
+            <button class="pr-solution-toggle" type="button" data-act="toggle-solution" aria-expanded="${solExpanded ? "true" : "false"}">
+              ${ICON_CHEVRON_SVG}
+              <span>Suggested solution</span>
+            </button>
+            ${actionStatusHtml}
+          </div>
+          <div class="pr-solution-body${solExpanded ? "" : " hidden"}">${buildActionChecklistHtml()}</div>
         </div>
       `
       : `
         <div class="pr-solution-block">
-          <div class="pr-col-label">Suggested solution</div>
-          <div class="pr-col-body">${escapeHtml(f.suggested_solution)}</div>
+          <div class="pr-solution-head">
+            <div class="pr-col-label">Suggested solution</div>
+            ${actionStatusHtml}
+          </div>
+          ${buildActionChecklistHtml()}
         </div>
       `;
 
@@ -1209,6 +1398,7 @@
             <option value="p2" ${f.section === "p2" ? "selected" : ""}>P2</option>
             <option value="tech" ${f.section === "tech" ? "selected" : ""}>TA check</option>
           </select>
+          <button class="pr-icon-act-btn" type="button" data-act="split" ${splitDisabled ? "disabled" : ""} aria-label="${escapeHtml(splitTip)}" title="${escapeHtml(splitTip)}" data-tooltip="${escapeHtml(splitTip)}">${ICON_SPLIT_SVG}</button>
           <button class="pr-icon-act-btn" type="button" data-act="edit" aria-label="${escapeHtml(editTip)}" title="${escapeHtml(editTip)}" data-tooltip="${escapeHtml(editTip)}">${ICON_EDIT_SVG}</button>
           <button class="pr-icon-act-btn" type="button" data-act="cut" ${isResolved ? "disabled" : ""} aria-label="${escapeHtml(cutTip)}" title="${escapeHtml(cutTip)}" data-tooltip="${escapeHtml(cutTip)}">${f.cut ? ICON_RESTORE_SVG : ICON_CUT_SVG}</button>
         </div>
@@ -1263,6 +1453,12 @@
         });
       });
     }
+    const splitBtn = row.querySelector('[data-act="split"]');
+    if (!splitDisabled && splitBtn) {
+      splitBtn.addEventListener("click", () => {
+        openSplitFindingModal(f);
+      });
+    }
     row.querySelector('[data-act="edit"]').addEventListener("click", () => {
       state.editingFindingId = f.id;
       renderRightPane();
@@ -1294,7 +1490,87 @@
         if (bodyEl) bodyEl.classList.toggle("hidden", !nowExpanded);
       });
     }
+    row.querySelectorAll(".pr-sol-action-check").forEach((actChk) => {
+      actChk.addEventListener("change", () => {
+        if (solActionsDisabled) {
+          actChk.checked = !actChk.checked;
+          return;
+        }
+        const actId = actChk.dataset.actionId;
+        const nowChecked = actChk.checked;
+        const actObj = (f.solution_actions || []).find((a) => a.id === actId);
+        if (actObj) actObj.checked = nowChecked;
+
+        const itemLabel = actChk.closest(".pr-sol-action-item");
+        if (itemLabel) itemLabel.classList.toggle("is-checked", nowChecked);
+
+        // Update header selection count pill immediately
+        const solHead = row.querySelector(".pr-solution-head");
+        if (solHead) {
+          const allActs = getDisplaySolutionActions(f);
+          const cnt = allActs.filter((a) => a.checked).length;
+          const oldPill = solHead.querySelector(".pr-sol-count-pill, .pr-sol-hint");
+          if (oldPill) oldPill.remove();
+          if (cnt > 0) {
+            const pill = document.createElement("span");
+            pill.className = "pr-pill pr-pill--blue pr-sol-count-pill tabular-nums";
+            pill.textContent = `${cnt} of ${allActs.length} selected`;
+            solHead.appendChild(pill);
+          } else {
+            const hint = document.createElement("span");
+            hint.className = "pr-sol-hint";
+            hint.textContent = "Choose 1 or more actions";
+            solHead.appendChild(hint);
+          }
+        }
+
+        // Checking an action auto-selects the finding card for bulk prompt/apply
+        if (nowChecked && !state.selectedIds.has(f.id)) {
+          state.selectedIds.add(f.id);
+          chk.checked = true;
+          row.classList.add("is-selected");
+          updateBulkBar();
+        }
+
+        persistSolutionActionToggle(f.id, actId, nowChecked);
+      });
+    });
     return row;
+  }
+
+  function persistSolutionActionToggle(findingId, actionId, checked) {
+    if (!state.currentReview) return;
+    const p = apiJson(
+      `/api/peer-reviews/${encodeURIComponent(state.currentReview.course_code)}/findings`,
+      {
+        method: "POST",
+        body: JSON.stringify({
+          page_slug: state.currentPageSlug,
+          action: "toggle_solution_action",
+          id: findingId,
+          action_id: actionId,
+          checked,
+        }),
+      }
+    )
+      .then((data) => {
+        if (!data || !state.currentReview) return;
+        if (data.file_mtime) {
+          state.currentReview.file_mtime = data.file_mtime;
+        }
+        const pg = getCurrentPage();
+        const target = pg && (pg.findings || []).find((item) => item.id === findingId);
+        if (target && Array.isArray(data.solution_actions)) {
+          target.solution_actions = data.solution_actions;
+        }
+      })
+      .catch((err) => {
+        showStudioBanner(`<span class="pr-text-red">${escapeHtml(err.message)}</span>`);
+      })
+      .finally(() => {
+        state.pendingActionSaves.delete(p);
+      });
+    state.pendingActionSaves.add(p);
   }
 
   function buildFindingEditorEl(row, f) {
@@ -1315,6 +1591,12 @@
       linkLabel: firstLink.label || "",
       linkUrl: firstLink.url || "",
       cut: Boolean(f.cut),
+      solution_actions_custom: Boolean(f.solution_actions_custom),
+      solution_actions: (Array.isArray(f.solution_actions) ? f.solution_actions : []).map((a, idx) => ({
+        id: String((a && a.id) || `act-${idx + 1}`),
+        text: String((a && a.text) || ""),
+        checked: Boolean(a && a.checked),
+      })),
     };
 
     const statusOptions = (isTech ? TA_STATUSES : ID_STATUSES)
@@ -1368,6 +1650,19 @@
           <label class="pr-col-label">Suggested solution (direct imperative)</label>
           <textarea class="pr-textarea" rows="3" data-f="suggested_solution" placeholder="Replace 'X' with 'Y'..." ${lockAttr}>${escapeHtml(draft.suggested_solution)}</textarea>
         </div>
+        ${isResolved ? "" : `
+        <div class="pr-edit-actions-panel">
+          <div class="pr-edit-actions-head">
+            <label class="pr-col-label" style="margin-bottom:0;">Action checkboxes (optional)</label>
+            <div class="pr-row-actions">
+              <button class="pr-btn-link" type="button" data-act="add-sol-action">+ Add action</button>
+              <button class="pr-btn-link" type="button" data-act="autosplit-sol-actions">Auto-split text</button>
+              <button class="pr-btn-link" type="button" data-act="clear-sol-actions">Clear</button>
+            </div>
+          </div>
+          <div class="pr-edit-sol-actions-list"></div>
+        </div>
+        `}
         <div class="pr-edit-grid-2">
           <input class="pr-input" type="text" data-f="notes" value="${escapeHtml(draft.notes)}" placeholder="${isTech ? "TA notes (optional)" : "Author notes (optional)"}" />
           ${isTech
@@ -1409,14 +1704,116 @@
       }
     };
 
+    const solActionsListEl = row.querySelector(".pr-edit-sol-actions-list");
+    const clearActionsBtn = row.querySelector('[data-act="clear-sol-actions"]');
+
+    const renderEditorSolActions = (focusLast = false) => {
+      if (!solActionsListEl) return;
+      if (clearActionsBtn) {
+        clearActionsBtn.classList.toggle("hidden", draft.solution_actions.length === 0);
+      }
+      if (draft.solution_actions.length === 0) {
+        solActionsListEl.innerHTML = `<div class="pr-edit-actions-empty">Single action (no checkboxes shown). Select <strong>+ Add action</strong> to split into manual choices, or <strong>Auto-split text</strong> for multi-option solutions.</div>`;
+        return;
+      }
+      solActionsListEl.innerHTML = "";
+      draft.solution_actions.forEach((act, idx) => {
+        const itemRow = document.createElement("div");
+        itemRow.className = "pr-edit-sol-action-row";
+        itemRow.innerHTML = `
+          <input type="checkbox" class="pr-sol-action-check" ${act.checked ? "checked" : ""} aria-label="Select action ${idx + 1}" />
+          <input type="text" class="pr-input pr-edit-sol-action-input" value="${escapeHtml(act.text)}" placeholder="Action ${idx + 1}..." />
+          <button type="button" class="pr-icon-act-btn pr-edit-sol-remove-btn" aria-label="Remove action ${idx + 1}" title="Remove action">&times;</button>
+        `;
+        const cEl = itemRow.querySelector('input[type="checkbox"]');
+        const tEl = itemRow.querySelector('input[type="text"]');
+        const rEl = itemRow.querySelector("button");
+        cEl.addEventListener("change", () => {
+          act.checked = cEl.checked;
+        });
+        tEl.addEventListener("input", () => {
+          act.text = tEl.value;
+          draft.solution_actions_custom = true;
+        });
+        rEl.addEventListener("click", () => {
+          draft.solution_actions.splice(idx, 1);
+          draft.solution_actions_custom = draft.solution_actions.length > 0;
+          renderEditorSolActions(false);
+        });
+        solActionsListEl.appendChild(itemRow);
+      });
+      if (focusLast) {
+        const inputs = solActionsListEl.querySelectorAll(".pr-edit-sol-action-input");
+        if (inputs.length > 0) inputs[inputs.length - 1].focus();
+      }
+    };
+
+    const addSolActionBtn = row.querySelector('[data-act="add-sol-action"]');
+    if (addSolActionBtn) {
+      addSolActionBtn.addEventListener("click", () => {
+        if (draft.solution_actions.length === 0 && draft.suggested_solution.trim()) {
+          draft.solution_actions.push({
+            id: `act-${Date.now().toString(36)}-1`,
+            text: draft.suggested_solution.trim(),
+            checked: false,
+          });
+        }
+        draft.solution_actions.push({
+          id: `act-${Date.now().toString(36)}-${draft.solution_actions.length + 1}`,
+          text: "",
+          checked: false,
+        });
+        draft.solution_actions_custom = true;
+        renderEditorSolActions(true);
+      });
+    }
+
+    const autoSplitBtn = row.querySelector('[data-act="autosplit-sol-actions"]');
+    if (autoSplitBtn) {
+      autoSplitBtn.addEventListener("click", () => {
+        const prevChecked = new Map(
+          draft.solution_actions.map((a) => [String(a.text || "").trim().toLowerCase(), Boolean(a.checked)])
+        );
+        const parts = splitSolutionActionsText(draft.suggested_solution);
+        draft.solution_actions_custom = false;
+        draft.solution_actions = parts.map((txt, idx) => ({
+          id: `act-${idx + 1}`,
+          text: txt,
+          checked: prevChecked.get(txt.trim().toLowerCase()) || false,
+        }));
+        renderEditorSolActions(false);
+      });
+    }
+
+    if (clearActionsBtn) {
+      clearActionsBtn.addEventListener("click", () => {
+        draft.solution_actions = [];
+        draft.solution_actions_custom = true;
+        renderEditorSolActions(false);
+      });
+    }
+
     row.querySelectorAll("[data-f]").forEach((inp) => {
       const handler = () => {
         draft[inp.dataset.f] = inp.value;
+        if (inp.dataset.f === "suggested_solution" && !draft.solution_actions_custom) {
+          const prevChecked = new Map(
+            draft.solution_actions.map((a) => [String(a.text || "").trim().toLowerCase(), Boolean(a.checked)])
+          );
+          const parts = splitSolutionActionsText(draft.suggested_solution);
+          draft.solution_actions = parts.map((txt, idx) => ({
+            id: `act-${idx + 1}`,
+            text: txt,
+            checked: prevChecked.get(txt.trim().toLowerCase()) || false,
+          }));
+          renderEditorSolActions(false);
+        }
         refreshLiveGuardrails();
       };
       inp.addEventListener("input", handler);
       inp.addEventListener("change", handler);
     });
+    renderEditorSolActions(false);
 
     row.querySelector('[data-act="cancel"]').addEventListener("click", () => {
       state.editingFindingId = null;
@@ -1454,6 +1851,13 @@
       const links = draft.linkUrl.trim()
         ? [{ label: draft.linkLabel.trim() || draft.linkUrl.trim(), url: draft.linkUrl.trim() }]
         : [];
+      const cleanedActions = draft.solution_actions
+        .map((a, idx) => ({
+          id: String(a.id || `act-${idx + 1}`),
+          text: String(a.text || "").trim(),
+          checked: Boolean(a.checked),
+        }))
+        .filter((a) => a.text);
       await mutateFinding({
         action: "update",
         id: f.id,
@@ -1464,6 +1868,8 @@
         location: draft.location,
         issue: draft.issue,
         suggested_solution: draft.suggested_solution,
+        solution_actions: cleanedActions,
+        solution_actions_custom: Boolean(draft.solution_actions_custom),
         notes: draft.notes,
         issue_links: links,
       });
@@ -1475,6 +1881,314 @@
       if (notesInp) setTimeout(() => notesInp.focus(), 0);
     }
     return row;
+  }
+
+  function inferSplitLocation(issueText, fallbackLocation) {
+    const raw = String(issueText || "").trim();
+    const fallback = String(fallbackLocation || "General").trim();
+    const mPrefix = raw.match(/^([A-Z][^:\n]{2,52}):\s+(.+)$/);
+    if (mPrefix && !/^https?$/i.test(mPrefix[1])) {
+      return { location: mPrefix[1].trim(), issue: mPrefix[2].trim() };
+    }
+    const lower = raw.toLowerCase();
+    if (/\bfaq\b/.test(lower)) return { location: "FAQ toggles", issue: raw };
+    if (/\bstepper/.test(lower)) return { location: "Progressive steppers", issue: raw };
+    if (/\bflowchart\b/.test(lower)) return { location: "Interactive flowchart", issue: raw };
+    if (/\bcomparison\s+board\b|\bcomparison\s+table\b/.test(lower)) return { location: "Comparison board", issue: raw };
+    if (/\blearning\s+objectives?\b/.test(lower)) return { location: "Learning objectives", issue: raw };
+    if (/\btraining\s+scenario\b|\bscenario\b/.test(lower)) return { location: "Training scenario", issue: raw };
+    if (/\bproduction\s+code\b|\bcode\s+walkthrough\b/.test(lower)) return { location: "Production code walkthrough", issue: raw };
+    if (/\bspot\s+illustration\b|\billustration\b/.test(lower)) return { location: "Spot illustration", issue: raw };
+    if (/\bpro\s+tip\b/.test(lower)) return { location: "Pro tip", issue: raw };
+    const mSec = raw.match(/\b(Section\s+\d+(?:\s*\([^)]+\))?)\b/i);
+    if (mSec) return { location: mSec[1], issue: raw };
+    return { location: fallback, issue: raw };
+  }
+
+  function extractMatchTokens(text) {
+    const stop = new Set([
+      "that", "this", "with", "from", "into", "over", "each", "also", "used", "uses",
+      "using", "have", "make", "text", "card", "page", "lesson", "change", "replace",
+      "update", "more", "than", "when", "they", "their", "them", "what", "which", "both",
+    ]);
+    const tokens = new Set();
+    (String(text || "").toLowerCase().match(/[a-z0-9]{4,}/g) || []).forEach((w) => {
+      if (!stop.has(w)) tokens.add(w);
+    });
+    return tokens;
+  }
+
+  function scoreSplitPair(issueText, solText) {
+    let score = 0;
+    const issueQuotes = extractQuotedPhrases(issueText, "").map((q) => q.toLowerCase());
+    const solLower = String(solText || "").toLowerCase();
+    issueQuotes.forEach((q) => {
+      if (q.length >= 4 && solLower.includes(q)) score += 6;
+    });
+    const solQuotes = extractQuotedPhrases(solText, "").map((q) => q.toLowerCase());
+    const issueLower = String(issueText || "").toLowerCase();
+    solQuotes.forEach((q) => {
+      if (q.length >= 4 && issueLower.includes(q)) score += 6;
+    });
+    const iToks = extractMatchTokens(issueText);
+    const sToks = extractMatchTokens(solText);
+    iToks.forEach((t) => {
+      if (sToks.has(t)) score += 1;
+    });
+    return score;
+  }
+
+  function autoSuggestSplitItems(f) {
+    const baseSection = f.section || "p1";
+    const baseCategory = baseSection === "tech" ? "Technical accuracy" : (f.category || "Writing");
+    const baseSub = baseSection === "tech" ? "" : (f.sub_category || "style & clarity");
+    const baseTaPrio = baseSection === "tech" ? (f.ta_priority || "Check") : "";
+    const baseLoc = String(f.location || "").trim();
+    const rawIssue = String(f.issue || "").trim();
+    const rawSol = String(f.suggested_solution || "").trim();
+
+    const makeItem = (loc, issue, sol) => ({
+      section: baseSection,
+      category: baseCategory,
+      sub_category: baseSub,
+      ta_priority: baseTaPrio,
+      location: String(loc || baseLoc).trim(),
+      issue: String(issue || "").trim(),
+      suggested_solution: String(sol || "").trim(),
+    });
+
+    const issueLines = rawIssue.split(/\r?\n/).map((ln) => ln.trim()).filter(Boolean);
+    const issueBullets = issueLines.filter((ln) => /^(?:[\u2022\-*]|\d+[.)])\s+/.test(ln));
+    let issueParts = [];
+    if (issueBullets.length >= 2) {
+      issueParts = issueBullets.map((ln) => ln.replace(/^(?:[\u2022\-*]|\d+[.)])\s+/, "").trim()).filter(Boolean);
+    } else if (issueLines.length >= 2) {
+      issueParts = issueLines;
+    }
+
+    const solLines = rawSol.split(/\r?\n/).map((ln) => ln.trim()).filter(Boolean);
+    const solBullets = solLines.filter((ln) => /^(?:[\u2022\-*]|\d+[.)])\s+/.test(ln));
+    let solParts = [];
+    if (solBullets.length >= 2) {
+      solParts = solBullets.map((ln) => ln.replace(/^(?:[\u2022\-*]|\d+[.)])\s+/, "").trim()).filter(Boolean);
+    } else {
+      const parsedActs = splitSolutionActionsText(rawSol);
+      if (parsedActs.length >= 2) {
+        solParts = parsedActs;
+      }
+    }
+
+    if (issueParts.length >= 2) {
+      return issueParts.map((part, idx) => {
+        const inferred = inferSplitLocation(part, baseLoc);
+        let matchedSol = "";
+        if (solParts.length >= 2) {
+          const scored = solParts
+            .map((sp, sIdx) => ({ sp, sIdx, score: scoreSplitPair(part, sp) }))
+            .filter((x) => x.score >= 2)
+            .sort((a, b) => b.score - a.score);
+          if (scored.length > 0) {
+            const topScore = scored[0].score;
+            const picks = scored
+              .filter((x) => x.score >= Math.max(2, topScore - 2))
+              .sort((a, b) => a.sIdx - b.sIdx)
+              .map((x) => x.sp);
+            matchedSol = picks.join(" ");
+          } else if (solParts.length === issueParts.length) {
+            matchedSol = solParts[idx];
+          } else {
+            matchedSol = rawSol;
+          }
+        } else {
+          matchedSol = rawSol;
+        }
+        return makeItem(inferred.location, inferred.issue, matchedSol);
+      });
+    }
+
+    return [
+      makeItem(baseLoc, rawIssue, rawSol),
+      makeItem(baseLoc, "", ""),
+    ];
+  }
+
+  function updateSplitModalCounts() {
+    const n = state.splitDraftItems.length;
+    if (els.splitCountLabel) els.splitCountLabel.textContent = `New findings (${n})`;
+    if (els.splitFootNote) els.splitFootNote.textContent = `Replaces 1 finding in place with ${n} separate findings.`;
+    if (els.splitSubmitBtn) els.splitSubmitBtn.textContent = `Split into ${n} findings`;
+  }
+
+  function renderSplitDraftList(focusLast = false) {
+    if (!els.splitItemsList) return;
+    els.splitItemsList.innerHTML = "";
+    const canRemove = state.splitDraftItems.length > 2;
+
+    state.splitDraftItems.forEach((item, idx) => {
+      const card = document.createElement("div");
+      card.className = "pr-split-item-card";
+      const isTech = item.section === "tech";
+      const subOptions = ID_SUBCATEGORIES.map(
+        (s) => `<option value="${escapeHtml(s)}" ${item.sub_category === s ? "selected" : ""}>${escapeHtml(s)}</option>`
+      ).join("");
+
+      const catSelectHtml = isTech
+        ? `
+          <select class="pr-select-xs" data-sf="ta_priority" aria-label="Finding ${idx + 1} TA priority">
+            <option value="P0" ${item.ta_priority === "P0" ? "selected" : ""}>P0 bug</option>
+            <option value="Check" ${item.ta_priority !== "P0" ? "selected" : ""}>Check</option>
+          </select>
+        `
+        : `
+          <select class="pr-select-xs" data-sf="category" aria-label="Finding ${idx + 1} category">
+            <option value="Writing" ${item.category === "Writing" ? "selected" : ""}>Writing</option>
+            <option value="Images" ${item.category === "Images" ? "selected" : ""}>Images</option>
+            <option value="Component" ${item.category === "Component" ? "selected" : ""}>Component</option>
+          </select>
+          <select class="pr-select-xs" data-sf="sub_category" aria-label="Finding ${idx + 1} sub-category">${subOptions}</select>
+        `;
+
+      card.innerHTML = `
+        <div class="pr-split-item-head">
+          <span class="pr-split-item-num">Finding ${idx + 1}</span>
+          <div class="pr-split-item-meta">
+            <select class="pr-select-xs" data-sf="section" aria-label="Finding ${idx + 1} priority table">
+              <option value="p0" ${item.section === "p0" ? "selected" : ""}>P0</option>
+              <option value="p1" ${item.section === "p1" ? "selected" : ""}>P1</option>
+              <option value="p2" ${item.section === "p2" ? "selected" : ""}>P2</option>
+              <option value="tech" ${item.section === "tech" ? "selected" : ""}>TA check</option>
+            </select>
+            ${catSelectHtml}
+            <button type="button" class="pr-btn pr-btn-outlined pr-btn-xs" data-split-remove="${idx}" ${canRemove ? "" : "disabled"} title="${canRemove ? "Remove this finding row" : "At least 2 findings are required to split"}">Remove</button>
+          </div>
+        </div>
+        <div class="pr-field">
+          <label class="pr-col-label">Location</label>
+          <input class="pr-input" type="text" data-sf="location" value="${escapeHtml(item.location)}" placeholder="Location on page (e.g. FAQ toggles)" />
+        </div>
+        <div class="pr-field">
+          <label class="pr-col-label">Issue</label>
+          <textarea class="pr-textarea" rows="2" data-sf="issue" placeholder="Describe 1 specific issue">${escapeHtml(item.issue)}</textarea>
+        </div>
+        <div class="pr-field">
+          <label class="pr-col-label">Suggested solution</label>
+          <textarea class="pr-textarea" rows="2" data-sf="suggested_solution" placeholder="Direct imperative fix instruction">${escapeHtml(item.suggested_solution)}</textarea>
+        </div>
+      `;
+
+      card.querySelectorAll("[data-sf]").forEach((inp) => {
+        const key = inp.dataset.sf;
+        const onUpdate = () => {
+          item[key] = inp.value;
+          if (key === "section") {
+            if (inp.value === "tech") {
+              item.category = "Technical accuracy";
+              item.sub_category = "";
+              item.ta_priority = item.ta_priority || "Check";
+            } else {
+              if (!["Writing", "Images", "Component"].includes(item.category)) {
+                item.category = "Writing";
+              }
+              item.sub_category = item.sub_category || "style & clarity";
+              item.ta_priority = "";
+            }
+            renderSplitDraftList(false);
+          }
+        };
+        inp.addEventListener("input", onUpdate);
+        inp.addEventListener("change", onUpdate);
+      });
+
+      const rmBtn = card.querySelector("[data-split-remove]");
+      if (rmBtn && canRemove) {
+        rmBtn.addEventListener("click", () => {
+          state.splitDraftItems.splice(idx, 1);
+          renderSplitDraftList(false);
+        });
+      }
+
+      els.splitItemsList.appendChild(card);
+    });
+
+    updateSplitModalCounts();
+    if (focusLast) {
+      const cards = els.splitItemsList.querySelectorAll(".pr-split-item-card");
+      const lastCard = cards[cards.length - 1];
+      if (lastCard) {
+        lastCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        const locInp = lastCard.querySelector('[data-sf="location"]');
+        if (locInp) locInp.focus();
+      }
+    }
+  }
+
+  function openSplitFindingModal(f) {
+    if (!f || isFindingResolved(f) || f.cut) return;
+    state.splitSourceFinding = f;
+    state.splitDraftItems = autoSuggestSplitItems(f);
+    if (els.splitError) els.splitError.classList.add("hidden");
+    if (els.splitSourceDetails) els.splitSourceDetails.open = false;
+    if (els.splitSourceLoc) els.splitSourceLoc.textContent = f.location || "General";
+    if (els.splitSourceBody) {
+      els.splitSourceBody.innerHTML = `
+        <div><strong>Issue:</strong>\n${escapeHtml(f.issue || "")}</div>
+        <div><strong>Suggested solution:</strong>\n${escapeHtml(f.suggested_solution || "")}</div>
+      `;
+    }
+    renderSplitDraftList(false);
+    showModal(els.splitModal);
+  }
+
+  async function submitSplitFinding(ev) {
+    ev.preventDefault();
+    const src = state.splitSourceFinding;
+    if (!src || !state.currentReview) return;
+    els.splitError.classList.add("hidden");
+
+    if (state.splitDraftItems.length < 2) {
+      els.splitError.textContent = "Add at least 2 findings to split this row.";
+      els.splitError.classList.remove("hidden");
+      return;
+    }
+    for (let i = 0; i < state.splitDraftItems.length; i += 1) {
+      if (!String(state.splitDraftItems[i].issue || "").trim()) {
+        els.splitError.textContent = `Finding ${i + 1} needs an Issue description.`;
+        els.splitError.classList.remove("hidden");
+        return;
+      }
+    }
+
+    const count = state.splitDraftItems.length;
+    els.splitSubmitBtn.disabled = true;
+    els.splitSubmitBtn.textContent = "Splitting...";
+    try {
+      await flushPendingActionSaves();
+      state.selectedIds.delete(src.id);
+      const data = await apiJson(
+        `/api/peer-reviews/${encodeURIComponent(state.currentReview.course_code)}/findings`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            page_slug: state.currentPageSlug,
+            action: "split",
+            id: src.id,
+            items: state.splitDraftItems,
+          }),
+        }
+      );
+      state.currentReview = data.review;
+      state.splitSourceFinding = null;
+      state.splitDraftItems = [];
+      hideModal(els.splitModal);
+      renderStudio({ reloadIframe: false });
+      showStudioBanner(`<span class="pr-text-green">Split 1 finding into ${count} separate findings.</span>`);
+    } catch (err) {
+      els.splitError.textContent = err.message;
+      els.splitError.classList.remove("hidden");
+    } finally {
+      els.splitSubmitBtn.disabled = false;
+      updateSplitModalCounts();
+    }
   }
 
   function sendHighlightPayload(payload) {
@@ -1496,6 +2210,11 @@
     const issueText = isObj ? String(findingOrQuery.issue || "") : "";
     const solutionText = isObj ? String(findingOrQuery.suggested_solution || "") : "";
     const findingId = isObj ? String(findingOrQuery.id || "") : "";
+    const category = isObj ? String(findingOrQuery.category || "") : "";
+    const subCategory = isObj ? String(findingOrQuery.sub_category || "") : "";
+    const resolved = isObj ? isFindingResolved(findingOrQuery) : false;
+    const issueQuotes = isObj ? extractQuotedPhrases(issueText, "") : [];
+    const solutionQuotes = isObj ? extractQuotedPhrases(solutionText, "") : [];
     const quotedPhrases = isObj ? extractQuotedPhrases(issueText, solutionText) : [];
     const sectionNum = extractSectionNum(locationText);
     if (!locationText && quotedPhrases.length === 0) return;
@@ -1508,23 +2227,38 @@
       return;
     }
 
+    const expectedUrl = els.previewIframe.dataset.loadedUrl || "";
     const payload = {
       type: "crh-peer-highlight",
       query: locationText,
       location: locationText,
+      issueText: issueText.slice(0, 600),
+      issueQuotes,
+      solutionQuotes,
       quotedPhrases,
+      category,
+      subCategory,
+      isResolved: resolved,
       sectionNum,
       findingId,
+      targetUrl: expectedUrl,
     };
 
     state.pendingHighlight = payload;
     try {
-      const docReady =
-        els.previewIframe.contentDocument &&
-        els.previewIframe.contentDocument.readyState === "complete" &&
-        els.previewIframe.contentWindow &&
-        els.previewIframe.contentWindow.location.href !== "about:blank";
+      const win = els.previewIframe.contentWindow;
+      const doc = els.previewIframe.contentDocument;
+      const framePath = win && win.location ? win.location.pathname : "";
+      const docReady = Boolean(
+        expectedUrl &&
+        framePath === expectedUrl &&
+        doc &&
+        doc.readyState !== "loading" &&
+        win &&
+        win.__crhPeerBridgeInstalled
+      );
       if (docReady) {
+        state.iframeReadyUrl = expectedUrl;
         sendHighlightPayload(payload);
         state.pendingHighlight = null;
       }
@@ -1611,6 +2345,7 @@
     showModal(els.applyModal);
 
     try {
+      await flushPendingActionSaves();
       const preview = await apiJson(
         `/api/peer-reviews/${encodeURIComponent(rev.course_code)}/apply/preview`,
         {
@@ -1691,10 +2426,13 @@
     } else {
       els.applyJetskiSec.classList.remove("hidden");
       els.applyJetskiList.innerHTML = jetskiItems
-        .map(
-          (it) =>
-            `<div class="pr-apply-item"><div class="pr-apply-item-head"><strong>${escapeHtml(it.location || "General")}</strong><span class="pr-pill pr-pill--closed">Needs Jetski</span></div><div class="pr-apply-item-sub">${escapeHtml(it.suggested_solution || it.issue)}</div></div>`
-        )
+        .map((it) => {
+          const chosen = Array.isArray(it.chosen_actions) ? it.chosen_actions.filter(Boolean) : [];
+          const subText = chosen.length > 0
+            ? `Chosen action${chosen.length === 1 ? "" : "s"}: ${chosen.join(" | ")}`
+            : (it.suggested_solution || it.issue);
+          return `<div class="pr-apply-item"><div class="pr-apply-item-head"><strong>${escapeHtml(it.location || "General")}</strong><span class="pr-pill pr-pill--closed">Needs Jetski</span></div><div class="pr-apply-item-sub">${escapeHtml(subText)}</div></div>`;
+        })
         .join("");
       els.applyPromptText.value = preview.jetski_prompt || "";
       els.applyOpenJetskiLink.href = preview.open_jetski_url || "https://jetski.corp.google.com/";
@@ -1779,6 +2517,7 @@
     els.promptCopyBtn.textContent = "Copy prompt";
     showModal(els.promptModal);
     try {
+      await flushPendingActionSaves();
       const data = await apiJson(
         `/api/peer-reviews/${encodeURIComponent(rev.course_code)}/jetski-prompt`,
         {
@@ -2119,6 +2858,25 @@
     if (m) {
       const code = decodeURIComponent(m[1]);
       const slug = m[2] ? decodeURIComponent(m[2]) : "";
+      const inSameCourse =
+        state.currentReview &&
+        state.currentReview.course_code === code &&
+        !els.studioView.classList.contains("hidden");
+      if (inSameCourse) {
+        const targetSlug = slug || state.currentPageSlug;
+        if (targetSlug && targetSlug === state.currentPageSlug) {
+          return;
+        }
+        if (targetSlug && (state.currentReview.pages || []).some((p) => p.slug === targetSlug)) {
+          state.currentPageSlug = targetSlug;
+          state.editingFindingId = null;
+          state.selectedIds.clear();
+          state.pendingHighlight = null;
+          renderStudio({ reloadIframe: true });
+          if (els.findingsScroll) els.findingsScroll.scrollTop = 0;
+          return;
+        }
+      }
       await openStudio(code, slug);
       return;
     }
@@ -2136,7 +2894,7 @@
       hideModal(document.getElementById(btn.dataset.closeModal));
     });
   });
-  [els.newModal, els.auditModal, els.applyModal, els.promptModal, els.exportModal, els.manualTabModal, els.imgModal].forEach((backdrop) => {
+  [els.newModal, els.auditModal, els.applyModal, els.promptModal, els.exportModal, els.manualTabModal, els.splitModal, els.imgModal].forEach((backdrop) => {
     if (!backdrop) return;
     backdrop.addEventListener("click", (ev) => {
       if (ev.target === backdrop) hideModal(backdrop);
@@ -2268,20 +3026,48 @@
   els.studioBannerClose.addEventListener("click", hideStudioBanner);
   els.previewReloadBtn.addEventListener("click", () => {
     if (els.previewIframe.dataset.loadedUrl) {
+      state.iframeReadyUrl = "";
       els.previewIframe.src = els.previewIframe.dataset.loadedUrl + `?t=${Date.now()}`;
     }
   });
   els.previewIframe.addEventListener("load", () => {
+    const loadedBase = els.previewIframe.dataset.loadedUrl || "";
+    try {
+      const win = els.previewIframe.contentWindow;
+      const framePath = win && win.location ? win.location.pathname : "";
+      if (loadedBase && framePath === loadedBase) {
+        state.iframeReadyUrl = loadedBase;
+      } else {
+        state.iframeReadyUrl = framePath || loadedBase;
+      }
+    } catch (_) {
+      state.iframeReadyUrl = loadedBase;
+    }
     if (state.pendingHighlight) {
       const pending = state.pendingHighlight;
-      state.pendingHighlight = null;
-      setTimeout(() => sendHighlightPayload(pending), 120);
+      if (!pending.targetUrl || pending.targetUrl === state.iframeReadyUrl) {
+        state.pendingHighlight = null;
+        setTimeout(() => sendHighlightPayload(pending), 120);
+      }
     }
   });
   window.addEventListener("message", (ev) => {
     if (ev.origin !== window.location.origin) return;
     const d = ev.data;
-    if (!d || d.type !== "crh-peer-highlight-result") return;
+    if (!d) return;
+    if (d.type === "crh-peer-bridge-ready") {
+      const loadedBase = els.previewIframe.dataset.loadedUrl || "";
+      if (d.pathname && (!loadedBase || d.pathname === loadedBase)) {
+        state.iframeReadyUrl = d.pathname;
+        if (state.pendingHighlight && (!state.pendingHighlight.targetUrl || state.pendingHighlight.targetUrl === d.pathname)) {
+          const pending = state.pendingHighlight;
+          state.pendingHighlight = null;
+          setTimeout(() => sendHighlightPayload(pending), 30);
+        }
+      }
+      return;
+    }
+    if (d.type !== "crh-peer-highlight-result") return;
     if (!d.found) {
       showStudioBanner(
         `<span>Could not pinpoint <strong>${escapeHtml(d.location || "that location")}</strong> in the preview (the text may already be edited or page-wide).</span>`
@@ -2362,6 +3148,36 @@
   els.addFindingBtn.addEventListener("click", () => {
     createNewFinding(state.rightTab === "all" ? "p1" : state.rightTab);
   });
+
+  // Split finding modal listeners
+  if (els.splitForm) {
+    els.splitForm.addEventListener("submit", submitSplitFinding);
+  }
+  if (els.splitAddRowBtn) {
+    els.splitAddRowBtn.addEventListener("click", () => {
+      const src = state.splitSourceFinding;
+      if (!src) return;
+      const baseSec = src.section || "p1";
+      state.splitDraftItems.push({
+        section: baseSec,
+        category: baseSec === "tech" ? "Technical accuracy" : (src.category || "Writing"),
+        sub_category: baseSec === "tech" ? "" : (src.sub_category || "style & clarity"),
+        ta_priority: baseSec === "tech" ? (src.ta_priority || "Check") : "",
+        location: src.location || "",
+        issue: "",
+        suggested_solution: "",
+      });
+      renderSplitDraftList(true);
+    });
+  }
+  if (els.splitAutosplitBtn) {
+    els.splitAutosplitBtn.addEventListener("click", () => {
+      if (!state.splitSourceFinding) return;
+      state.splitDraftItems = autoSuggestSplitItems(state.splitSourceFinding);
+      if (els.splitError) els.splitError.classList.add("hidden");
+      renderSplitDraftList(false);
+    });
+  }
 
   // Manual tabs
   els.addManualTabBtn.addEventListener("click", () => {

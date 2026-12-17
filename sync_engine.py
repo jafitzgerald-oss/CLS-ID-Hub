@@ -12,6 +12,7 @@ from __future__ import annotations
 import datetime as dt
 import difflib
 import html
+from html.parser import HTMLParser
 import json
 import os
 import re
@@ -256,6 +257,7 @@ def project_markdown_visible(md_text: str) -> tuple[str, list[tuple[int, int]]]:
     prev_space = True
     at_line_start = True
     in_fence = False
+    in_inline_code = False
 
     def push_space(raw_s: int, raw_e: int) -> None:
         nonlocal prev_space
@@ -269,6 +271,7 @@ def project_markdown_visible(md_text: str) -> tuple[str, list[tuple[int, int]]]:
         if ch == "\n":
             push_space(i, i + 1)
             at_line_start = True
+            in_inline_code = False
             i += 1
             continue
         if ch == "\r":
@@ -377,15 +380,20 @@ def project_markdown_visible(md_text: str) -> tuple[str, list[tuple[int, int]]]:
                     continue
 
         # Inline emphasis / code markers
-        if md_text.startswith("***", i):
-            i += 3
-            continue
-        if md_text.startswith("**", i) or md_text.startswith("__", i):
-            i += 2
-            continue
-        if ch in ("*", "`"):
+        if ch == "`":
+            in_inline_code = not in_inline_code
             i += 1
             continue
+        if not in_inline_code:
+            if md_text.startswith("***", i):
+                i += 3
+                continue
+            if md_text.startswith("**", i) or md_text.startswith("__", i):
+                i += 2
+                continue
+            if ch == "*":
+                i += 1
+                continue
 
         # Table cell delimiter
         if ch == "|":
@@ -786,6 +794,416 @@ SAFE_INLINE_HTML_TAGS = {
     "mark", "del", "ins", "u", "small", "abbr", "kbd", "cite", "q",
 }
 
+QUICK_EDIT_BLOCK_TAGS = (
+    "h1", "h2", "h3", "h4", "p", "li", "td", "th", "figcaption", "blockquote",
+)
+QUICK_EDIT_ALLOWED_TAGS = SAFE_INLINE_HTML_TAGS | {"span", "wbr"}
+QUICK_EDIT_VOID_TAGS = {"br", "wbr"}
+QUICK_EDIT_DROP_CONTENT_TAGS = {"script", "style", "iframe", "object", "embed"}
+QUICK_EDIT_STRIP_ATTRS = {"contenteditable", "spellcheck"}
+
+
+def _sanitize_quick_edit_href(raw_href: str) -> str:
+    """Validate and normalize a hyperlink href from Quick Edit."""
+    href = html.unescape(str(raw_href or "")).strip()
+    if not href:
+        return ""
+    if re.match(r"^(?:https?://|/|#|mailto:)", href, re.I):
+        return href
+    return ""
+
+
+class _QuickEditHtmlSanitizer(HTMLParser):
+    """Sanitize contenteditable innerHTML into clean semantic HTML preserving existing inline components."""
+
+    def __init__(self, surrounding_html: str) -> None:
+        super().__init__(convert_charrefs=False)
+        self.surrounding_html = surrounding_html
+        self.out: list[str] = []
+        self.stack: list[tuple[str | None, bool]] = []
+        self.skip_depth = 0
+        self.code_depth = 0
+
+    def _clean_attr_pairs(self, attrs: list[tuple[str, str | None]]) -> list[tuple[str, str]]:
+        cleaned: list[tuple[str, str]] = []
+        for k, v in attrs:
+            key = (k or "").strip().lower()
+            if not key or key in QUICK_EDIT_STRIP_ATTRS:
+                continue
+            if key.startswith("on") or key.startswith("data-crh-"):
+                continue
+            cleaned.append((key, "" if v is None else str(v)))
+        return cleaned
+
+    def _format_attrs(self, pairs: list[tuple[str, str]]) -> str:
+        if not pairs:
+            return ""
+        parts = []
+        for k, v in pairs:
+            if v == "" and k in ("hidden", "disabled"):
+                parts.append(k)
+            else:
+                parts.append(f'{k}="{html.escape(v, quote=True)}"')
+        return " " + " ".join(parts)
+
+    def _emit_start(self, tag: str, attrs: list[tuple[str, str | None]], self_closing: bool = False) -> None:
+        t = (tag or "").strip().lower()
+        if t in QUICK_EDIT_DROP_CONTENT_TAGS:
+            if not self_closing:
+                self.skip_depth += 1
+            return
+        if self.skip_depth > 0:
+            return
+        if t not in QUICK_EDIT_ALLOWED_TAGS:
+            if not self_closing:
+                self.stack.append((None, False))
+            return
+
+        cleaned = self._clean_attr_pairs(attrs)
+        attr_map = dict(cleaned)
+
+        if t == "b":
+            t = "strong"
+        elif t == "i":
+            t = "em"
+
+        if t == "span":
+            has_semantic = any(
+                k in ("class", "id", "role", "tabindex", "title", "lang")
+                or k.startswith("aria-")
+                or k.startswith("data-")
+                for k, _ in cleaned
+            )
+            if not has_semantic:
+                style_val = attr_map.get("style", "")
+                if re.search(r"font-weight\s*:\s*(?:bold|[6-9]00)\b", style_val, re.I):
+                    t = "strong"
+                    cleaned = []
+                else:
+                    if not self_closing:
+                        self.stack.append((None, False))
+                    return
+            else:
+                cleaned = [(k, v) for k, v in cleaned if k != "style" or v.strip()]
+
+        if t in ("strong", "em"):
+            cleaned = [(k, v) for k, v in cleaned if k != "style"]
+
+        if t == "a":
+            safe_href = _sanitize_quick_edit_href(attr_map.get("href", ""))
+            if not safe_href:
+                if not self_closing:
+                    self.stack.append((None, False))
+                return
+            preserved = [
+                (k, v)
+                for k, v in cleaned
+                if k not in ("href", "target", "rel", "style")
+            ]
+            ordered: list[tuple[str, str]] = []
+            # Keep class/id before href for existing citation links, otherwise href first
+            class_id = [(k, v) for k, v in preserved if k in ("class", "id")]
+            other_attrs = [(k, v) for k, v in preserved if k not in ("class", "id")]
+            if class_id:
+                ordered.extend(class_id)
+            ordered.append(("href", safe_href))
+            if re.match(r"^https?://", safe_href, re.I):
+                ordered.append(("target", "_blank"))
+                ordered.append(("rel", "noopener noreferrer"))
+            ordered.extend(other_attrs)
+            cleaned = ordered
+
+        if t in QUICK_EDIT_VOID_TAGS:
+            self.out.append(f"<{t} />")
+            return
+
+        is_code = t in ("code", "kbd")
+        self.out.append(f"<{t}{self._format_attrs(cleaned)}>")
+        if not self_closing:
+            self.stack.append((t, is_code))
+            if is_code:
+                self.code_depth += 1
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._emit_start(tag, attrs, self_closing=False)
+
+    def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self._emit_start(tag, attrs, self_closing=True)
+
+    def handle_endtag(self, tag: str) -> None:
+        t = (tag or "").strip().lower()
+        if t in QUICK_EDIT_DROP_CONTENT_TAGS:
+            if self.skip_depth > 0:
+                self.skip_depth -= 1
+            return
+        if self.skip_depth > 0 or t in QUICK_EDIT_VOID_TAGS:
+            return
+        if not self.stack:
+            return
+        emitted, is_code = self.stack.pop()
+        if is_code and self.code_depth > 0:
+            self.code_depth -= 1
+        if emitted:
+            self.out.append(f"</{emitted}>")
+
+    def handle_data(self, data: str) -> None:
+        if self.skip_depth > 0 or not data:
+            return
+        if self.code_depth > 0:
+            self.out.append(html.escape(data, quote=False))
+            return
+        clean = data.replace("\u00a0", " ")
+        escaped = html.escape(clean, quote=False)
+        self.out.append(_apply_smart_typography_html(escaped, self.surrounding_html))
+
+    def handle_entityref(self, name: str) -> None:
+        if self.skip_depth > 0:
+            return
+        if name == "nbsp" and self.code_depth == 0:
+            self.out.append(" ")
+            return
+        if name in ("amp", "lt", "gt", "quot", "rsquo", "lsquo", "ldquo", "rdquo", "ndash", "mdash", "bull", "times", "rarr", "larr"):
+            self.out.append(f"&{name};")
+            return
+        decoded = html.unescape(f"&{name};")
+        self.handle_data(decoded)
+
+    def handle_charref(self, name: str) -> None:
+        if self.skip_depth > 0:
+            return
+        decoded = html.unescape(f"&#{name};")
+        if decoded == "\u00a0" and self.code_depth == 0:
+            self.out.append(" ")
+            return
+        self.handle_data(decoded)
+
+    def get_html(self) -> str:
+        while self.stack:
+            emitted, _ = self.stack.pop()
+            if emitted:
+                self.out.append(f"</{emitted}>")
+        raw = "".join(self.out).strip()
+        raw = re.sub(r"</strong><strong>", "", raw)
+        raw = re.sub(r"</em><em>", "", raw)
+        raw = re.sub(r"<strong>\s*</strong>", "", raw)
+        raw = re.sub(r"<em>\s*</em>", "", raw)
+        return raw.strip()
+
+
+def _sanitize_quick_edit_html(new_html: str, surrounding_html: str) -> str:
+    """Convert raw contenteditable innerHTML into clean, CLS-compliant inline HTML."""
+    parser = _QuickEditHtmlSanitizer(surrounding_html)
+    parser.feed(str(new_html or ""))
+    parser.close()
+    return parser.get_html()
+
+
+class _InlineHtmlToMarkdown(HTMLParser):
+    """Convert sanitized inline HTML (strong, em, code, a, sup) into clean inline Markdown."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.parts: list[str] = []
+        self.skip_tooltip_depth = 0
+        self.sup_depth = 0
+        self.link_stack: list[tuple[str, int]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        t = tag.lower()
+        attr_map = {k.lower(): (v or "") for k, v in attrs}
+        if t == "span":
+            cls = attr_map.get("class", "")
+            if self.skip_tooltip_depth > 0:
+                self.skip_tooltip_depth += 1
+                return
+            if re.search(r"\b(?:glossary-card|cite-popover|sr-only)\b", cls):
+                self.skip_tooltip_depth = 1
+                return
+        if self.skip_tooltip_depth > 0:
+            return
+        if t == "sup":
+            self.sup_depth += 1
+        elif t in ("strong", "b"):
+            self.parts.append("**")
+        elif t in ("em", "i"):
+            self.parts.append("*")
+        elif t in ("code", "kbd"):
+            self.parts.append("`")
+        elif t == "a" and self.sup_depth == 0:
+            href = _sanitize_quick_edit_href(attr_map.get("href", ""))
+            if href:
+                self.link_stack.append((href, len(self.parts)))
+                self.parts.append("[")
+        elif t == "br":
+            self.parts.append(" ")
+
+    def handle_endtag(self, tag: str) -> None:
+        t = tag.lower()
+        if t == "span" and self.skip_tooltip_depth > 0:
+            self.skip_tooltip_depth -= 1
+            return
+        if self.skip_tooltip_depth > 0:
+            return
+        if t == "sup":
+            if self.sup_depth > 0:
+                self.sup_depth -= 1
+        elif t in ("strong", "b"):
+            self.parts.append("**")
+        elif t in ("em", "i"):
+            self.parts.append("*")
+        elif t in ("code", "kbd"):
+            self.parts.append("`")
+        elif t == "a" and self.sup_depth == 0 and self.link_stack:
+            href, _ = self.link_stack.pop()
+            self.parts.append(f"]({href})")
+
+    def handle_data(self, data: str) -> None:
+        if self.skip_tooltip_depth > 0 or not data:
+            return
+        self.parts.append(data.replace("\u00a0", " "))
+
+    def get_markdown(self) -> str:
+        text = "".join(self.parts)
+        text = re.sub(r"[ \t\r\n]+", " ", text).strip()
+        # Move accidental leading/trailing spaces outside **...** markers
+        text = re.sub(r"\*\*(\s+)([^*]+?)\*\*", r"\1**\2**", text)
+        text = re.sub(r"\*\*([^*]+?)(\s+)\*\*", r"**\1**\2", text)
+        return text.strip()
+
+
+def _inline_html_to_markdown(clean_html: str) -> str:
+    parser = _InlineHtmlToMarkdown()
+    parser.feed(str(clean_html or ""))
+    parser.close()
+    return parser.get_markdown()
+
+
+def _apply_quick_edit_html_to_source(
+    source_text: str,
+    old_text: str,
+    new_html: str,
+    tag_name: str,
+    *,
+    kind: str,
+) -> tuple[str, bool, int | None, str]:
+    """Apply an inline formatting edit (bold/link/text) from Quick Edit to HTML or Markdown."""
+    if not str(new_html or "").strip():
+        return source_text, False, None, "Edited HTML content is empty"
+
+    if kind == "html":
+        t = (tag_name or "").strip().lower()
+        tag_names = (t,) if t in QUICK_EDIT_BLOCK_TAGS else QUICK_EDIT_BLOCK_TAGS
+        block, err = _find_html_enclosing_block(source_text, old_text, tag_names)
+        if block is None and tag_names != QUICK_EDIT_BLOCK_TAGS:
+            block, err = _find_html_enclosing_block(source_text, old_text, QUICK_EDIT_BLOCK_TAGS)
+        if block is None:
+            return source_text, False, None, err or "Could not locate edited HTML block"
+
+        old_clean = normalize_plain_text(old_text)
+        inner_clean = normalize_plain_text(block["inner_vis"])
+        if _strip_citations(inner_clean) != _strip_citations(old_clean) and inner_clean != old_clean:
+            return (
+                source_text,
+                False,
+                block["line_num"],
+                "HTML element contains additional text: edit in the HTML source editor to stay safe",
+            )
+
+        surrounding = source_text[block["win_start"] : block["win_end"]]
+        clean_inner = _sanitize_quick_edit_html(new_html, surrounding)
+        if not clean_inner:
+            return source_text, False, block["line_num"], "Sanitized HTML content is empty"
+
+        # Preserve original opening tag (including any id/class/style) verbatim from source_text
+        raw_open_end = source_text.find(">", block["elem_start"]) + 1
+        orig_open_tag = source_text[block["elem_start"] : raw_open_end]
+        indent = block["indent"]
+
+        if block["is_multiline"]:
+            inner_indent = indent + "  "
+            for ln in block["inner_raw"].splitlines():
+                if ln.strip():
+                    m_ind = re.match(r"^([ \t]*)", ln)
+                    if m_ind and m_ind.group(1):
+                        inner_indent = m_ind.group(1)
+                    break
+            replacement = f"{orig_open_tag}\n{inner_indent}{clean_inner}\n{indent}{block['close_tag']}"
+        else:
+            replacement = f"{orig_open_tag}{clean_inner}{block['close_tag']}"
+
+        updated = source_text[: block["elem_start"]] + replacement + source_text[block["elem_end"] :]
+        if updated == source_text:
+            return source_text, False, block["line_num"], "No HTML formatting change detected"
+        return updated, True, block["line_num"], ""
+
+    # Markdown mirroring for Quick Edit bold/link changes
+    clean_inner = _sanitize_quick_edit_html(new_html, "")
+    md_inline = _inline_html_to_markdown(clean_inner)
+    if not md_inline:
+        return source_text, False, None, "Could not convert inline formatting to Markdown"
+
+    old_clean = normalize_plain_text(old_text)
+    old_nc = _strip_citations(old_clean)
+    lines = source_text.replace("\r\n", "\n").split("\n")
+
+    def _matches_line(ln: str) -> bool:
+        if not ln.strip() or MD_SKIP_LINE_RE.match(ln):
+            return False
+        plain = normalize_plain_text(_md_line_to_plain(ln))
+        if plain == old_clean:
+            return True
+        if old_nc and len(old_nc) >= 6 and _strip_citations(plain) == old_nc:
+            return True
+        return False
+
+    hits = [idx for idx, ln in enumerate(lines) if _matches_line(ln)]
+    if len(hits) == 1:
+        pos = hits[0]
+        orig_line = lines[pos]
+        m_prefix = re.match(
+            r"^([ \t]*(?:(?:#{1,6}|(?:>[ \t]*)+|(?:[-*]|\d+\.))[ \t]+)?)",
+            orig_line,
+        )
+        prefix = m_prefix.group(1) if m_prefix else ""
+        updated_line = f"{prefix}{md_inline}"
+        if updated_line == orig_line:
+            return source_text, False, pos + 1, "No Markdown formatting change detected"
+        lines[pos] = updated_line
+        return "\n".join(lines), True, pos + 1, ""
+
+    # Also support matching a unique Markdown table cell (for <td> / <th> Quick Edits)
+    cell_hits: list[tuple[int, int]] = []
+    for idx, ln in enumerate(lines):
+        stripped = ln.strip()
+        if not (stripped.startswith("|") and stripped.endswith("|")):
+            continue
+        if re.fullmatch(r"[\|\s:\-]+", stripped):
+            continue
+        cells = _split_md_table_cells(ln)
+        for c_idx, cell in enumerate(cells):
+            c_plain = normalize_plain_text(_md_line_to_plain(cell))
+            if c_plain == old_clean or (old_nc and len(old_nc) >= 6 and _strip_citations(c_plain) == old_nc):
+                cell_hits.append((idx, c_idx))
+    if len(cell_hits) == 1:
+        row_idx, col_idx = cell_hits[0]
+        orig_line = lines[row_idx]
+        m_indent = re.match(r"^([ \t]*)", orig_line)
+        indent = m_indent.group(1) if m_indent else ""
+        cells = _split_md_table_cells(orig_line)
+        cells[col_idx] = md_inline.replace("|", "\\|")
+        updated_line = f"{indent}| " + " | ".join(cells) + " |"
+        if updated_line == orig_line:
+            return source_text, False, row_idx + 1, "No Markdown formatting change detected"
+        lines[row_idx] = updated_line
+        return "\n".join(lines), True, row_idx + 1, ""
+
+    return (
+        source_text,
+        False,
+        None,
+        "Formatting change could not be matched uniquely in Markdown: update in the Markdown editor",
+    )
+
 
 def _html_inner_is_safe_inline(inner_html: str) -> bool:
     """Return True if inner_html contains only simple inline formatting tags (no widgets/spans/blocks)."""
@@ -1157,10 +1575,22 @@ def apply_visible_text_edits(
         else:
             block_kind = str(ed.get("block_kind") or "")
             new_md = str(ed.get("new_md") or "").strip()
+            new_html = str(ed.get("new_html") or "").strip()
+            tag_name = str(ed.get("tag_name") or "").strip().lower()
             fmt_changed = bool(ed.get("formatting_changed"))
+            # If Quick Edit inline HTML formatting changed (bold/link), patch the enclosing block
+            # in HTML and mirror **bold** / [text](url) into companion Markdown.
+            if fmt_changed and new_html:
+                updated, ok, line_num, reason = _apply_quick_edit_html_to_source(
+                    current, old_text, new_html, tag_name, kind=kind
+                )
+                if not ok and normalize_plain_text(old_text) != normalize_plain_text(new_text):
+                    updated, ok, line_num, reason = _apply_single_edit_to_source(
+                        current, old_text, new_text, kind=kind
+                    )
             # If inline Markdown formatting changed (bold/italic/link) on a simple HTML block,
             # replace the enclosing block so formatting updates mirror cleanly too.
-            if kind == "html" and fmt_changed and new_md and block_kind in ("paragraph", "list_item"):
+            elif kind == "html" and fmt_changed and new_md and block_kind in ("paragraph", "list_item"):
                 block_ed = {**ed, "op": "replace_block", "new_mds": [new_md]}
                 updated, ok, line_num, reason = _apply_structural_edit_to_source(
                     current, block_ed, kind=kind
@@ -1175,19 +1605,20 @@ def apply_visible_text_edits(
                 )
                 # Fallback: if a wording edit crossed inline HTML tags (links, bold, italics),
                 # cleanly replace the enclosing simple block while preserving citations and attributes.
-                if (
-                    not ok
-                    and kind == "html"
-                    and new_md
-                    and block_kind in ("paragraph", "list_item")
-                    and "crosses inline HTML tags" in (reason or "")
-                ):
-                    block_ed = {**ed, "op": "replace_block", "new_mds": [new_md]}
-                    b_updated, b_ok, b_line, b_reason = _apply_structural_edit_to_source(
-                        current, block_ed, kind=kind
-                    )
-                    if b_ok:
-                        updated, ok, line_num, reason = b_updated, b_ok, b_line, b_reason
+                if not ok and kind == "html" and "crosses inline HTML tags" in (reason or ""):
+                    if new_html:
+                        h_updated, h_ok, h_line, h_reason = _apply_quick_edit_html_to_source(
+                            current, old_text, new_html, tag_name, kind=kind
+                        )
+                        if h_ok:
+                            updated, ok, line_num, reason = h_updated, h_ok, h_line, h_reason
+                    elif new_md and block_kind in ("paragraph", "list_item"):
+                        block_ed = {**ed, "op": "replace_block", "new_mds": [new_md]}
+                        b_updated, b_ok, b_line, b_reason = _apply_structural_edit_to_source(
+                            current, block_ed, kind=kind
+                        )
+                        if b_ok:
+                            updated, ok, line_num, reason = b_updated, b_ok, b_line, b_reason
 
         if ok:
             current = updated

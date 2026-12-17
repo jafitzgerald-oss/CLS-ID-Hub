@@ -284,5 +284,175 @@
         "after_chunk": "Before you begin"
       }
     ]
+  },
+  "f-735b3428": {
+    "finding_id": "f-735b3428",
+    "course_code": "P-ECXAT-A",
+    "page_slug": "lesson_5",
+    "fix_mode": "desk",
+    "target_path": "/usr/local/google/home/jafitzgerald/worktrees/tools-course-id/course_content/P-ECXAT-A/P-ECXAT-A_5_multi_agent_mcp_and_a2a_protocols.html",
+    "applied_at": "2026-12-16T18:21:56.652605+00:00",
+    "prev_status": "Open",
+    "ops": [
+      {
+        "find": "—",
+        "replace": ":",
+        "reason": "Replace spaced em dashes with colons"
+      },
+      {
+        "find": "—",
+        "replace": ",",
+        "reason": "Replace em dashes with commas"
+      }
+    ],
+    "chunks": [
+      {
+        "before_chunk": "# app/agent.py — ADK specialist with HttpRetryOptions",
+        "after_chunk": "# app/agent.py : ADK specialist with HttpRetryOptions"
+      },
+      {
+        "before_chunk": "# app/a2a_rest_server.py — Mount HTTP+JSON at /a2a",
+        "after_chunk": "# app/a2a_rest_server.py : Mount HTTP+JSON at /a2a"
+      },
+      {
+        "before_chunk": "// app/agent.json — Base URL ends at /a2a (no /message:send)",
+        "after_chunk": "// app/agent.json : Base URL ends at /a2a (no /message:send)"
+      }
+    ]
+  },
+  "f-3277c7ff": {
+    "finding_id": "f-3277c7ff",
+    "course_code": "P-ECXAT-A",
+    "page_slug": "lesson_1",
+    "fix_mode": "desk",
+    "target_path": "/usr/local/google/home/jafitzgerald/worktrees/tools-course-id/course_content/P-ECXAT-A/P-ECXAT-A_1_enterprise_retail_agent_case_study.html",
+    "applied_at": "2026-12-16T21:33:27.352004+00:00",
+    "prev_status": "Open",
+    "ops": [
+      {
+        "find": "To know before you begin",
+        "replace": "Before you begin",
+        "reason": "Rename \"To know before you begin\" to \"Before you begin\""
+      }
+    ],
+    "chunks": [
+      {
+        "before_chunk": "To know before you begin",
+        "after_chunk": "Before you begin"
+      }
+    ]
+  },
+  "f-909330e4": {
+    "finding_id": "f-909330e4",
+    "course_code": "P-ECXAT-A",
+    "page_slug": "lesson_3",
+    "fix_mode": "desk",
+    "target_path": "/usr/local/google/home/jafitzgerald/worktrees/tools-course-id/course_content/P-ECXAT-A/P-ECXAT-A_3_controllers_latency_and_scrapi_testing.html",
+    "applied_at": "2026-12-16T21:40:05.215885+00:00",
+    "prev_status": "Open",
+    "ops": [
+      {
+        "find": "Show all",
+        "replace": "Expand all",
+        "reason": "Replace \"Show all\" with \"Expand all\""
+      }
+    ],
+    "chunks": [
+      {
+        "before_chunk": "Show all",
+        "after_chunk": "Expand all"
+      },
+      {
+        "before_chunk": "Show all",
+        "after_chunk": "Expand all"
+      },
+      {
+        "before_chunk": "Show all",
+        "after_chunk": "Expand all"
+      },
+      {
+        "before_chunk": "Show all",
+        "after_chunk": "Expand all"
+      }
+    ]
+  },
+  "f-cb3412b5": {
+    "finding_id": "f-cb3412b5",
+    "course_code": "P-ECXAT-A",
+    "page_slug": "lesson_3",
+    "fix_mode": "desk",
+    "target_path": "/usr/local/google/home/jafitzgerald/worktrees/tools-course-id/course_content/P-ECXAT-A/P-ECXAT-A_3_controllers_latency_and_scrapi_testing.html",
+    "applied_at": "2026-12-16T21:40:05.215885+00:00",
+    "prev_status": "Open",
+    "ops": [
+      {
+        "find": "The following comparison shows",
+        "replace": "The following comparison contrasts",
+        "reason": "Replace \"The following comparison shows\" with \"The following comparison contrasts\""
+      },
+      {
+        "find": "What to watch out for",
+        "replace": "Important constraints",
+        "reason": "Replace \"What to watch out for\" with \"Important constraints\""
+      }
+    ],
+    "chunks": [
+      {
+        "before_chunk": " and streaming partial updates to the app. The following comparison shows how each technique cuts delay.\n        ",
+        "after_chunk": " and streaming partial updates to the app. The following comparison contrasts how each technique cuts delay.\n        "
+      },
+      {
+        "before_chunk": "What to watch out for",
+        "after_chunk": "Important constraints"
+      }
+    ]
+  },
+  "f-12827494": {
+    "finding_id": "f-12827494",
+    "course_code": "P-ECXAT-A",
+    "page_slug": "lesson_3",
+    "fix_mode": "desk",
+    "target_path": "/usr/local/google/home/jafitzgerald/worktrees/tools-course-id/course_content/P-ECXAT-A/P-ECXAT-A_3_controllers_latency_and_scrapi_testing.html",
+    "applied_at": "2026-12-16T21:40:05.215885+00:00",
+    "prev_status": "Open",
+    "ops": [
+      {
+        "find": "Show All Arrows",
+        "replace": "All paths",
+        "reason": "Replace \"Show All Arrows\" with \"All paths\""
+      }
+    ],
+    "chunks": [
+      {
+        "before_chunk": "Show All Arrows",
+        "after_chunk": "All paths"
+      },
+      {
+        "before_chunk": "Show All Arrows",
+        "after_chunk": "All paths"
+      }
+    ]
+  },
+  "f-4f094044": {
+    "finding_id": "f-4f094044",
+    "course_code": "P-ECXAT-A",
+    "page_slug": "lesson_3",
+    "fix_mode": "desk",
+    "target_path": "/usr/local/google/home/jafitzgerald/worktrees/tools-course-id/course_content/P-ECXAT-A/P-ECXAT-A_3_controllers_latency_and_scrapi_testing.html",
+    "applied_at": "2026-12-16T21:40:05.215885+00:00",
+    "prev_status": "Open",
+    "ops": [
+      {
+        "find": "The next section shows the code",
+        "replace": "The next section presents the code",
+        "reason": "Replace \"The next section shows the code\" with \"The next section presents the code\""
+      }
+    ],
+    "chunks": [
+      {
+        "before_chunk": "\n          The difference comes from this lesson&rsquo;s patterns: one consolidated tool, parallel calls, checked responses, and identity read from session state. The next section shows the code behind the version with the pattern turned on.\n        ",
+        "after_chunk": "\n          The difference comes from this lesson&rsquo;s patterns: one consolidated tool, parallel calls, checked responses, and identity read from session state. The next section presents the code behind the version with the pattern turned on.\n        "
+      }
+    ]
   }
 }
