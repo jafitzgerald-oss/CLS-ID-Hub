@@ -1,0 +1,11 @@
+{
+  "id":  "bc27ba27-7d79-4046-9a09-2144df80015d",
+  "name":  "proactive/proactive",
+  "projectResources":  {},
+  "permissionGrants":  {
+    "permissionGrants":  {}
+  },
+  "sidecar":  {
+    "sidecarId":  "proactive/proactive"
+  }
+}

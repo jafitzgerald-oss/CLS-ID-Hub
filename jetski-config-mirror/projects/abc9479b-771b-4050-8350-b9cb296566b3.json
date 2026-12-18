@@ -1,0 +1,13 @@
+{
+  "id":  "abc9479b-771b-4050-8350-b9cb296566b3",
+  "name":  "Drive Courses",
+  "projectResources":  {
+    "resources":  [
+      {
+        "folderUri":  "file:///usr/local/google/home/jafitzgerald/Courses/generic"
+      }
+    ]
+  },
+  "settings":  {},
+  "isWorkspaceOnly":  false
+}

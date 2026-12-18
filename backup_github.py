@@ -2,9 +2,10 @@
 """GitHub backup manager for CLS ID Hub.
 
 Keeps a local Git repository in ~/course-review-app (including synced Jetski
-extension files under jetski-plugin/ plus reviews/ and state.json, excluding
-runtime logs and caches), pushes backups to a private GitHub repository, and
-manages a daily systemd --user backup timer.
+extension files under jetski-plugin/, CLS Studio under cls-studio-mirror/,
+personal Jetski config under jetski-config-mirror/, plus reviews/ and
+state.json, excluding runtime logs and caches), pushes backups to a private
+GitHub repository, and manages a daily systemd --user backup timer.
 """
 
 from __future__ import annotations
@@ -22,9 +23,14 @@ from typing import Any
 
 APP_DIR = Path(__file__).resolve().parent
 PLUGIN_MIRROR_DIR = APP_DIR / "jetski-plugin"
+CLS_STUDIO_MIRROR_DIR = APP_DIR / "cls-studio-mirror"
+JETSKI_CONFIG_MIRROR_DIR = APP_DIR / "jetski-config-mirror"
 GITIGNORE_PATH = APP_DIR / ".gitignore"
 STATUS_CACHE_FILE = APP_DIR / ".backup_status.json"
 LOG_FILE = APP_DIR / "server.log"
+
+CLS_STUDIO_SKIP_DIRS = frozenset({".git", "__pycache__", "sandbox", "node_modules", ".venv"})
+JETSKI_CONFIG_ALLOWLIST = ("rules", "agents", "skills", "projects", "skills.json")
 
 DEFAULT_REMOTE_URL = os.environ.get(
     "CLS_HUB_BACKUP_REMOTE",
@@ -56,6 +62,14 @@ def _home_dir() -> Path:
 
 def plugin_source_dir() -> Path:
     return _home_dir() / ".gemini" / "config" / "plugins" / "course-review-hub"
+
+
+def cls_studio_source_dir() -> Path:
+    return _home_dir() / "cls-studio"
+
+
+def jetski_config_source_dir() -> Path:
+    return _home_dir() / ".gemini" / "config"
 
 
 def systemd_user_dir() -> Path:
@@ -210,6 +224,137 @@ def sync_jetski_plugin_mirror() -> dict[str, Any]:
                 except OSError:
                     pass
         return {"synced": True, "copied": copied}
+    except OSError as exc:
+        return {"synced": False, "reason": str(exc), "copied": copied}
+
+
+def _prune_mirror_dir(mirror_dir: Path, expected_rel: set[Path]) -> int:
+    removed = 0
+    for existing in sorted(mirror_dir.rglob("*"), reverse=True):
+        rel = existing.relative_to(mirror_dir)
+        if existing.is_symlink() or (existing.is_file() and rel not in expected_rel):
+            existing.unlink()
+            removed += 1
+        elif existing.is_dir():
+            try:
+                existing.rmdir()
+            except OSError:
+                pass
+    return removed
+
+
+def sync_cls_studio_mirror() -> dict[str, Any]:
+    """Mirror ~/cls-studio (excluding regenerable sandbox/ and caches) into cls-studio-mirror/."""
+    src = cls_studio_source_dir()
+    if not src.is_dir():
+        return {"synced": False, "reason": "CLS Studio directory not readable in current environment", "copied": 0}
+
+    copied = 0
+    expected_rel: set[Path] = set()
+    CLS_STUDIO_MIRROR_DIR.mkdir(parents=True, exist_ok=True)
+
+    try:
+        for cur, dirs, files in os.walk(src, followlinks=False):
+            cur_p = Path(cur)
+            dirs[:] = sorted(
+                d for d in dirs
+                if d not in CLS_STUDIO_SKIP_DIRS and not (cur_p / d).is_symlink()
+            )
+            for fn in sorted(files):
+                if fn == ".DS_Store" or fn.endswith((".pyc", ".pyo", ".log")):
+                    continue
+                item = cur_p / fn
+                if item.is_symlink() or not item.is_file():
+                    continue
+                rel = item.relative_to(src)
+                expected_rel.add(rel)
+                dest = CLS_STUDIO_MIRROR_DIR / rel
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                src_bytes = item.read_bytes()
+                if not dest.is_file() or dest.read_bytes() != src_bytes:
+                    dest.write_bytes(src_bytes)
+                    copied += 1
+
+        removed = _prune_mirror_dir(CLS_STUDIO_MIRROR_DIR, expected_rel)
+        return {"synced": True, "copied": copied, "removed": removed, "files": len(expected_rel)}
+    except OSError as exc:
+        return {"synced": False, "reason": str(exc), "copied": copied}
+
+
+def sync_jetski_config_mirror() -> dict[str, Any]:
+    """Mirror allowlisted personal ~/.gemini/config items (never following symlinks)."""
+    src = jetski_config_source_dir()
+    if not src.is_dir():
+        return {"synced": False, "reason": "Jetski config directory not readable in current environment", "copied": 0}
+
+    copied = 0
+    expected_rel: set[Path] = set()
+    symlinks: dict[str, str] = {}
+    JETSKI_CONFIG_MIRROR_DIR.mkdir(parents=True, exist_ok=True)
+
+    try:
+        for entry_name in JETSKI_CONFIG_ALLOWLIST:
+            entry = src / entry_name
+            if not entry.exists() and not entry.is_symlink():
+                continue
+            if entry.is_symlink():
+                symlinks[entry_name] = os.readlink(entry)
+                continue
+            if entry.is_file():
+                rel = Path(entry_name)
+                expected_rel.add(rel)
+                dest = JETSKI_CONFIG_MIRROR_DIR / rel
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                src_bytes = entry.read_bytes()
+                if not dest.is_file() or dest.read_bytes() != src_bytes:
+                    dest.write_bytes(src_bytes)
+                    copied += 1
+                continue
+            if entry.is_dir():
+                for cur, dirs, files in os.walk(entry, followlinks=False):
+                    cur_p = Path(cur)
+                    keep_dirs: list[str] = []
+                    for d in sorted(dirs):
+                        dp = cur_p / d
+                        if dp.is_symlink():
+                            symlinks[str(dp.relative_to(src))] = os.readlink(dp)
+                        elif d not in (".git", "__pycache__", "node_modules", ".venv"):
+                            keep_dirs.append(d)
+                    dirs[:] = keep_dirs
+                    for fn in sorted(files):
+                        if fn == ".DS_Store" or fn.endswith((".pyc", ".pyo", ".log")):
+                            continue
+                        fp = cur_p / fn
+                        rel = fp.relative_to(src)
+                        if fp.is_symlink():
+                            symlinks[str(rel)] = os.readlink(fp)
+                            continue
+                        if not fp.is_file():
+                            continue
+                        expected_rel.add(rel)
+                        dest = JETSKI_CONFIG_MIRROR_DIR / rel
+                        dest.parent.mkdir(parents=True, exist_ok=True)
+                        src_bytes = fp.read_bytes()
+                        if not dest.is_file() or dest.read_bytes() != src_bytes:
+                            dest.write_bytes(src_bytes)
+                            copied += 1
+
+        manifest_rel = Path("symlinks.json")
+        manifest_bytes = (json.dumps(dict(sorted(symlinks.items())), indent=2) + "\n").encode("utf-8")
+        expected_rel.add(manifest_rel)
+        manifest_dest = JETSKI_CONFIG_MIRROR_DIR / manifest_rel
+        if not manifest_dest.is_file() or manifest_dest.read_bytes() != manifest_bytes:
+            manifest_dest.write_bytes(manifest_bytes)
+            copied += 1
+
+        removed = _prune_mirror_dir(JETSKI_CONFIG_MIRROR_DIR, expected_rel)
+        return {
+            "synced": True,
+            "copied": copied,
+            "removed": removed,
+            "files": len(expected_rel),
+            "symlinks_recorded": len(symlinks),
+        }
     except OSError as exc:
         return {"synced": False, "reason": str(exc), "copied": copied}
 
@@ -518,6 +663,8 @@ def run_backup(
             return res
 
         plugin_res = sync_jetski_plugin_mirror()
+        cls_studio_res = sync_cls_studio_mirror()
+        jetski_config_res = sync_jetski_config_mirror()
 
         # Stage all non-ignored files
         rc_add, _, err_add = _run_git(["add", "-A"])
@@ -576,6 +723,8 @@ def run_backup(
             "committed": committed,
             "pushed": pushed,
             "plugin_synced": bool(plugin_res.get("synced")),
+            "cls_studio_synced": bool(cls_studio_res.get("synced")),
+            "jetski_config_synced": bool(jetski_config_res.get("synced")),
             "repo_missing": repo_missing,
             "error": push_err,
         }
@@ -621,9 +770,19 @@ def main(argv: list[str]) -> int:
     elif cmd == "init":
         init_res = ensure_repo()
         sync_jetski_plugin_mirror()
+        sync_cls_studio_mirror()
+        sync_jetski_config_mirror()
         res = get_status()
         res["init_errors"] = init_res["errors"]
         res["ok"] = init_res["ok"]
+    elif cmd == "sync-only":
+        res = {
+            "ok": True,
+            "plugin": sync_jetski_plugin_mirror(),
+            "cls_studio": sync_cls_studio_mirror(),
+            "jetski_config": sync_jetski_config_mirror(),
+        }
+        res["ok"] = all(bool(res[k].get("synced")) for k in ("plugin", "cls_studio", "jetski_config"))
     elif cmd == "run":
         res = run_backup(scheduled=scheduled)
     elif cmd == "enable-timer":
@@ -631,7 +790,7 @@ def main(argv: list[str]) -> int:
     elif cmd == "disable-timer":
         res = set_timer_enabled(False)
     else:
-        sys.stderr.write("Usage: backup_github.py [status|init|run [--scheduled]|enable-timer|disable-timer]\n")
+        sys.stderr.write("Usage: backup_github.py [status|init|sync-only|run [--scheduled]|enable-timer|disable-timer]\n")
         return 2
 
     sys.stdout.write(json.dumps(res, indent=2) + "\n")

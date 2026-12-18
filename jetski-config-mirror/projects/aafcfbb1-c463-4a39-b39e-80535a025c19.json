@@ -1,0 +1,13 @@
+{
+  "id":  "aafcfbb1-c463-4a39-b39e-80535a025c19",
+  "name":  "Google Skills Studio",
+  "projectResources":  {
+    "resources":  [
+      {
+        "folderUri":  "file:///usr/local/google/home/jafitzgerald/Courses/skills-studio"
+      }
+    ]
+  },
+  "settings":  {},
+  "isWorkspaceOnly":  false
+}

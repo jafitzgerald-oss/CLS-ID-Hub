@@ -1,0 +1,16 @@
+{
+  "id":  "3d844355-4195-4b96-ae4a-12b3769f9df9",
+  "name":  "CLS ID Hub",
+  "projectResources":  {
+    "resources":  [
+      {
+        "gitFolder":  {
+          "folderUri":  "file:///usr/local/google/home/jafitzgerald/course-review-app",
+          "defaultBranch":  "main"
+        }
+      }
+    ]
+  },
+  "settings":  {},
+  "isWorkspaceOnly":  false
+}

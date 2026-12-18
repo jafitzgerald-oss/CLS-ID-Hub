@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CLS Studio | Instructional Design Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&family=Google+Sans+Text:ital,wght@0,400;0,500;0,700;1,400&family=Google+Sans+Code:wght@400;500;600&display=swap"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2097.75%2078.62%22%3E%3Cpath%20d%3D%22M64.34%2C32.34l3.13.06L76%2C23.89l.42-3.6a38.2%2C38.2%2C0%2C0%2C0-62.3%2C18.57C15%2C38.22%2C17%2C38.7%2C17%2C38.7l17-2.8s.88-1.44%2C1.31-1.35a21.19%2C21.19%2C0%2C0%2C1%2C29-2.21Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%23ea4335%22/%3E%3Cpath%20d%3D%22M87.92%2C38.88a38.32%2C38.32%2C0%2C0%2C0-11.54-18.6l-12%2C12a21.2%2C21.2%2C0%2C0%2C1%2C7.92%2C16.53V51a10.63%2C10.63%2C0%2C1%2C1%2C0%2C21.25H51l-2.12%2C2.14V87.12L51%2C89.24H72.25A27.61%2C27.61%2C0%2C0%2C0%2C87.92%2C38.88Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%234285f4%22/%3E%3Cpath%20d%3D%22M29.75%2C89.24H51v-17H29.75a10.54%2C10.54%2C0%2C0%2C1-4.38-1l-3.06.94L13.8%2C80.73l-.74%2C2.88A27.47%2C27.47%2C0%2C0%2C0%2C29.75%2C89.24Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%2334a853%22/%3E%3Cpath%20d%3D%22M29.75%2C34A27.61%2C27.61%2C0%2C0%2C0%2C13.07%2C83.61L25.39%2C71.29a10.62%2C10.62%2C0%2C1%2C1%2C14-14L51.75%2C44.93A27.6%2C27.6%2C0%2C0%2C0%2C29.75%2C34Z%22%20transform%3D%22translate%28-2.13%20-10.61%29%22%20style%3D%22fill%3A%23fbbc04%22/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div id="app" class="studio-shell">
+    <header class="studio-topbar">
+      <div class="topbar-left">
+        <button id="sidebar-toggle-btn" type="button" class="icon-btn" data-tip="Hide sidebar (Ctrl+B)" aria-label="Hide sidebar" aria-expanded="true" aria-controls="workflow-sidebar" title="Hide sidebar (Ctrl+B)">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Zm6 0H5v14h4V5Zm2 0v14h8V5h-8Z"/></svg>
+        </button>
+        <a href="#/partner_enablement/dashboard" class="brand-link" aria-label="CLS Studio home">
+          <svg class="brand-glyph" viewBox="0 0 97.75 78.62" aria-hidden="true">
+            <path d="M64.34,32.34l3.13.06L76,23.89l.42-3.6a38.2,38.2,0,0,0-62.3,18.57C15,38.22,17,38.7,17,38.7l17-2.8s.88-1.44,1.31-1.35a21.19,21.19,0,0,1,29-2.21Z" transform="translate(-2.13 -10.61)" fill="#ea4335"/>
+            <path d="M87.92,38.88a38.32,38.32,0,0,0-11.54-18.6l-12,12a21.2,21.2,0,0,1,7.92,16.53V51a10.63,10.63,0,1,1,0,21.25H51l-2.12,2.14V87.12L51,89.24H72.25A27.61,27.61,0,0,0,87.92,38.88Z" transform="translate(-2.13 -10.61)" fill="#4285f4"/>
+            <path d="M29.75,89.24H51v-17H29.75a10.54,10.54,0,0,1-4.38-1l-3.06.94L13.8,80.73l-.74,2.88A27.47,27.47,0,0,0,29.75,89.24Z" transform="translate(-2.13 -10.61)" fill="#34a853"/>
+            <path d="M29.75,34A27.61,27.61,0,0,0,13.07,83.61L25.39,71.29a10.62,10.62,0,1,1,14-14L51.75,44.93A27.6,27.6,0,0,0,29.75,34Z" transform="translate(-2.13 -10.61)" fill="#fbbc04"/>
+          </svg>
+          <span class="brand-name">CLS Studio</span>
+        </a>
+
+        <nav id="workflow-tabs" class="workflow-tabs" aria-label="Workflow switcher"></nav>
+      </div>
+
+      <div class="topbar-right">
+        <div id="desk-switcher-box" class="desk-switcher-box">
+          <label for="global-desk-select" class="sr-only">Active Git Desk</label>
+          <select id="global-desk-select" class="select-input desk-select" aria-label="Active Git worktree desk"></select>
+          <span id="desk-safety-pill" class="pill pill-info">Checking desk</span>
+        </div>
+        <button id="topbar-new-course-btn" type="button" class="btn btn-primary">Create course</button>
+      </div>
+    </header>
+
+    <div class="studio-body">
+      <aside id="workflow-sidebar" class="studio-sidebar" aria-label="Workflow navigation">
+        <div id="sidebar-wf-header" class="sidebar-wf-header"></div>
+        <nav id="sidebar-nav" class="sidebar-nav"></nav>
+        <div id="sidebar-context-box" class="sidebar-context-box"></div>
+      </aside>
+
+      <main id="main-workspace" class="studio-main" tabindex="-1">
+        <div class="loading-state">Loading CLS Studio workspace...</div>
+      </main>
+    </div>
+  </div>
+
+  <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true"></div>
+  <div id="toast-root" class="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

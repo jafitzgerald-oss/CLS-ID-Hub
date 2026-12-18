@@ -1,0 +1,14 @@
+{
+  "inherits": [
+    { "path": "google3/configs/jetski/_agents/skills.json" }
+  ],
+  "entries": [
+    { "path": "google3/learning/gemini/agents/skills/gsheets" },
+    { "path": "google3/learning/gemini/agents/skills/gslides" },
+    { "path": "google3/learning/gemini/agents/skills/gdrive" },
+    { "path": "google3/learning/gemini/agents/skills/gcalendar" },
+    { "path": "google3/learning/gemini/agents/skills/gkeep" },
+    { "path": "google3/learning/gemini/agents/skills/gmail" },
+    { "path": "google3/learning/gemini/agents/skills/duckie" }
+  ]
+}

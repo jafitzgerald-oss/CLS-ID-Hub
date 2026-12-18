@@ -1,6 +1,6 @@
 {
   "version": 3,
-  "updated_at": "2026-12-17T17:29:35.789301+00:00",
+  "updated_at": "2026-12-18T12:38:40.993218+00:00",
   "jobs": [
     {
       "id": "job-075a84b9",
@@ -717,10 +717,10 @@
           "id": "task-c63dc235",
           "text": "Export updated P-ECXAT-A statuses to Google Sheet and review Desk 2 Git diff before pushing",
           "done": false,
-          "state": "not_started",
+          "state": "in_progress",
           "priority": 2,
-          "completed_summary": "Reference Google Sheet 1Y54Pp4kAvaxPRNe870PkJfwC32uEQcLGj-Vs-_pggwc is linked in Peer Review Studio.",
-          "outstanding_summary": "Run Update linked Google Sheet from Peer Review Studio to sync resolved statuses and notes, then review and push Desk 2 branch tools-course-id.",
+          "completed_summary": "Reference Google Sheet 1Y54Pp4kAvaxPRNe870PkJfwC32uEQcLGj-Vs-_pggwc is linked in Peer Review Studio. Final Desk 2 Git diff audit confirmed 0 modified executable code lines, variable names, inline code tokens, or broken links across all 7 P-ECXAT-A HTML pages (only 4 comment-only edits in Lesson 4 and Lesson 5 <pre> blocks).",
+          "outstanding_summary": "Optionally trim the extra space before colon in 3 Lesson 5 code comments, run Update linked Google Sheet from Peer Review Studio, and push Desk 2 branch tools-course-id.",
           "actions": [
             {
               "kind": "url",
@@ -741,10 +741,104 @@
               "author": "user",
               "kind": "created",
               "summary": "Added task: Export updated P-ECXAT-A statuses to Google Sheet and review Desk 2 Git diff before pushing"
+            },
+            {
+              "id": "hist-20b0e7b6",
+              "timestamp": "2026-12-18T09:51:32.520653+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Completed final Desk 2 Git diff integrity audit across all 7 modified P-ECXAT-A HTML pages and 2 standalone SVGs against HEAD (9c5ab1b796): 0 executable code, variable, function, parameter, JSON/YAML, CLI, or inline code token changes across all 9 <pre> blocks, 542 HTML <code>/<kbd> tokens, 294 script-embedded <code>/<kbd> tokens, 7 byte-identical Lesson Shell scripts, and 114 internal anchors. Flagged only 4 comment-only <pre> edits (1 in Lesson 4, 3 in Lesson 5 with a minor extra space before colon)."
+            },
+            {
+              "id": "hist-a35dddb9",
+              "timestamp": "2026-12-18T09:51:32.528850+00:00",
+              "author": "user",
+              "kind": "status",
+              "summary": "Changed status to In progress."
             }
           ],
           "created_at": "2026-12-16T16:33:35.821793+00:00",
-          "updated_at": "2026-12-16T16:33:35.821793+00:00",
+          "updated_at": "2026-12-18T09:51:32.528850+00:00",
+          "completed_at": ""
+        },
+        {
+          "id": "task-91e17aee",
+          "text": "Bundle P-ECXAT-A standalone HTML for GCS upload and update Course Map Google Sheet",
+          "done": false,
+          "state": "waiting",
+          "priority": 1,
+          "completed_summary": "Bundled all 9 standalone P-ECXAT-A HTML pages (102 base64-inlined images, 0 unresolved local paths) and stripped <header class=\"site-header\"> (9/9) and <footer class=\"site-footer\"> (8/8 present; Lesson 4 had none) from the staged for_upload_to_storage/P-ECXAT-A bundle only, leaving source files and uncommitted Desk 2 edits untouched.",
+          "outstanding_summary": "Re-upload the updated for_upload_to_storage/P-ECXAT-A folder to gs://cloud-training/cls-html5-courses/.",
+          "actions": [],
+          "conversation_id": "0f237b7f-00b4-4f65-afc5-3e178f32a1d7",
+          "history": [
+            {
+              "id": "hist-de8a8835",
+              "timestamp": "2026-12-18T09:56:14.913863+00:00",
+              "author": "jetski",
+              "kind": "created",
+              "summary": "Added task: Bundle P-ECXAT-A standalone HTML for GCS upload and update Course Map Google Sheet"
+            },
+            {
+              "id": "hist-2f4d26a1",
+              "timestamp": "2026-12-18T09:56:14.921469+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Ran git fetch origin and confirmed empty git diff against origin/main for course-bundler. Ran bundle_course.py on Desk 2 course_content/P-ECXAT-A, staging 9 standalone HTML files (102 base64-inlined images, 0 unresolved local image paths) and leaving all uncommitted edits intact."
+            },
+            {
+              "id": "hist-9d20896b",
+              "timestamp": "2026-12-18T10:18:37.699936+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Removed <header class=\"site-header\"> from all 9 staged HTML files and <footer class=\"site-footer\"> from all 8 staged files that contained it (Lesson 4 already had no footer) inside for_upload_to_storage/P-ECXAT-A only, keeping source HTML, CSS, and Git working tree untouched. Verified 0 unresolved local images."
+            }
+          ],
+          "created_at": "2026-12-18T09:56:14.913863+00:00",
+          "updated_at": "2026-12-18T10:18:37.699936+00:00",
+          "completed_at": ""
+        },
+        {
+          "id": "task-4b7e4064",
+          "text": "Review P-ECXAT-A Technical Terminology Google Sheet with TAs (full-reference checkboxes, capitalization, and legacy names)",
+          "done": false,
+          "state": "waiting",
+          "priority": 2,
+          "completed_summary": "Updated Technical Terminology | P-ECXAT-A | Extend CX Agents with Tools, Agents, and MCPs (1-plg1RiGwRuCOrg2PJDfer6q6DfYnY2lXkBpn5Oo0b8) to 10 columns with pre-filled Reference in full (Col D) and new On first mention only (Col E) checkboxes: 28 ticked for full name (7 always in full, 21 on first mention only) and 101 unticked (universal acronyms like API/IAM/VPC plus no-abbreviation and code-identifier rows).",
+          "outstanding_summary": "Have TAs review the pre-filled checkboxes (Reference in full and On first mention only) and confirm open naming/casing items in Notes (Col J).",
+          "actions": [
+            {
+              "kind": "url",
+              "label": "Open Technical Terminology Sheet",
+              "url": "https://docs.google.com/spreadsheets/d/1-plg1RiGwRuCOrg2PJDfer6q6DfYnY2lXkBpn5Oo0b8/edit"
+            }
+          ],
+          "conversation_id": "ada54967-8fbd-4c7a-a4cc-84d0416c6804",
+          "history": [
+            {
+              "id": "hist-abc1e883",
+              "timestamp": "2026-12-18T12:31:31.262862+00:00",
+              "author": "user",
+              "kind": "created",
+              "summary": "Added task: Review P-ECXAT-A Technical Terminology Google Sheet with TAs (full-reference checkboxes, capitalization, and legacy names)"
+            },
+            {
+              "id": "hist-0b2d32bb",
+              "timestamp": "2026-12-18T12:31:38.281996+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Scanned all 9 active P-ECXAT-A deliverables (Course intro, Lessons 1 to 5, Course summary, Discovery questions, and Course Quiz Google Doc), compiled 129 verified technical terminology entries, created and formatted Technical Terminology | P-ECXAT-A | Extend CX Agents with Tools, Agents, and MCPs (1-plg1RiGwRuCOrg2PJDfer6q6DfYnY2lXkBpn5Oo0b8) in Drive folder 1F0-bK7noemYZOqccl8oKhPvPISSEyIvH, and visually verified rendered PNG output."
+            },
+            {
+              "id": "hist-2b181626",
+              "timestamp": "2026-12-18T12:38:40.993043+00:00",
+              "author": "jetski",
+              "kind": "progress",
+              "summary": "Expanded sheet to 10 columns by adding On first mention only (Col E) checkboxes right next to Reference in full (Col D) and pre-filled all 129 rows per CLS style and course_manifest.yaml (7 always in full, 21 first mention only, 101 unticked including API/IAM/HTTP/JSON/SQL/VPC). Verified live formula counter (28 full (21 first mention only)) and rendered PNG layout."
+            }
+          ],
+          "created_at": "2026-12-18T12:31:31.262862+00:00",
+          "updated_at": "2026-12-18T12:38:40.993043+00:00",
           "completed_at": ""
         }
       ],
@@ -755,10 +849,24 @@
           "author": "user",
           "kind": "created",
           "summary": "Created job: Extend CX Agents with Tools, Agents, and MCPs"
+        },
+        {
+          "id": "hist-982ea41c",
+          "timestamp": "2026-12-18T11:13:36.230546+00:00",
+          "author": "jetski",
+          "kind": "progress",
+          "summary": "Updated all 15 incorrect-answer Feedback lines in Course Quiz Google Doc (1vBkvyuyPi57ij930rldp4DqIG6k3J0kYVkNNXdJAWDQ) to lesson-title review prompts (both lessons cited on Q1 and Q4; 5 correct-answer lines and P-ECXAT-A_knowledge_check.html left untouched)."
+        },
+        {
+          "id": "hist-dc72ed58",
+          "timestamp": "2026-12-18T12:10:40.847501+00:00",
+          "author": "jetski",
+          "kind": "progress",
+          "summary": "Completed full Course Quiz Google Doc (1vBkvyuyPi57ij930rldp4DqIG6k3J0kYVkNNXdJAWDQ) alignment pass against redesigned Desk 2 lessons: updated Q3 Option C and Feedback C for 1-step voice pacing with relaxed audio grounding (plus TA check comment), fixed Q2 Feedback C math (250 -> 251), aligned elementary acronyms (VPC/IAM), capitalization, hyphens, digits, prose via -> using, Q1 Cymbal Direct framing, and plain asynchronous mode in Q2 A, and added 3 additional review comments (option lengths, untested LO coverage across quiz and labs, and TA check on gcp-sa-ces vs. service agent naming)."
         }
       ],
       "created_at": "2026-12-16T16:33:22.976940+00:00",
-      "updated_at": "2026-12-17T17:29:35.789141+00:00",
+      "updated_at": "2026-12-18T12:38:40.993043+00:00",
       "closed_at": ""
     },
     {
@@ -2184,10 +2292,33 @@
           "created_at": "2026-12-16T14:01:43.977772+00:00",
           "updated_at": "2026-12-16T15:02:36.489692+00:00",
           "completed_at": "2026-12-16T15:02:36.489692+00:00"
+        },
+        {
+          "id": "task-49ed740b",
+          "text": "Expand direct local HTML editing in CLS ID Hub and wire one-click background Jetski apply via agentapi",
+          "done": false,
+          "state": "not_started",
+          "priority": 1,
+          "completed_summary": "",
+          "outstanding_summary": "Reduce copy-pasting prompts into Jetski from CLS ID Hub: (1) expand Quick edit to support FAQ/accordion <summary> titles, code blocks (<pre>), image swaps, and adding/deleting/reordering blocks locally; (2) wire Review Queue and inline AI edit requests directly through server.py _run_agentapi (targeting Partner Enablement Courses) so edits run automatically even from a regular browser tab.",
+          "actions": [],
+          "conversation_id": "",
+          "history": [
+            {
+              "id": "hist-ed5de6e7",
+              "timestamp": "2026-12-18T09:31:23.287662+00:00",
+              "author": "jetski",
+              "kind": "created",
+              "summary": "Added task: Expand direct local HTML editing in CLS ID Hub and wire one-click background Jetski apply via agentapi"
+            }
+          ],
+          "created_at": "2026-12-18T09:31:23.287662+00:00",
+          "updated_at": "2026-12-18T09:31:23.287662+00:00",
+          "completed_at": ""
         }
       ],
       "created_at": "2026-12-11T14:04:58.815024+00:00",
-      "updated_at": "2026-12-16T22:35:32.266893+00:00",
+      "updated_at": "2026-12-18T09:31:23.287662+00:00",
       "closed_at": "",
       "conversation_id": "b952da00-8974-43e7-bad9-2c0ff50c6c59",
       "conversation_title": "Course Review Hub & Active Jobs",

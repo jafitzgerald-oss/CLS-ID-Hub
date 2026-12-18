@@ -1,0 +1,23 @@
+{
+  "id":  "609b769f-7bf4-4f67-b921-3f92f50c3475",
+  "name":  "course-review-hub/hub",
+  "projectResources":  {
+    "resources":  [
+      {
+        "folderUri":  "file:///usr/local/google/home/jafitzgerald/L300-Mitigate%20the%20Risks%20of%20Agentic%20Systems"
+      },
+      {
+        "folderUri":  "file:///usr/local/google/home/jafitzgerald/Partner%20enablement%20github"
+      },
+      {
+        "folderUri":  "file:///usr/local/google/home/jafitzgerald/course-review-app"
+      }
+    ]
+  },
+  "permissionGrants":  {
+    "permissionGrants":  {}
+  },
+  "sidecar":  {
+    "sidecarId":  "course-review-hub/hub"
+  }
+}
